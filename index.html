@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-144</b> · 2026/11/29</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-145</b> · 2026/11/29</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -14760,8 +14760,16 @@ function frevCan(y){
   const r=YLOCKS[+y]; return !(r&&r.status==='locked');
 }
 function frevGases(fid){ return ((FGAS&&FGAS[fid])||[]).slice().sort((a,b)=>FSM_GASORD(a.gas_code)-FSM_GASORD(b.gas_code)); }
-function frevEq(fid){ const gs=(FGAS&&FGAS[fid])||[]; if(!gs.length)return null; return gs.reduce((a,g)=>a+(+g.factor_value||0)*(g.gwp==null?1:+g.gwp),0); }
-function frevUnit(fid){ const u=((FGAS&&FGAS[fid])||[]).map(g=>String(g.factor_unit||'')).find(Boolean)||''; return u.replace(/(CO2e|CO2|CH4|N2O)/i,'CO₂e').replace(/^Kg/,'kg'); }
+function frevSum(rows){ const tot=rows.find(r=>r.c==='CO2e'); if(tot)return tot.v*tot.w; return rows.reduce((a,r)=>a+r.v*r.w,0); }   /* V129-145：有合計（CO2e）只用合計——GZA 是合計＋4 個分項，全加會變 2 倍（同 gsEff）；沒合計才各值 × GWP 相加 */
+function frevEq(fid){ const gs=(FGAS&&FGAS[fid])||[]; if(!gs.length)return null; return frevSum(gs.map(g=>({c:g.gas_code,v:(+g.factor_value||0),w:(g.gwp==null?1:+g.gwp)}))); }
+function frevUnit(fid){   /* V129-145：寫「合計後」的單位（原本只抓第一個值的單位：冷媒寫成逸散率、運輸帶 TTW） */
+  const gs=(FGAS&&FGAS[fid])||[]; const tot=gs.find(g=>g.gas_code==='CO2e');
+  let u=String((tot&&tot.factor_unit)||gs.map(g=>String(g.factor_unit||'')).find(Boolean)||'');
+  if(/逸散/.test(u))return 'kgCO₂e／kg 充填量·年';   /* 冷媒：逸散率 × GWP */
+  u=u.replace(/·(TTW|WTT|T1S1|T1S2|T2UP|T2EL)$/,'');   /* 運輸 TTW＋WTT、GZA 分項 */
+  if(/^(公噸|噸)\//.test(u)&&gs.some(g=>g.gwp!=null&&+g.gwp!==1))u=u.replace(/^(公噸|噸)/,'tCO₂e');   /* 化糞池：CH4 公噸 × GWP */
+  return u.replace(/(CO2e|CO₂e|CO2|CH4|N2O|SF6)/i,'CO₂e').replace(/^Kg/,'kg').replace(/\/Kg$/,'/kg').replace(/kwh/i,'kWh').replace(/\/m3$/,'/m³');
+}
 function frevIn(v){ if(v==null||v==='')return ''; const n=Number(v); return isFinite(n)?String(Number(n.toPrecision(12))):String(v); }   /* V108-1：輸入框顯示 12 位有效數字，不顯示電腦小數尾巴（1.8947727651600001→1.89477276516） */
 function frevNum(v){ if(v==null||!isFinite(v))return '—'; return Number(v).toLocaleString('en-US',{minimumFractionDigits:10,maximumFractionDigits:10}); }   /* V129-139：一律 10 位（原本去尾零、千以上 4 位） */
 function frevCat(f){ const r=(typeof ncRow==='function')?ncRow(f.category_id):null; return r?{c:r.code,n:r.name}:{c:String(f.category_id||''),n:''}; }
@@ -14873,8 +14881,9 @@ function frevDirty(fid){
   return dirty;
 }
 function frevLive(fid){
-  const gs=frevGases(fid); let t=0, ok=true;
-  gs.forEach((g,i)=>{ const v=parseFloat((document.getElementById('frev_v_'+i)||{}).value), wv=((document.getElementById('frev_g_'+i)||{}).value||'').trim(), w=wv===''?1:parseFloat(wv); if(!isFinite(v)||!isFinite(w))ok=false; else t+=v*w; });
+  const gs=frevGases(fid); const rows=[]; let ok=true;
+  gs.forEach((g,i)=>{ const v=parseFloat((document.getElementById('frev_v_'+i)||{}).value), wv=((document.getElementById('frev_g_'+i)||{}).value||'').trim(), w=wv===''?1:parseFloat(wv); if(!isFinite(v)||!isFinite(w))ok=false; else rows.push({c:g.gas_code,v:v,w:w}); });
+  const t=frevSum(rows);   /* V129-145：同 frevEq（有合計只用合計） */
   const el=document.getElementById('frev_eq'); if(el)el.textContent=ok?frevNum(t):'（有欄位不是數字）';
   const d=frevDirty(fid), b1=document.getElementById('frev_b_ok'), b2=document.getElementById('frev_b_save');
   if(b1)b1.disabled=d; if(b2)b2.disabled=!d||!ok;
