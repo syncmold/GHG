@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-145</b> · 2026/11/29</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-146</b> · 2026/11/29</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -526,7 +526,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
   <div id="fac" class="card hide">
     <div class="ftitle">📐 係數庫（手動輸入計算用·標準變了改這裡，未來輸入即套新係數）　<span style="font-weight:400;color:var(--g);font-size:11px">新年度係數由 ESG 小組／系統管理在「✅ 開帳確認」確認或修改；已鎖住的年度唯讀</span></div>
     <div id="f_scopenote" class="msg" style="display:none;background:var(--t);font-size:12px;margin:2px 0 6px;padding:5px 10px"></div><!-- V129-63 -->
-    <div id="f_modebar" style="display:flex;gap:6px;margin:2px 0 6px;flex-wrap:wrap"><!-- V70:係數庫三種視圖切換,預設=排放源樹＋矩陣 --><button class="sec on" data-m="src" onclick="facMode('src')" style="padding:4px 12px;font-size:12.5px">🌳 排放源（係數矩陣）</button><button class="sec" data-m="cards" onclick="facMode('cards')" style="padding:4px 12px;font-size:12.5px">🗂 範疇類別／全庫搜尋</button><button class="sec" data-m="use" onclick="facMode('use')" style="padding:4px 12px;font-size:12.5px">📊 年度使用總覽</button><button class="sec" data-m="open" onclick="facMode('open')" style="padding:4px 12px;font-size:12.5px">✅ 開帳確認</button><!-- V70-13:「匯率表」模式鈕移除，匯率已在範疇類別總覽第四欄（FX） --></div><!-- V68-14:內部字樣(批次號/SQL 系列)移除,一般使用者看不懂又佔一行(同 answer-simple-no-internals) -->
+    <div id="f_modebar" style="display:flex;gap:6px;margin:2px 0 6px;flex-wrap:wrap"><!-- V70:係數庫三種視圖切換,預設=排放源樹＋矩陣 --><button class="sec on" data-m="src" onclick="facMode('src')" style="padding:4px 12px;font-size:12.5px">🌳 排放源（係數矩陣）</button><button class="sec" data-m="cards" onclick="facMode('cards')" style="padding:4px 12px;font-size:12.5px">🗂 範疇類別／全庫搜尋</button><button class="sec" data-m="use" onclick="facMode('use')" style="padding:4px 12px;font-size:12.5px">📊 年度使用總覽</button><button class="sec" data-m="open" onclick="facMode('open')" style="padding:4px 12px;font-size:12.5px">✅ 開帳確認</button><button class="sec" data-m="idx" onclick="facMode('idx')" style="padding:4px 12px;font-size:12.5px">📚 來源索引</button><!-- V70-13:「匯率表」模式鈕移除，匯率已在範疇類別總覽第四欄（FX） --></div><!-- V68-14:內部字樣(批次號/SQL 系列)移除,一般使用者看不懂又佔一行(同 answer-simple-no-internals) -->
     <div class="row" id="f_selrow"><!-- V35-2:家族層表視角——係數表下拉=家族(同名一項);選定後 年度/地區 下拉自動改為該家族實體維度,變更任一篩選即重查 -->
       <div class="fld" style="min-width:260px;max-width:400px"><label>係數表（家族·選定列出條目）</label><select id="f_table" onchange="fTblFamChg()"><option value="">🔍 全庫搜尋／總覽</option></select></div>
       <div class="fld" id="f_advcat" style="max-width:200px;display:none"><label>類別（進階篩選）</label><!-- V44-1:使用者7/14「已無存在需求」——家族即類別,永久隱藏(元素保留供查詢邏輯讀空值) --><select id="f_cat" onchange="loadFactors()"><option value="">全部</option></select></div>
@@ -3619,6 +3619,7 @@ function facMode(m){
   if(m==='src')return facSrcView();
   if(m==='use')return facUseView();   // V70-14:視角三
   if(m==='open')return facOpenView();   // V108：開帳確認
+  if(m==='idx')return facIdxView();   // V129-146：來源索引
   if(m==='fx')return fxMatrix();
   if(window.fxChrome)fxChrome(false); const ft=document.getElementById('f_table'); if(ft)ft.value=''; return facOverview();
 }
@@ -14785,6 +14786,74 @@ function frevMatch(f,skip){
   if(skip!=='q'&&FREV.q){ const q=FREV.q.toLowerCase(); const t=(frevCode(f)+' '+frevItem(f)+' '+frevCat(f).n+' '+(f.factor_source||'')+' '+f.factor_id).toLowerCase(); if(t.indexOf(q)<0)return false; }
   return true;
 }
+/* ══ V129-146：📚 來源索引（批436 建表、批437 登記 2026；使用者 261129「方向可以」「做畫面」）
+   讀 ghg_factor_src（來源）／ghg_factor_src_item（來源項目）／ghg_factor_src_map（對應：係數的哪一個值），唯讀。
+   一個值只對一個來源項目；同一項可以對到很多個值——「同一項也用在」就是跨類別共用。 ══ */
+let FIDX={view:'src',src:'',cat:'',data:null};
+const FIDX_CHIP='display:inline-block;border:1px solid #b9cfc2;border-radius:5px;padding:0 5px;margin:1px 3px 1px 0;font-size:11.5px;background:#f6fbf8;white-space:nowrap';
+async function facIdxLoad(){
+  const all=async t=>{ let out=[], from=0; while(true){ const {data,error}=await sb.from(t).select('*').range(from,from+999); if(error)throw new Error(t+'：'+(error.message||error)); out=out.concat(data||[]); if(!data||data.length<1000)break; from+=1000; } return out; };
+  const [S,I,M]=await Promise.all([all('ghg_factor_src'),all('ghg_factor_src_item'),all('ghg_factor_src_map')]);
+  const byF={}; (FACALL||[]).forEach(f=>{ byF[f.factor_id]=f; });
+  const iById={}; I.forEach(i=>{ i.maps=[]; iById[i.item_id]=i; });
+  const rows=[]; M.forEach(m=>{ const it=iById[m.item_id], f=byF[m.factor_id]; if(!it||!f)return; const g=((FGAS&&FGAS[m.factor_id])||[]).find(x=>x.gas_code===m.gas_code)||null; const r={m:m,it:it,f:f,g:g,cat:frevCat(f)}; it.maps.push(r); rows.push(r); });
+  FIDX.data={S:S,I:I,M:M,rows:rows};
+}
+function fidxKind(g){ return (typeof WSHORT!=='undefined'&&WSHORT[g])||String(g||''); }
+function fidxVal(r){ return (r&&r.g)?frevNum(+r.g.factor_value):'—'; }
+function fidxUnit(r){ return (r&&r.g)?String(r.g.factor_unit||'').replace(/·(TTW|WTT|T1S1|T1S2|T2UP|T2EL)$/,''):''; }
+function fidxChips(a){ return a.map(c=>'<span style="'+FIDX_CHIP+'">'+facEsc(c)+'</span>').join(''); }
+function fidxCard(on,click,title,sub){ return '<div onclick="'+click+'" style="border:1px solid '+(on?'var(--p)':'#cfe0d6')+';border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer;background:'+(on?'#eef6f1;box-shadow:inset 4px 0 0 var(--p)':'#fbfdfc')+'"><b style="display:block;font-size:13px;color:var(--d);white-space:normal">'+facEsc(title)+'</b><span style="font-size:11.5px;color:var(--g);white-space:normal">'+facEsc(sub)+'</span></div>'; }
+async function facIdxView(){
+  const box=document.getElementById('f_result'); if(!box)return;
+  if(window.fxChrome)fxChrome(true);
+  box.innerHTML='<div class="msg" style="background:var(--t)">載入來源索引…</div>';
+  try{ await ensureESRC(); await ensureFTbl(); await ensureFGas(); await ensureFacAll(); await facIdxLoad(); }
+  catch(e){ box.innerHTML='<div class="msg err">來源索引載入失敗：'+facEsc(e.message||e)+'</div>'; return; }
+  facIdxRender();
+}
+function facIdxRender(){
+  const box=document.getElementById('f_result'), D=FIDX.data; if(!box||!D)return;
+  const yrs=[...new Set(D.rows.map(r=>+r.f.factor_year))].sort((a,b)=>a-b), y=yrs[yrs.length-1];
+  const done=new Set(D.M.map(m=>m.factor_id+'|'+m.gas_code)); let un=0;
+  if(y!=null)(FACALL||[]).filter(f=>+f.factor_year===+y).forEach(f=>((FGAS&&FGAS[f.factor_id])||[]).forEach(g=>{ if(!done.has(f.factor_id+'|'+g.gas_code))un++; }));
+  const btn=(v,t)=>'<button class="sec'+(FIDX.view===v?' on':'')+'" onclick="FIDX.view=\''+v+'\';facIdxRender()" style="padding:3px 12px;font-size:12.5px">'+t+'</button>';
+  let h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px">'+btn('src','📚 依來源看')+btn('cat','🗂 依類別看')
+    +'<span style="font-size:12.5px;color:var(--g);white-space:normal">已登記：'+(yrs.length?yrs.join('、')+' 年':'沒有')+'｜來源 '+D.S.length+' 份、項目 '+D.I.length+' 項、'+D.M.length+' 個值'
+    +(un?'｜<b style="color:#b45309">'+y+' 年還沒登記來源的值 '+un+' 個</b>':'')+'</span></div>';
+  if(!D.S.length){ box.innerHTML=h+'<div class="msg">還沒有登記任何來源。</div>'; return; }
+  h+='<div style="display:flex;gap:12px;align-items:flex-start">'+(FIDX.view==='src'?fidxSrcSide()+fidxSrcMain():fidxCatSide()+fidxCatMain())+'</div>';
+  box.innerHTML=h;
+}
+function fidxSrcSide(){ const D=FIDX.data; if(!D.S.some(x=>x.src_id===FIDX.src))FIDX.src=D.S[0].src_id;
+  return '<div style="width:250px;flex:none;max-height:75vh;overflow:auto">'+D.S.map(x=>{ const its=D.I.filter(i=>i.src_id===x.src_id), n=its.reduce((a,i)=>a+i.maps.length,0);
+    return fidxCard(x.src_id===FIDX.src,"FIDX.src='"+x.src_id+"';facIdxRender()",x.name,x.src_id+'｜'+its.length+' 項·'+n+' 個值'); }).join('')+'</div>'; }
+function fidxSrcMain(){ const D=FIDX.data, x=D.S.find(z=>z.src_id===FIDX.src);
+  const its=D.I.filter(i=>i.src_id===x.src_id).sort((a,b)=>String(a.item_text).localeCompare(String(b.item_text),'zh-Hant'));
+  let h='<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--d);font-size:14.5px">'+facEsc(x.name)+'</div><div style="font-size:12px;color:var(--g);margin-bottom:6px;white-space:normal">'+facEsc([x.src_id,x.name_en,x.note].filter(Boolean).join('｜'))+'</div>'
+    +'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:23%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:17%"><col><col style="width:48px"></colgroup>'
+    +'<tr><th style="text-align:left">項目</th><th style="text-align:left">種類</th><th style="text-align:right">值</th><th style="text-align:left">單位</th><th style="text-align:left">原表位置</th><th style="text-align:left">用在（代號）</th><th style="text-align:right">條數</th></tr>';
+  its.forEach(i=>{ const gza=i.maps.some(r=>/^CO2e·T[12]/.test(r.m.gas_code)); const kinds=gza?['CO2e（合計＋4 分項）']:[...new Set(i.maps.map(r=>fidxKind(r.m.gas_code)))];
+    const main=i.maps.find(r=>!/^CO2e·T[12]/.test(r.m.gas_code))||i.maps[0]; const codes=[...new Set(i.maps.map(r=>facCode(r.f)))].sort();
+    h+='<tr><td style="text-align:left;white-space:normal">'+facEsc(i.item_text)+'</td><td style="text-align:left;white-space:normal">'+facEsc(kinds.join('、'))+'</td><td style="text-align:right">'+fidxVal(main)+'</td><td style="text-align:left;white-space:normal">'+facEsc(fidxUnit(main))+'</td>'
+      +'<td style="text-align:left;white-space:normal">'+facEsc([i.row_ref,i.note].filter(Boolean).join('；'))+'</td><td style="text-align:left;white-space:normal">'+fidxChips(codes)+'</td><td style="text-align:right">'+codes.length+'</td></tr>'; });
+  return h+'</table></div>'; }
+function fidxCats(){ const D=FIDX.data, m={}; D.rows.forEach(r=>{ const k=r.cat.c; (m[k]=m[k]||{c:k,n:r.cat.n,rows:[],srcs:new Set()}); m[k].rows.push(r); m[k].srcs.add(r.it.src_id); });
+  return Object.values(m).sort((a,b)=>String(a.c).localeCompare(String(b.c))); }
+function fidxCatSide(){ const C=fidxCats(); if(!C.some(c=>c.c===FIDX.cat))FIDX.cat=(C[0]||{}).c||'';
+  return '<div style="width:250px;flex:none;max-height:75vh;overflow:auto">'+C.map(c=>fidxCard(c.c===FIDX.cat,"FIDX.cat='"+c.c+"';facIdxRender()",c.c+' '+(c.n||''),c.rows.length+' 個值·出自 '+c.srcs.size+' 份來源')).join('')+'</div>'; }
+function fidxCatMain(){ const c=fidxCats().find(z=>z.c===FIDX.cat); if(!c)return '';
+  const S={}; FIDX.data.S.forEach(x=>{ S[x.src_id]=x; });
+  const rows=c.rows.slice().sort((a,b)=>facCode(a.f).localeCompare(facCode(b.f))||String(a.m.gas_code).localeCompare(String(b.m.gas_code)));
+  let h='<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--d);font-size:14.5px">'+facEsc(c.c+' '+(c.n||''))+'</div><div style="font-size:12px;color:var(--g);margin-bottom:6px">這一類每一個值出自哪份來源的哪一項；「同一項也用在」列出別的代號，別的類別用黃字標出</div>'
+    +'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:17%"><col style="width:9%"><col style="width:13%"><col style="width:10%"><col style="width:24%"><col></colgroup>'
+    +'<tr><th style="text-align:left">代號·區域·年度</th><th style="text-align:left">種類</th><th style="text-align:right">值</th><th style="text-align:left">單位</th><th style="text-align:left">出自（來源·項目）</th><th style="text-align:left">同一項也用在</th></tr>';
+  rows.forEach(r=>{ const me=facCode(r.f); const oth=[...new Set(r.it.maps.filter(z=>z.f.factor_id!==r.f.factor_id).map(z=>({k:facCode(z.f),x:z.cat.c!==c.c})).map(o=>JSON.stringify(o)))].map(o=>JSON.parse(o));
+    const x=oth.filter(o=>o.x).map(o=>o.k), y=oth.filter(o=>!o.x).map(o=>o.k);
+    h+='<tr><td style="text-align:left">'+facEsc(me)+'</td><td style="text-align:left">'+facEsc(fidxKind(r.m.gas_code))+'</td><td style="text-align:right">'+fidxVal(r)+'</td><td style="text-align:left;white-space:normal">'+facEsc(fidxUnit(r))+'</td>'
+      +'<td style="text-align:left;white-space:normal">'+facEsc((S[r.it.src_id]||{}).name||r.it.src_id)+'<br>'+facEsc(r.it.item_text)+'</td><td style="text-align:left;white-space:normal">'
+      +(x.length?'<div><b style="color:#b45309;font-size:12px">別的類別 '+x.length+'：</b>'+fidxChips(x)+'</div>':'')+(y.length?'<div><span style="color:var(--g);font-size:12px">本類別 '+y.length+'：</span>'+fidxChips(y)+'</div>':'')+(oth.length?'':'<span style="color:var(--g)">只有這一條</span>')+'</td></tr>'; });
+  return h+'</table></div>'; }
 async function facOpenView(){
   const box=document.getElementById('f_result'); if(!box)return;
   if(window.fxChrome)fxChrome(true);
