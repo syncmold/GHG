@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-146</b> · 2026/11/29</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-147</b> · 2026/11/29</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -3662,6 +3662,18 @@ async function facSrcView(){
   ensureC12Map().then(facNavC12Cnt).catch(()=>{});   /* V129-42：左樹「C12 材質對照」待歸類數 */
   TRNR.ensureAlias().then(trnrNavCnt).catch(()=>{});   /* V129-104：左樹「運輸規則」待歸類數（表沒建＝灰色！，不顯示 0） */
   if(FAC_CUR)facPickSrc(FAC_CUR);
+  if(!FIDX.data)facIdxLoad().then(()=>{ if(FAC_MODE==='src'&&FAC_CUR)facPickSrc(FAC_CUR); }).catch(()=>{});   /* V129-147：背景讀來源索引，讀完重畫矩陣（讀不到就不顯示「來源索引」列） */
+}
+function fidxCell(gs){   /* V129-147：係數矩陣「來源索引」一格——這一年各氣體值登記在哪一項、同一項還用在幾條 */
+  const D=FIDX.data; if(!D||!D.byFG)return null;
+  const hit=[]; Object.keys(gs||{}).forEach(g=>{ const c=gs[g]; const r=c&&c.fid?D.byFG[c.fid+'|'+g]:null; if(r)hit.push(r); });
+  if(!hit.length)return {html:'—',n:0};
+  const S={}; D.S.forEach(x=>{ S[x.src_id]=x; });
+  const its=[...new Set(hit.map(r=>r.it))]; const me=new Set(hit.map(r=>r.f.factor_id));
+  const oth=[...new Set(its.flatMap(it=>it.maps.filter(z=>!me.has(z.f.factor_id)).map(z=>facCode(z.f))))];
+  const tip=its.map(it=>((S[it.src_id]||{}).name||it.src_id)+'·'+it.item_text).join('；')+(oth.length?'｜同一項還用在：'+oth.join('、'):'｜只有這一條');
+  const lab=oth.length?'📚 共用 '+oth.length+' 條':'📚 已登記';
+  return {n:hit.length,html:'<a href="javascript:void(0)" title="'+facEsc(tip)+'" onclick="FIDX.view=\'src\';FIDX.src=\''+facEsc(its[0].src_id)+'\';facMode(\'idx\')" style="color:'+(oth.length?'#b45309':'var(--p)')+';white-space:nowrap">'+lab+'</a>'};
 }
 function facSibNote(sib,code){   /* V89-1：併在別張表的排放源（目前只有 B01-02 自發自用太陽光電）點進來時的說明 */
   const own=(typeof ncRow==='function'&&ncRow(code))?ncRow(code).code:code;
@@ -3839,6 +3851,8 @@ function facSrcRender(m,o){
     });
     h+=`<tr${dC}><td style="text-align:left;padding-left:18px;color:var(--g)">來源</td>`
       +ys.map(y=>{const gs=b.cells[y],sr=[...new Set(Object.values(gs).map(x=>x.src).filter(Boolean))].join('＋'); return `<td style="text-align:right;font-size:11px;white-space:normal;max-width:170px${openSt(y)}">${facEsc(sr||'—')}</td>`;}).join('')+`</tr>`;
+    { const cs=ys.map(y=>fidxCell(b.cells[y])); if(cs.some(c=>c&&c.n))   /* V129-147：來源索引（有登記才加這一列） */
+      h+=`<tr${dC}><td style="text-align:left;padding-left:18px;color:var(--g)">來源索引</td>`+cs.map((c,i)=>`<td style="text-align:left;font-size:11.5px${openSt(ys[i])}">${c?c.html:'—'}</td>`).join('')+`</tr>`; }
     if(b.hist&&b.hist.length){   /* V121-2：歷史歸戶另列（值同正式條目、舊明細連著、不再維護、不算進合成當量） */
       const hl=b.hist.map(x=>x.fid+'（'+(x.from==null?'':x.from)+((x.to!=null&&x.to!==x.from)?'～'+x.to:'')+'：合成 '+Number(x.eq).toFixed(10)+'；'+(((x.notes.match(/廠:[^|;]+/)||[''])[0])||'未登記廠別')+'）').join('　');
       h+=`<tr${dC}><td style="text-align:left;padding-left:18px;color:#8a6400">歷史歸戶 <span style="font-size:11px;font-weight:400">${b.hist.length} 筆</span></td><td colspan="${ys.length}" style="text-align:left;font-size:11.5px;white-space:normal;color:#8a6400" title="2022～2024 從各廠查證檔歸戶出來的舊條目（批218 標記）：值跟正式條目一樣、舊明細連著所以留著、不再維護、不算進上面的合成當量">${facEsc(hl)}</td></tr>`; }
@@ -14797,7 +14811,8 @@ async function facIdxLoad(){
   const byF={}; (FACALL||[]).forEach(f=>{ byF[f.factor_id]=f; });
   const iById={}; I.forEach(i=>{ i.maps=[]; iById[i.item_id]=i; });
   const rows=[]; M.forEach(m=>{ const it=iById[m.item_id], f=byF[m.factor_id]; if(!it||!f)return; const g=((FGAS&&FGAS[m.factor_id])||[]).find(x=>x.gas_code===m.gas_code)||null; const r={m:m,it:it,f:f,g:g,cat:frevCat(f)}; it.maps.push(r); rows.push(r); });
-  FIDX.data={S:S,I:I,M:M,rows:rows};
+  const byFG={}; rows.forEach(r=>{ byFG[r.m.factor_id+'|'+r.m.gas_code]=r; });   /* V129-147：給係數矩陣查某個值登記在哪一項 */
+  FIDX.data={S:S,I:I,M:M,rows:rows,byFG:byFG};
 }
 function fidxKind(g){ return (typeof WSHORT!=='undefined'&&WSHORT[g])||String(g||''); }
 function fidxVal(r){ return (r&&r.g)?frevNum(+r.g.factor_value):'—'; }
