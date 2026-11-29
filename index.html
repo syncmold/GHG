@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-141</b> · 2026/11/29</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-142</b> · 2026/11/29</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -14202,6 +14202,7 @@ function rlScanC15Tpl(ws){   /* V129-41-1：系統樣板「投資」分頁——
   return {rows:out,rate:null,miss:miss,tpl:true}; }
 function rlScanC15(ws){
   const {R,rows,H}=rlSheetRows(ws); let rate=null, sec=null, indHdr=null; const carry={}, out=[];
+  const MG=(ws&&ws['!merges'])||[], inMg=(r,c)=>MG.some(m=>r-1>=m.s.r&&r-1<=m.e.r&&c-1>=m.s.c&&c-1<=m.e.c&&!(r-1===m.s.r&&c-1===m.s.c));   /* V129-142：這一格是不是併在上面那一格裡（合併儲存格只有左上角有值） */
   for(const r of rows){ const v=R[r]; const t={}; Object.keys(v).forEach(c=>{ t[c]=rlT(v[c]); }); const allt=Object.values(t).join(' ');
     const m=allt.match(/USD\(([\d.]+)\)/); if(m)rate=+m[1];
     if(allt.indexOf('美金匯率')>=0)sec='rate?';
@@ -14216,10 +14217,12 @@ function rlScanC15(ws){
     const em=rlN(v[12]), ratio=rlN(v[7]), tot11=rlN(v[11]);
     if(ratio!=null&&ratio>0&&ratio<1&&tot11!=null){   /* 有持股比率＋對方總排放＝持股比例法 */
       out.push({r:r,hidden:!!H[r],e01:true,co:carry.co||'',kind:carry.kind||'',name:name,shares:rlN(v[4]),usd:rlN(v[5]),book:rlN(v[6]),ratio:ratio,s1:rlN(v[9]),s2:rlN(v[10]),tot:tot11,em:em}); }
-    else{ [['ind',7],['sub',8],['com',9],['ef',10]].forEach(([k,c])=>{ if(v[c]!=null&&!(k!=='ef'&&rlN(v[c])!=null))carry[k]=k==='ef'?rlN(v[c]):t[c]; });   /* Industry／Commodity／係數空白沿用上一列 */
+    else{ [['ind',7],['sub',8],['com',9]].forEach(([k,c])=>{ if(v[c]!=null&&rlN(v[c])==null)carry[k]=t[c]; });   /* Industry／Commodity 空白沿用上一列 */
+      let efB0=false;   /* V129-142：係數欄——有值照值；跟上面是同一個合併儲存格才沿用；真的空白不沿用（原本上一列是 0、下一列空白會被當成「收集表係數 0＝不計」，沒有任何提示） */
+      if(v[10]!=null)carry.ef=rlN(v[10]); else if(!inMg(r,10)){ efB0=(carry.ef===0); carry.ef=null; }
       if(!carry.com&&carry.kind==='存款')carry.com='Nondepository credit intermediation and related activities';
       if(!carry.com&&carry.kind==='基金')carry.com='Funds, trusts, and financial vehicles';
-      out.push({r:r,hidden:!!H[r],e01:false,co:carry.co||'',kind:carry.kind||'',name:name,shares:rlN(v[4]),usd:rlN(v[5]),book:rlN(v[6]),ind:carry.ind||'',com:carry.com||'',ef:carry.ef!=null?carry.ef:null,em:em}); } }
+      out.push({r:r,hidden:!!H[r],e01:false,co:carry.co||'',kind:carry.kind||'',name:name,shares:rlN(v[4]),usd:rlN(v[5]),book:rlN(v[6]),ind:carry.ind||'',com:carry.com||'',ef:carry.ef!=null?carry.ef:null,em:em,efB0:efB0}); } }
   return {rows:out,rate:rate}; }
 const RL_C15COM=[[/Securities|commodities brokerage/i,'C15-S01'],[/Nonstore/i,'C15-S02'],[/Computer/i,'C15-S03'],[/Nondepository/i,'C15-D01'],[/Funds|trusts/i,'C15-F01']];
 function rlC15Code(x){ for(const [re,c] of RL_C15COM){ if(re.test(x.com||''))return c; } if(/存款/.test(x.kind||''))return 'C15-D01'; if(/基金|理財|理财/.test(x.kind||''))return 'C15-F01'; return null; }
@@ -14273,8 +14276,10 @@ function rlImportBuild(){
       usd2=x.usd; if(usd2==null&&x.mon!=null&&/^20\d{4}$/.test(x.months||''))usd2=x.mon;
       amt=x.loc; cur=rlSiteCur(); if(amt==null&&usd2!=null){ amt=usd2; cur='USD'; }
       const U=rlUnitT(x,P.cohdr); xt=U.t; x._u=U.u; }
-    const {R,usd}=cvt(amt,cur); const lib=x._np?null:rllib(code,y);
-    const excl=x.hidden?'hid':((x.ef===0)?'ef0':(exclNote?'note':null));
+    const mv=(!C.inv&&W8.cat==='C08'&&y>declMaxY()&&!x._np&&(code==='C08-E01'||code==='C08-S01'));   /* V129-142：2026 起設備租賃（影印機、飲水機、叉車）、軟體授權歸 C01-02 服務（ESG 260930、261006）→ 匯入不算進上游租賃（原本照算，手動頁卻選不到這兩種） */
+    const {R,usd}=cvt(amt,cur); const lib=(x._np||mv)?null:rllib(code,y);
+    const excl=x.hidden?'hid':((x.ef===0)?'ef0':(exclNote?'note':(mv?'mv':null)));
+    if(C.inv&&x.efB0)warn.push('「'+x.name+'」（收集表第 '+x.r+' 列）係數欄空白、上一列是 0：系統照算，沒有當成不計；這一筆若不該算，請在收集表這一列的係數欄填 0 再匯入');   /* V129-142 */
     const co=(excl||!lib||usd==null)?0:+(usd*lib.v/1000).toFixed(10);
     const e=C.inv?clean({'收集表':I.fname,'收集表分頁':P.sheet,'收集表列':x.r,'持有公司':x.co,'種類':x.kind,'名稱':x.name,'股數':x.shares,'帳面金額':amt,'帳面幣別':cur,
         'Industry(收集表)':x.ind,'Commodity(收集表)':x.com,'係數(收集表)':x.ef,'對應排放(收集表)':x.em,'美金(收集表)':usd2,'美元':usd==null?null:+usd.toFixed(6),'算法':'金額法：帳面金額換美元 × GZA 係數','資料來源':x.src,'備註':x.note})
@@ -14284,21 +14289,21 @@ function rlImportBuild(){
     if(x._pk8)e['類別補選']='資產名稱「'+(x.asset||x.name||'')+'」系統看不出類別，匯入時選「'+rlcodeNm(x._pk8)+'」（V129-116）';
     if(C.inv&&!x._cur&&I.cur)e['幣別補選']='原版表沒有幣別欄，匯入時選 '+I.cur+'（V129-116）';
     Object.assign(e,clean({'匯率(→USD)':R?+(1/R.rate).toPrecision(10):null,'換匯':(R&&amt!=null)?rlfa(amt)+' '+cur+' ÷ '+rlf(R.rate,R.rate>=100?2:4)+'（系統匯率表 '+R.y+(R.type==='C15前年版'?' 年底，C15 前年版':' 年')+'）→ '+rlf(usd,4)+' USD':null,
-      '係數代號':lib?facCodeYr(lib.fid):code+'·ALL·'+facY(y)+'（係數庫還沒有這一年的條目，碳排先記 0）','項目':rlcodeNm(code),'匯入':note,'匯入批':I.stamp}));
-    if(excl==='hid')e['收集表隱藏列']='ESG 已移除（篩選隱藏），不計'; else if(excl==='ef0')e['不計入']=x.note||'收集表係數 0'; else if(excl==='note')e['不計入']=exclNote;
+      '係數代號':mv?'不計入（2026 年起歸 C01-02 服務）':(lib?facCodeYr(lib.fid):code+'·ALL·'+facY(y)+'（係數庫還沒有這一年的條目，碳排先記 0）'),'項目':rlcodeNm(code),'匯入':note,'匯入批':I.stamp}));
+    if(excl==='hid')e['收集表隱藏列']='ESG 已移除（篩選隱藏），不計'; else if(excl==='ef0')e['不計入']=x.note||'收集表係數 0'; else if(excl==='note')e['不計入']=exclNote; else if(excl==='mv')e['不計入']='2026 年起'+(code==='C08-E01'?'設備租賃（影印機、飲水機、叉車等）':'軟體授權租用')+'歸「C01-02 非直接物料與服務」，不算在上游租賃（ESG 260930、261006）；請到 C01-02 那一頁登錄';   /* V129-142 */
     if(amt==null)warn.push('「'+(x.asset||x.name||x.site||'第 '+x.r+' 列')+'」沒有金額，美金記 0');
     else if(!R&&cur)warn.push('系統匯率表沒有 '+cur+'（'+facY(y)+' 年前後）的匯率：「'+(x.asset||x.name)+'」美金記 0');
     rows.push(Object.assign({},base,{source_name:(x.asset||x.name||x.site||null),quantity:usd==null?0:+usd.toFixed(6),quantity_unit:'USD',measurement_type:'金額',attr1:rlcodeNm(code),
-      attr2:(lib&&lib.com)||rlT(String(x.com||'').split('/').pop())||null,ef_value:lib?lib.v:null,ef_unit:'kgCO2e/USD',ef_source:lib?lib.src:null,factor_id:lib?lib.fid:null,co2e_draft:co,extra:e,_code:code,_xt:xt,_ex:excl}));
+      attr2:(lib&&lib.com)||rlT(String(x.com||'').split('/').pop())||null,ef_value:lib?lib.v:null,ef_unit:'kgCO2e/USD',ef_source:lib?lib.src:null,factor_id:lib?lib.fid:null,co2e_draft:co,extra:e,_code:code,_xt:xt,_ex:excl,_np:!!x._np}));
   });
   return {rows:rows,warn:warn,P:P,needCur:needCur,needPick:needPick}; }
 function rlImportPreview(){
   const I=window._rlImp, C=rlcfg(), B=rlImportBuild(), y=W8.year;
-  const G={}; B.rows.forEach(r=>{ const k=r._ex?'不計入':r._code; const g=(G[k]=G[k]||{n:0,usd:0,co:0,xt:0,hasX:false,lib:r._ex?null:rllib(r._code,y)}); g.n++; g.usd+=(r.measurement_type==='金額'?(+r.quantity||0):0); g.co+=r.co2e_draft; if(r._xt!=null){ g.xt+=r._xt; g.hasX=true; } });
-  const order=C.codes.map(x=>x[0]).filter(k=>G[k]).concat(G['不計入']?['不計入']:[]);
+  const G={}; B.rows.forEach(r=>{ const k=r._ex?'不計入':(r._np?'未選類別':r._code);   /* V129-142：還沒選類別的另列一列（原本先算進不動產租賃那一列） */ const g=(G[k]=G[k]||{n:0,usd:0,co:0,xt:0,hasX:false,lib:(r._ex||r._np)?null:rllib(r._code,y)}); g.n++; g.usd+=(r.measurement_type==='金額'?(+r.quantity||0):0); g.co+=r.co2e_draft; if(r._xt!=null){ g.xt+=r._xt; g.hasX=true; } });
+  const order=C.codes.map(x=>x[0]).filter(k=>G[k]).concat(G['未選類別']?['未選類別']:[]).concat(G['不計入']?['不計入']:[]);
   const warn=[...new Set(B.warn)];
-  order.forEach(k=>{ if(k!=='不計入'&&k!=='C15-E01'&&!G[k].lib&&!nofacOn(y))warn.push('係數庫沒有 '+facY(y)+' 年「'+rlcodeNm(k)+'」的條目 → 這一類碳排先記 0（請 ESG 年度開帳補係數）'); });
-  if(W8.cat==='C08'&&y>declMaxY()){ const old=B.rows.filter(r=>r._code==='C08-E01'||r._code==='C08-S01'); if(old.length)warn.push(old.length+' 筆是設備或軟體（'+[...new Set(old.map(r=>r.source_name))].slice(0,3).join('、')+'）：ESG 260930 定調 2026 起設備租賃歸 C01-02 服務、ESG 261006 確認叉車不算車輛、軟體授權／資安服務也歸 C01-02；這次照收集表匯入，請確認'); }
+  order.forEach(k=>{ if(k!=='不計入'&&k!=='未選類別'&&k!=='C15-E01'&&!G[k].lib&&!nofacOn(y))warn.push('係數庫沒有 '+facY(y)+' 年「'+rlcodeNm(k)+'」的條目 → 這一類碳排先記 0（請 ESG 年度開帳補係數）'); });
+  if(W8.cat==='C08'&&y>declMaxY()){ const old=B.rows.filter(r=>r._code==='C08-E01'||r._code==='C08-S01'); if(old.length)warn.push(old.length+' 筆是設備或軟體（'+[...new Set(old.map(r=>r.source_name))].slice(0,3).join('、')+'）：ESG 260930 定調 2026 起設備租賃歸 C01-02 服務、ESG 261006 確認叉車不算車輛、軟體授權／資安服務也歸 C01-02；這 '+old.length+' 筆不計入上游租賃（碳排 0），請到「C01-02 非直接物料與服務」那一頁登錄'); }   /* V129-142：原本「這次照收集表匯入，請確認」＝照算進上游租賃 */
   const fxd=B.rows.filter(r=>{ const e=r.extra||{}; const ux=rln(e['美金(收集表)']); return !r._ex&&r.measurement_type==='金額'&&ux>0&&r.quantity>0&&Math.abs(r.quantity/ux-1)>0.001; });   /* 收集表換美金的匯率跟系統匯率表不同 */
   if(fxd.length){ const e0=fxd[0].extra; const amt=rln(C.inv?e0['帳面金額']:e0['原幣金額']), ux=rln(e0['美金(收集表)']); const rx=amt&&ux?amt/ux:null, rs=fxd[0].quantity>0&&amt?amt/fxd[0].quantity:null;
     warn.unshift(fxd.length+' 筆收集表換美金的匯率跟系統匯率表不同'+(rx&&rs?'（例 收集表 1 美金＝'+rlf(rx,rx>=100?2:4)+'，系統 '+rlf(rs,rs>=100?2:4)+'）':'')+'，系統照匯率表算'+(C.inv?'（C15 用前一年底匯率）':'')+'；差額主要來自這裡'); }
@@ -14306,16 +14311,16 @@ function rlImportPreview(){
   const exist=W8.recs.filter(r=>[RL_IMPORT,RL_MANUAL].indexOf(String(r.input_method||''))>=0).length, other=W8.recs.length-exist;
   const tot=B.rows.reduce((s,r)=>s+r.co2e_draft,0), xtot=B.rows.reduce((s,r)=>s+(r._ex?0:(r._xt||0)),0);
   let h='<div class="fmini" style="margin-bottom:6px">檔案：<b>'+rlesc(I.fname)+'</b>　分頁：'+(I.cands.length>1?'<select onchange="window._rlImp.sel=+this.value;rlImportPreview()">'+I.cands.map((c,i)=>'<option value="'+i+'"'+(i===I.sel?' selected':'')+'>'+rlesc(c.sheet)+'（'+c.rows.length+' 筆）</option>').join('')+'</select>':'<b>'+rlesc(B.P.sheet)+'</b>')+'</div>';
-  h+='<div class="msg" style="background:#f6fbf8;border:1px solid #cfe0d6">匯入到 <b>'+rlesc(W8.site+' '+(trialY(y)?y+' 試打':y))+'</b>：'+B.rows.length+' 筆'+(nEx?'（其中 '+nEx+' 筆收集表不計）':'')+' → 系統依代號彙總 → 對應係數 → 碳排合計 <b>'+rlf(tot,4)+' t</b>'+(B.P.tpl?'<span class="fmini">　（系統樣板：碳排全部由系統算）</span>':'<span class="fmini">　（收集表自己算的是 '+rlf(xtot,4)+' t）</span>')+'</div>';
+  h+='<div class="msg" style="background:#f6fbf8;border:1px solid #cfe0d6">匯入到 <b>'+rlesc(W8.site+' '+(trialY(y)?y+' 試打':y))+'</b>：'+B.rows.length+' 筆'+(nEx?'（其中 '+nEx+' 筆不計入）':'')+' → 系統依代號彙總 → 對應係數 → 碳排合計 <b>'+rlf(tot,4)+' t</b>'+(B.P.tpl?'<span class="fmini">　（系統樣板：碳排全部由系統算）</span>':'<span class="fmini">　（收集表自己算的是 '+rlf(xtot,4)+' t）</span>')+'</div>';
   if(B.needPick.length||Object.keys(I.cpick||{}).length&&W8.cat==='C08'){ const pk=I.cpick||{}, all=B.needPick.concat(Object.keys(pk).map(k=>({k:k,r:+k.split('#').pop(),name:'',picked:pk[k]})).filter(o=>!B.needPick.some(n=>n.k===o.k)));   /* V129-116：上游租賃認不出類別，逐列選 */
     h+='<div class="msg" style="border:2px solid #c0392b;background:#fdecea;color:#7a1f14">⚠ 有 '+B.needPick.length+' 筆資產名稱系統看不出是房屋、車輛、設備還是軟體'+(B.needPick.length?'，請逐列選類別，選完才能匯入':'，都選好了')+'。系統不會自己歸到不動產。</div>'
       +'<table class="wtbl" style="width:100%;font-size:12px;margin:4px 0 8px"><thead><tr><th class="tl" style="text-align:left">第幾列</th><th class="tl" style="text-align:left">資產名稱</th><th class="tl" style="text-align:left">選類別</th></tr></thead><tbody>'
-      +B.needPick.map(n=>'<tr><td class="tl" style="text-align:left">第 '+n.r+' 列</td><td class="tl" style="text-align:left;white-space:normal">'+rlesc(n.name||'（空白）')+(n.com?'<div class="fmini">'+rlesc(n.com)+'</div>':'')+'</td><td class="tl" style="text-align:left"><select onchange="const I=window._rlImp;I.cpick=I.cpick||{};if(this.value)I.cpick[\''+rlesc(n.k)+'\']=this.value;rlImportPreview()" style="outline:2px solid #c0392b"><option value="">（選類別）</option>'+['C08-R01','C08-V01','C08-E01','C08-S01'].map(c=>'<option value="'+c+'">'+rlesc(rlcodeNm(c))+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table>'; }
+      +B.needPick.map(n=>'<tr><td class="tl" style="text-align:left">第 '+n.r+' 列</td><td class="tl" style="text-align:left;white-space:normal">'+rlesc(n.name||'（空白）')+(n.com?'<div class="fmini">'+rlesc(n.com)+'</div>':'')+'</td><td class="tl" style="text-align:left"><select onchange="const I=window._rlImp;I.cpick=I.cpick||{};if(this.value)I.cpick[\''+rlesc(n.k)+'\']=this.value;rlImportPreview()" style="outline:2px solid #c0392b"><option value="">（選類別）</option>'+['C08-R01','C08-V01','C08-E01','C08-S01'].map(c=>'<option value="'+c+'">'+rlesc(rlcodeNm(c)+((y>declMaxY()&&(c==='C08-E01'||c==='C08-S01'))?'（2026 起歸 C01-02，不計入）':''))+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table>'; }
   if(C.inv&&(B.needCur||I.cur)&&!B.P.tpl)h+='<div class="msg" style="border:2px solid #c0392b;background:#fdecea;color:#7a1f14">⚠ 這份是投資原版表，<b>沒有「幣別」欄</b>'+(B.needCur?'，有 <b>'+B.needCur+'</b> 筆帳面金額不知道是哪一種貨幣':'')+'。請選這份檔案帳面金額的幣別（系統不會自己當台幣），選了才能匯入；不確定請先問財務或 ESG。　幣別 <select onchange="window._rlImp.cur=this.value||null;rlImportPreview()" style="'+(I.cur?'':'outline:2px solid #c0392b')+'"><option value="">（選幣別）</option>'+(()=>{ const sc=rlSiteCur(); return [sc].concat(TPL_C15_CUR.filter(c=>c!==sc)).filter(c=>TPL_C15_CUR.indexOf(c)>=0).map(c=>'<option value="'+c+'"'+(c===I.cur?' selected':'')+'>'+c+(c===sc?'（本廠所在國貨幣）':'')+'</option>').join(''); })()+'</select></div>';   /* V129-116：本廠所在國的貨幣排第一並標示，不自動選（使用者 261125「按你建議」） */
   h+='<table class="wtbl" style="width:100%;font-size:12px;margin:6px 0"><thead><tr><th class="tl">代號・類別</th><th>筆數</th><th>美金（系統）</th><th>係數 EF（代號）</th><th>系統算碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th><th>收集表碳排放量<br><span class="fmini" style="font-weight:400">tCO₂e</span></th><th>差</th></tr></thead><tbody>';
-  order.forEach(k=>{ const g=G[k]; let d=g.hasX&&k!=='不計入'?+(g.co-g.xt).toFixed(4):null; if(d!=null&&Math.abs(d)<0.00005)d=0;
-    h+='<tr><td class="tl">'+(k==='不計入'?'<span style="color:#7a8f84">不計入（收集表不計／篩選隱藏）</span>':rlesc(rlShow(k)+' '+rlcodeNm(k)))+'</td><td class="R">'+g.n+'</td><td class="R">'+(k==='C15-E01'?'—':rlfa(g.usd))+'</td>'
-      +'<td class="R">'+(k==='C15-E01'?'<span class="fmini">持股比率</span>':(k==='不計入'?'—':(g.lib?rlf(g.lib.v,10)+' <span class="fmini">'+rlesc(facCodeYr(g.lib.fid))+'</span>':'<span style="color:#b8860b">沒有係數</span>')))+'</td>'
+  order.forEach(k=>{ const g=G[k]; let d=g.hasX&&k!=='不計入'&&k!=='未選類別'?+(g.co-g.xt).toFixed(4):null; if(d!=null&&Math.abs(d)<0.00005)d=0;
+    h+='<tr><td class="tl">'+(k==='不計入'?'<span style="color:#7a8f84">不計入（收集表不計／篩選隱藏／2026 起歸 C01-02）</span>':(k==='未選類別'?'<span style="color:#c0392b;font-weight:700">還沒選類別（選了才會算）</span>':rlesc(rlShow(k)+' '+rlcodeNm(k))))+'</td><td class="R">'+g.n+'</td><td class="R">'+(k==='C15-E01'?'—':rlfa(g.usd))+'</td>'
+      +'<td class="R">'+(k==='C15-E01'?'<span class="fmini">持股比率</span>':((k==='不計入'||k==='未選類別')?'—':(g.lib?rlf(g.lib.v,10)+' <span class="fmini">'+rlesc(facCodeYr(g.lib.fid))+'</span>':'<span style="color:#b8860b">沒有係數</span>')))+'</td>'
       +'<td class="R">'+rlf(g.co,4)+'</td><td class="R">'+(g.hasX?rlf(g.xt,4):'—')+'</td><td class="R"'+(d&&Math.abs(d)>0.0005?' style="color:#b8860b;font-weight:700"':'')+'>'+(d==null?'—':(d>0?'+':'')+rlf(d,4))+'</td></tr>'; });
   h+='</tbody></table>';
   if(warn.length)h+='<div class="msg" style="background:#fff8e6;border:1px solid #f0d9a0;color:#7a5a00;font-size:12px">'+warn.slice(0,12).map(x=>'・'+rlesc(x)).join('<br>')+(warn.length>12?'<br>…另 '+(warn.length-12)+' 項':'')+'</div>';
@@ -14328,7 +14333,7 @@ async function rlImportGo(){
   if(!rlcanEdit())return;
   const B=rlImportBuild(); if(B.needCur){ alert('這份原版表沒有幣別欄，請先在預覽選幣別再匯入。'); return; } if(B.needPick.length){ alert('還有 '+B.needPick.length+' 筆資產沒選類別，選完才能匯入。'); return; }   /* V129-116 */
   if(rlNofac(B).length){ alert('係數庫沒有這個檔案裡幾項的係數，這個檔案整份不能匯入（原本的資料不會動）。'+NOFAC_ESG); return; }   /* V129-125 */
-  const ins=B.rows.map(r=>{ const o=Object.assign({},r); ['_code','_xt','_ex'].forEach(k=>delete o[k]); if(curGhgUser)o.created_by=curGhgUser.emp_id; return o; });
+  const ins=B.rows.map(r=>{ const o=Object.assign({},r); ['_code','_xt','_ex','_np'].forEach(k=>delete o[k]); if(curGhgUser)o.created_by=curGhgUser.emp_id; return o; });
   const box=document.getElementById('s101list'); if(box)box.innerHTML='<div class="msg">匯入中…（成功後才刪原本的登錄頁／匯入列；寫入 '+ins.length+' 筆）</div>';
   try{
     const SW=await impSwap({oldQ:()=>sb.from('ghg_activity_data').select('record_id').eq('category_id',W8.cat).eq('site_id',W8.site).eq('data_year',W8.year).in('input_method',[RL_IMPORT,RL_MANUAL]),rows:ins});   /* V113 */
