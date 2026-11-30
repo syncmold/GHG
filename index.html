@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-150</b> · 2026/11/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-151</b> · 2026/11/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -15181,7 +15181,9 @@ function frevMatch(f,skip){
 /* ══ V129-146：📚 來源索引（批436 建表、批437 登記 2026；使用者 261129「方向可以」「做畫面」）
    讀 ghg_factor_src（來源）／ghg_factor_src_item（來源項目）／ghg_factor_src_map（對應：係數的哪一個值），唯讀。
    一個值只對一個來源項目；同一項可以對到很多個值——「同一項也用在」就是跨類別共用。 ══ */
-let FIDX={view:'src',src:'',cat:'',data:null};
+let FIDX={view:'src',src:'',cat:'',data:null,openN:new Set(),allN:false};   /* V129-151：備註點開才看（openN＝點開的項目、allN＝全部打開） */
+function fidxNoteTog(id){ const k=String(id); if(FIDX.openN.has(k))FIDX.openN.delete(k); else FIDX.openN.add(k); const r=document.getElementById('fidxN_'+k); if(r)r.style.display=(FIDX.allN||FIDX.openN.has(k))?'':'none'; }
+function fidxNoteAll(){ FIDX.allN=!FIDX.allN; if(!FIDX.allN)FIDX.openN.clear(); facIdxRender(); }
 const FIDX_CHIP='display:inline-block;border:1px solid #b9cfc2;border-radius:5px;padding:0 5px;margin:1px 3px 1px 0;font-size:11.5px;background:#f6fbf8;white-space:nowrap';
 async function facIdxLoad(){
   const all=async t=>{ let out=[], from=0; while(true){ const {data,error}=await sb.from(t).select('*').range(from,from+999); if(error)throw new Error(t+'：'+(error.message||error)); out=out.concat(data||[]); if(!data||data.length<1000)break; from+=1000; } return out; };
@@ -15222,14 +15224,16 @@ function fidxSrcSide(){ const D=FIDX.data; if(!D.S.some(x=>x.src_id===FIDX.src))
   return '<div style="width:250px;flex:none;max-height:75vh;overflow:auto">'+D.S.map(x=>{ const its=D.I.filter(i=>i.src_id===x.src_id), n=its.reduce((a,i)=>a+i.maps.length,0);
     return fidxCard(x.src_id===FIDX.src,"FIDX.src='"+x.src_id+"';facIdxRender()",x.name,x.src_id+'｜'+its.length+' 項·'+n+' 個值'); }).join('')+'</div>'; }
 function fidxSrcMain(){ const D=FIDX.data, x=D.S.find(z=>z.src_id===FIDX.src);
-  const its=D.I.filter(i=>i.src_id===x.src_id).sort((a,b)=>String(a.item_text).localeCompare(String(b.item_text),'zh-Hant'));
+  const its=D.I.filter(i=>i.src_id===x.src_id).sort((a,b)=>String(a.item_text).localeCompare(String(b.item_text),'zh-Hant')); const nN=its.filter(i=>i.note).length;   /* V129-151 */
   let h='<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--d);font-size:14.5px">'+facEsc(x.name)+'</div><div style="font-size:12px;color:var(--g);margin-bottom:6px;white-space:normal">'+facEsc([x.src_id,x.name_en,x.note].filter(Boolean).join('｜'))+'</div>'
-    +'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:23%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:17%"><col><col style="width:48px"></colgroup>'
+    +(nN?'<div style="margin:0 0 6px;font-size:12px;color:var(--g);white-space:normal">有備註的項目 '+nN+' 項，點列號後面的「ⓘ 備註」看內容　<button class="sec" style="padding:1px 10px;font-size:12px" onclick="fidxNoteAll()">'+(FIDX.allN?'收起全部備註':'顯示全部備註')+'</button></div>':'')   /* V129-151 */
+    +'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:8%"><col style="width:31%"><col><col style="width:4%"></colgroup>'   /* V129-151：原表位置 17%→31%，值／單位／條數縮到內容（窗格 1080 寬實測 GZA 一行的列 0→72／93） */
     +'<tr><th style="text-align:left">項目</th><th style="text-align:left">種類</th><th style="text-align:right">值</th><th style="text-align:left">單位</th><th style="text-align:left">原表位置</th><th style="text-align:left">用在（代號）</th><th style="text-align:right">條數</th></tr>';
   its.forEach(i=>{ const gza=i.maps.some(r=>/^CO2e·T[12]/.test(r.m.gas_code)); const kinds=gza?['CO2e（合計＋4 分項）']:[...new Set(i.maps.map(r=>fidxKind(r.m.gas_code)))];
     const main=i.maps.find(r=>!/^CO2e·T[12]/.test(r.m.gas_code))||i.maps[0]; const codes=fidxUniqF(i.maps.map(r=>r.f));   /* V129-149：條目清單，同一個代號·區域多年併一個標籤 */
     h+='<tr><td style="text-align:left;white-space:normal">'+facEsc(i.item_text)+'</td><td style="text-align:left;white-space:normal">'+facEsc(kinds.join('、'))+'</td><td style="text-align:right">'+fidxVal(main)+'</td><td style="text-align:left;white-space:normal">'+facEsc(fidxUnit(main))+'</td>'
-      +'<td style="text-align:left;white-space:normal">'+facEsc([i.row_ref,i.note].filter(Boolean).join('；'))+'</td><td style="text-align:left;white-space:normal">'+fidxChips(fidxGrp(codes))+'</td><td style="text-align:right">'+codes.length+'</td></tr>'; });
+      +'<td style="text-align:left;white-space:normal">'+(i.row_ref?facEsc(i.row_ref):'<span style="color:var(--g)">—</span>')+(i.note?' <a href="javascript:void 0" onclick="fidxNoteTog(\''+i.item_id+'\')" style="font-size:11.5px;color:#1f6f8b;white-space:nowrap;text-decoration:none">ⓘ 備註</a>':'')+'</td><td style="text-align:left;white-space:normal">'+fidxChips(fidxGrp(codes))+'</td><td style="text-align:right">'+codes.length+'</td></tr>'
+      +(i.note?'<tr id="fidxN_'+i.item_id+'" style="display:'+((FIDX.allN||FIDX.openN.has(String(i.item_id)))?'':'none')+'"><td colspan="7" style="text-align:left;white-space:normal;background:#fffdf3;color:#5b4a1a;font-size:12px;padding:3px 10px">備註：'+facEsc(i.note)+'</td></tr>':''); });   /* V129-151：列號和備註分開，備註點開才看 */
   return h+'</table></div>'; }
 function fidxCats(){ const D=FIDX.data, m={}; D.rows.forEach(r=>{ const k=r.cat.c; (m[k]=m[k]||{c:k,n:r.cat.n,rows:[],srcs:new Set()}); m[k].rows.push(r); m[k].srcs.add(r.it.src_id); });
   return Object.values(m).sort((a,b)=>String(a.c).localeCompare(String(b.c))); }
