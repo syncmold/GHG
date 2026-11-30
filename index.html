@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-153</b> · 2026/11/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-154</b> · 2026/11/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -10984,7 +10984,7 @@ window.trnCtDlg=function(rid,k){   /* 依合約的段：選合約內容 → 存�
   let b=head+'<div class="item">運輸規則：'+esc(t)+' 的「'+esc(TRNR.SEGS[TRNR.legIdx(k)]||k)+'」要看合約（'+esc(ct.lab)+'）。請選合約上寫的是哪一種：</div>';
   b+='<div class="trpick">'+ct.opt.map((op,i)=>'<button type="button" class="'+(op[1]==='C4-2'?'p42':'p9')+(op[0]===curLab?' cur':'')+'" data-i="'+i+'" onclick="trnCtSel(this)">'+esc(op[0])+'<small>→ '+esc(op[1])+'（'+(op[1]==='C4-2'?'本廠付運費':'客戶付運費')+'）</small></button>').join('')+'</div>';
   if(def&&!trial)b+='<div class="item fmini">目前預設：「'+esc(def.note||'')+'」→ '+esc(def.choice)+((def.updated_by||def.created_by)?'（'+esc((typeof trnrWho==='function')?trnrWho(def.updated_by||def.created_by):'')+' '+esc(String(def.updated_at||def.created_at||'').slice(0,10))+'）':'')+'</div>';
-  b+='<div class="item fmini">'+(trial?'試打年度：只用在這一列，不存成客戶預設。':'按「存成預設」會<b>馬上存</b>成「'+esc(trnSiteLab())+' × '+esc(rt.nm)+' × '+esc(t)+'」的客戶合約預設：這個客戶以後同樣條件的出貨都照這個帶（這一頁同客戶、同條件的其他列也會跟著變，記得按 💾 儲存）。單筆不一樣的話用「人工改」。')+'</div><div class="item" id="trnctmsg" style="display:none"></div>';
+  b+='<div class="item fmini">'+(trial?'試打年度：只用在這一列，不存成客戶預設。按「用在這一列」之後，<b>記得按頁面右上方的 💾 儲存</b>，才會存進去。':'按「存成預設」會<b>馬上存</b>成「'+esc(trnSiteLab())+' × '+esc(rt.nm)+' × '+esc(t)+'」的客戶合約預設：這個客戶以後同樣條件的出貨都照這個帶（這一頁同客戶、同條件的其他列也會跟著變，記得按 💾 儲存）。單筆不一樣的話用「人工改」。')+'</div><div class="item" id="trnctmsg" style="display:none"></div>';
   dlg('選合約內容',b,'<button class="sec" onclick="fuelClose()">取消</button>'+man+'<button id="trnctgo" disabled onclick="trnCtGo('+a+')">'+(trial?'用在這一列':'存成預設')+'</button>'); };
 window.trnCtSel=function(btn){ TLCSEL=+btn.dataset.i; btn.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('cur',x===btn)); const g=document.getElementById('trnctgo'); if(g)g.disabled=false; };
 window.trnCtGo=async function(rid,k){
