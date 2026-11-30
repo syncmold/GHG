@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-156</b> · 2026/11/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-157</b> · 2026/11/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -3382,7 +3382,7 @@ function facRenderList(L,pre){
     {h:'效期', lift:true, raw:r=>{const s=efLabel(r.f); return s==='無年度'?'':s;}, cell:r=>{const s=efLabel(r.f); return '<td style="white-space:nowrap;text-align:left">'+(s==='無年度'?'':s)+'</td>';}},
     {h:'係數值', th:'<th style="white-space:nowrap" title="Total：gas_code=CO2e 列用庫值;TTW/WTT 家族=組成加總;多氣體(CO2/CH4/N2O)顯示「多氣體」,點列看組成">係數值(Total)</th>', raw:r=>(r.multi?'':(r.val!=null?String(r.val):'')), cell:r=>'<td style="white-space:nowrap;font-weight:700;text-align:right" title="'+(r.val!=null&&!r.multi?('全精度 '+r.val):'')+'">'+(r.multi?'<span class="km" style="font-size:10.5px" title="多氣體條目(CO2/CH4/N2O 各列),點列看組成">多氣體</span>':fv4d(r.val))+'</td>'},
     {h:'單位', lift:true, raw:r=>r.unit||'', cell:r=>'<td style="white-space:nowrap;text-align:left">'+(r.unit||'')+'</td>'},
-    {h:'來源', lift:true, raw:r=>r.f.factor_source||'', cell:r=>'<td style="text-align:left;font-size:11px;white-space:nowrap">'+(r.f.factor_source||'')+'</td>'},
+    {h:'來源', lift:true, raw:r=>facSrcDisp(r.f), cell:r=>'<td style="text-align:left;font-size:11px;white-space:nowrap" title="'+facEsc(facSrcTip(r.f))+'">'+facEsc(facSrcDisp(r.f))+'</td>'},   /* V129-157 */
     {h:'備註', raw:r=>r.fls, cell:r=>'<td style="text-align:left;font-size:11px;color:var(--w)">'+r.fls+'</td>'}
   ];
   // 共用資訊上提(同長表 V35-3 規則:可上提欄整欄同值→移出表格列入共用資訊;全空欄直接省略——如無英文 Commodity 的家族該欄自動消失)
@@ -3571,7 +3571,7 @@ function facRenderTable(facs,pre){
     {h:'單位', raw:r=>r.g.factor_unit||'', cell:r=>'<td'+(String(r.g.factor_unit||'').length<=12?' class="nw"':'')+' style="text-align:left;min-width:84px">'+(r.g.factor_unit||'')+'</td>'},
     {h:'GWP', num:true, lift:true, raw:r=>(r.g.gwp!=null?String(r.g.gwp):''), cell:r=>'<td class="nw" style="text-align:right">'+(r.g.gwp!=null?r.g.gwp:'')+'</td>'},
     {h:'版本', lift:true, raw:r=>r.f.gwp_version||'', cell:r=>'<td class="nw" style="text-align:left">'+(r.f.gwp_version||'')+'</td>'},
-    {h:'來源', lift:true, raw:r=>r.f.factor_source||'', cell:r=>'<td style="text-align:left;font-size:11px'+(r.f.factor_source?';min-width:108px':'')+'" title="'+facEsc(r.f.factor_source||'')+'"><div style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">'+(r.f.factor_source||'')+'</div></td>'},
+    {h:'來源', lift:true, raw:r=>facSrcDisp(r.f), cell:r=>'<td style="text-align:left;font-size:11px'+(facSrcDisp(r.f)?';min-width:108px':'')+'" title="'+facEsc(facSrcTip(r.f))+'"><div style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">'+facEsc(facSrcDisp(r.f))+'</div></td>'},   /* V129-157 */
     {h:'備註', opt:true, raw:r=>r.fl, cell:r=>'<td class="nw" style="text-align:left;font-size:11px;color:var(--w)">'+r.fl+'</td>'}
   ];
   // 逐欄 distinct:可上提欄整欄同一值→移出表格;值非空才列入共用資訊(全空欄直接省略)
@@ -3739,7 +3739,7 @@ function facSrcModel(code,flt,pool){   /* V121：pool＝指定條目池（C09 �
   const regions=[...new Set(facs.map(f=>f.country&&f.country!=='-'?f.country:'ALL'))].sort((a,b)=>FSM_RGORD(a)-FSM_RGORD(b));
   const siteC={}; (FAC_SITES||[]).forEach(x=>{ const p=rgPick(facs,x); siteC[x.site_id]=p.list.length?p.rg:rgChain(x)[0]; });   // V70-2；V75：依三層判定該廠實際落在哪一個區域列
   const used={}; (QCOMBO||[]).forEach(q=>{ if(q.c===code&&!trialY(q.y)){ const k=siteC[q.s]||'?'; (used[k]=used[k]||new Set()).add(q.s); } });
-  const mkEnt=(f,g)=>({v:Number(g.factor_value),gwp:(g.gwp==null?null:Number(g.gwp)),unit:g.factor_unit||'',fid:f.factor_id,gwpv:f.gwp_version||'',src:f.factor_source||'',tbl:((FTBLMAP&&FTBLMAP[f.table_id])||{}).table_name||f.table_id||'',from:(efF(f)==null?0:efF(f)),notes:f.notes||'',alts:[]});
+  const mkEnt=(f,g)=>({v:Number(g.factor_value),gwp:(g.gwp==null?null:Number(g.gwp)),unit:g.factor_unit||'',fid:f.factor_id,gwpv:f.gwp_version||'',src:facSrcDisp(f),tbl:((FTBLMAP&&FTBLMAP[f.table_id])||{}).table_name||f.table_id||'',from:(efF(f)==null?0:efF(f)),notes:f.notes||'',alts:[]});
   const blocks=regions.map(rg=>{
     const cells={}, eq={};
     const inRg=facs.filter(f=>((f.country&&f.country!=='-')?f.country:'ALL')===rg);
@@ -3854,7 +3854,7 @@ function facSrcRender(m,o){
         +ys.map((y,i)=>{const c=b.cells[y][g],p=i?b.cells[ys[i-1]][g]:null,chg=(i>0&&c&&p&&Math.abs(c.v-p.v)>1e-12); return `<td style="text-align:right${openSt(y)}"${chg?' class="chg"':''}>${c?(f10(c.v)+' <span style="font-size:11px;color:var(--g);font-weight:400;display:inline-block">×'+facEsc(c.gwp==null?'—':c.gwp)+'／'+facEsc(c.unit)+'</span>'+((c.alts&&c.alts.length)?' <span style="font-size:10px;color:#b8860b;font-weight:700" title="同區同年另有 '+c.alts.length+' 條：'+facEsc(c.alts.map(a=>a.fid+'（'+((a.notes.match(/廠:[^|]+/)||[''])[0]||'未登記廠別')+'）').join('；'))+'；登錄頁依廠區挑（條目登記的廠別優先）">×'+(c.alts.length+1)+'</span>':'')):'—'}${(c&&y!==m.openY&&c.from&&c.from<y&&facYOpen(y))?' <span style="font-size:10px;color:#b8860b;font-weight:400;white-space:nowrap" title="ESG 尚未維護 '+y+' 年條目：目前顯示的是 '+c.from+' 年起的條目 '+facEsc(c.fid)+'（係數每年由 ESG 維護、不沿用，這格待補）">⚠ 未維護</span>':''}${facChg(chg)}</td>`;}).join('')+`</tr>`;   // V72-6:係數與 GWP／單位同一列（使用者 9/15）；V74-1:沿用標記（眼見為憑）
     });
     h+=`<tr${dC}><td style="text-align:left;padding-left:18px;color:var(--g)">來源</td>`
-      +ys.map(y=>{const gs=b.cells[y],sr=[...new Set(Object.values(gs).map(x=>x.src).filter(Boolean))].join('＋'); return `<td style="text-align:right;font-size:11px;white-space:normal;max-width:170px${openSt(y)}">${facEsc(sr||'—')}</td>`;}).join('')+`</tr>`;
+      +ys.map(y=>{const gs=b.cells[y],sr=[...new Set(Object.values(gs).map(x=>x.src).filter(Boolean))].join('＋'); return `<td style="text-align:left;font-size:11px;white-space:normal;max-width:170px${openSt(y)}">${facEsc(sr||'—')}</td>`;}).join('')+`</tr>`;
     { const cs=ys.map(y=>fidxCell(b.cells[y])); if(cs.some(c=>c&&c.n))   /* V129-147：來源索引（有登記才加這一列） */
       h+=`<tr${dC}><td style="text-align:left;padding-left:18px;color:var(--g)">來源索引</td>`+cs.map((c,i)=>`<td style="text-align:left;font-size:11.5px${openSt(ys[i])}">${c?c.html:'—'}</td>`).join('')+`</tr>`; }
     if(b.hist&&b.hist.length){   /* V121-2：歷史歸戶另列（值同正式條目、舊明細連著、不再維護、不算進合成當量） */
@@ -5105,7 +5105,7 @@ function facC12Render(code){   /* V94；V129-57-1：歷年表跟 2026 起處理�
   const R=((typeof ITEM_ROWS!=='undefined'&&ITEM_ROWS.C12)||[]).filter(r=>r.input_method!=='C12自動');
   const USE={}, AL={};
   R.forEach(r=>{ const cd=c12RowCode(r); if(!cd)return; const a=String(r.source_name||'').trim(); if(a&&!/^C12$/i.test(a))(AL[cd]=AL[cd]||new Set()).add(a); const v=r.ef_value; if(v==null||!isFinite(+v))return; const k=cd+'|'+r.data_year+'|'+f5(+v); (USE[k]=USE[k]||new Set()).add(r.site_id); });
-  const srcs=[...new Set(all.map(f=>f.factor_source||'').filter(Boolean))];
+  const srcs=[...new Set(all.map(f=>facSrcDisp(f)).filter(Boolean))];   /* V129-157 */
   if(!all.length)return '<div class="msg" style="background:#fff8e1">係數庫還沒有 C12 條目。</div>';
   const old=all.filter(f=>C12_KINDS.some(k=>k.code===f.esg_code));
   const HY=YS.filter(y=>old.some(f=>inEff(f,y))||Object.keys(USE).some(k=>k.split('|')[1]===String(y)));
@@ -5205,7 +5205,7 @@ function facC03Render(code){   /* V88：一列＝一種上游在一個區域；�
   if(!all.length&&!Object.keys(GAP).length)return h+'<div class="msg" style="background:#fff8e1">此小類在係數庫還沒有條目（C03 係數分類 SQL 150 跑完後才會出現）。</div>';
   h+='<table class="fsm f10t" style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:84px"><col><col style="width:42px">'+YS.map(()=>'<col style="width:113px">').join('')+'<col style="width:96px"></colgroup>'   /* V129-138：年度欄 92→113（10 位小數）；種類欄拿剩下的寬度；來源搬到每一列下面那一行 */   /* V88-4：不寫死最小寬度，欄位收窄、長字換行，一頁放得下 */ +'<thead><tr><th style="text-align:left">代號</th><th style="text-align:left">種類'+f10Btn('來源')+'</th><th style="text-align:left">區域</th>'+YS.map(y=>'<th style="text-align:right">'+y+'</th>').join('')+'<th style="text-align:left">單位</th></tr></thead><tbody>';
   let last=''; keys.forEach(k=>{ const g=grp[k]; const first=g.code!==last; last=g.code;
-    const units=[...new Set(g.list.map(f=>(window.ghgUnit||(x=>x))(val(f).u)).filter(Boolean))], srcs=[...new Set(g.list.map(f=>f.factor_source||'').filter(Boolean))];
+    const units=[...new Set(g.list.map(f=>(window.ghgUnit||(x=>x))(val(f).u)).filter(Boolean))], srcs=[...new Set(g.list.map(f=>facSrcDisp(f)).filter(Boolean))];   /* V129-157 */
     h+='<tr data-code="'+facEsc(g.code)+'" data-rg="'+facEsc(g.rg)+'" style="'+(first?'border-top:2px solid #b8d2c4':'')+'"><td style="text-align:left">'+(first?'<span class="ncode" style="min-width:0">'+facEsc(g.code)+'</span>':'')+'</td><td style="text-align:left;font-weight:700;color:var(--d);white-space:normal">'+(first?facEsc(C03CODE[g.code]||g.code):'')+'</td><td style="text-align:left">'+facEsc(g.rg)+'</td>'
       +YS.map((y,yi)=>{ const hit=facLive(g.list,y); const gp=(GAP[g.code+'|'+g.rg]||[]).filter(x=>x.y===y); if(!hit.length&&gp.length)return '<td data-y="'+y+'" style="text-align:right;color:#a33;background:#fff4f0;white-space:normal;line-height:1.2" title="'+facEsc(gp.map(x=>x.site+' '+y+' 年用了 '+f2(x.q)+' '+x.unit+(x.man?'':'（清冊這一年也沒算這一項）')).join(String.fromCharCode(10))+String.fromCharCode(10)+'係數庫沒有 '+g.rg+' '+(C03CODE[g.code]||g.code)+' '+y+' 年的係數，待補')+'">⚠ 無係數</td>'; if(!hit.length)return '<td data-y="'+y+'" style="text-align:right;color:#c3cfc9">—</td>';   /* V88-15 */ const vals=[...new Set(hit.map(f=>f6(val(f).v)))]; const pv=yi>0?[...new Set(facLive(g.list,YS[yi-1]).map(f=>f6(val(f).v)))]:[]; const chg=vals.length===1&&pv.length===1&&pv[0]!==vals[0]; const stale=(typeof facYOpen==='function')&&facYOpen(y)&&hit.every(f=>(efF(f)!=null?efF(f):0)<y);   /* V88-11：還開著的年度只有舊年起的條目＝未維護（跟一般矩陣同規則） */   /* V88-7：與前一年不同＝黃底粗體＋🟡（跟其他係數矩陣一致） */ const tip=g.code+'·'+g.rg+'·'+y+String.fromCharCode(10)+hit.map(f=>f.factor_id+'＝'+d10(val(f).v)+' '+val(f).u+'（'+(f.factor_source||'')+'）').join(String.fromCharCode(10)); const who=v=>{ const s=USE[g.code+'|'+g.rg+'|'+y+'|'+v]; return s&&s.size?'<div style="font-size:10px;color:#7a5a00;white-space:normal;line-height:1.15;margin-bottom:2px">'+facEsc([...s].sort().join(' '))+'</div>':''; };   /* V88-2；V88-4：廠別放數字下一行，不擠到隔壁欄 */
       return '<td data-y="'+y+'"'+(chg?' class="chg"':'')+' style="text-align:right'+(vals.length>1?';background:#fde2e2':'')+'" title="'+facEsc(tip+(chg?String.fromCharCode(10)+'與 '+YS[yi-1]+' 年（'+d10(pv[0])+'）不同':'')+(stale?String.fromCharCode(10)+'ESG 尚未維護 '+y+' 年條目：暫用 '+hit.map(f=>efF(f)+' 年起的 '+f.factor_id).join('、')+'（係數每年由 ESG 維護、不沿用，這格待補）':''))+'">'+(vals.length>1?vals.map(v=>'<div>'+d10(v)+who(v)+'</div>').join(''):d10(vals[0])+facChg(chg))+(vals.length>1?'<div style="font-size:10px;color:#c0392b;white-space:normal">⚠ '+vals.length+' 個值</div>':'')+(stale?'<div style="font-size:10px;color:#b8860b;font-weight:400;white-space:nowrap">⚠ 未維護</div>':'')+frevFidsAct(hit.map(f=>f.factor_id),y)+'</td>';   /* V88-7：多值改淡紅底；V88-11：未維護 */ }).join('')
@@ -5224,7 +5224,7 @@ function facMatRender(code){   /* V85-2：一列一條係數庫條目（材質�
   const all0=(FACALL||[]).filter(f=>f.category_id===code); const grpM={}; all0.forEach(f=>{ const k=facSeries(f.factor_id); (grpM[k]=grpM[k]||[]).push(f); });   /* V103-13：同一系列（批191 拆出的每年一筆）合成一列 */
   const all=Object.keys(grpM).map(k=>{ const fs=grpM[k]; const base=fs.find(x=>x.factor_id===k)||fs[0]; return fs.length===1?base:Object.assign({},base,{_series:fs}); }); const get=(n,k)=>{const m=String(n||'').match(new RegExp('(?:^|\\|)'+k+':([^|]*)')); return m?m[1].trim():'';};
   const YS=facYears();   /* V129-11：原本寫死 2022～2025 */ const f4=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:10,maximumFractionDigits:10});   /* V129-138：係數一律 10 位（名稱沿用 f4） */
-  const rows=all.map(f=>{const n=f.notes||''; const g=((FGAS&&FGAS[f.factor_id])||[])[0]||{}; const yrs=get(n,'年').split(/[,，、]/).map(s=>parseInt(s)).filter(x=>isFinite(x)); return {fid:f.factor_id,cls:get(n,'材質類別')||'其他',name:get(n,'中文')||get(n,'Commodity')||f.factor_id,al:get(n,'材質'),pl:get(n,'廠'),yrs:yrs,val:+g.factor_value||0,unit:g.factor_unit||'',src:f.factor_source||'',f:f};});
+  const rows=all.map(f=>{const n=f.notes||''; const g=((FGAS&&FGAS[f.factor_id])||[])[0]||{}; const yrs=get(n,'年').split(/[,，、]/).map(s=>parseInt(s)).filter(x=>isFinite(x)); return {fid:f.factor_id,cls:get(n,'材質類別')||'其他',name:get(n,'中文')||get(n,'Commodity')||f.factor_id,al:get(n,'材質'),pl:get(n,'廠'),yrs:yrs,val:+g.factor_value||0,unit:g.factor_unit||'',src:facSrcDisp(f),f:f};});   /* V129-157 */
   rows.sort((a,b)=>{ const ka=a.f.esg_code?('0'+a.f.esg_code):('1'+a.cls+'|'+a.name+'|'+a.val), kb=b.f.esg_code?('0'+b.f.esg_code):('1'+b.cls+'|'+b.name+'|'+b.val); return ka.localeCompare(kb,'zh-Hant'); });   /* V85-10：依代號（材質碼）排序，沒碼的排最後 */
   let h='<div style="padding:6px 0 8px;font-size:15px;font-weight:800;color:var(--d)">'+facEsc(ncText(code))+' <span style="font-weight:400;font-size:12px;color:#a9b8b0">'+facEsc(code)+'</span>　<span style="font-weight:600;font-size:13px">材質 × 年度 係數（kgCO₂e/kg）· 唯讀　'+rows.length+' 條</span></div>'
     +'<div style="font-size:11.5px;color:var(--g);margin-bottom:6px">一列一條係數庫條目；年度格＝該條目效期涵蓋該年，<b>粗體淡綠底</b>＝依條目登記清冊實際用過的年份；<span style="background:#fff3cd;font-weight:700;padding:0 4px">黃底粗體</span>＝與前一年不同；同一材質可能不只一條（來源／年版不同），登錄頁下拉會列全部，請依 ESG 採用值選。別名＝各廠清冊對這個材質的寫法（登錄頁「幫忙記」用）。來源、使用廠、別名在每一列下面那一行（按標題旁「來源·使用廠·別名：顯示」看）；係數一律小數 10 位。</div>';
@@ -5690,7 +5690,7 @@ function facC05AddOpen(){ if(!facC05AddCan())return;
     +fld('年度 *','<select id="c5a_y" onchange="facC05AddLive()">'+facC05AddYears().map(y=>o(y,y)).join('')+'</select>',90)
     +'</div><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px;text-align:left">'
     +fld('值 *（kgCO₂e／公噸）','<input id="c5a_v" inputmode="decimal" placeholder="例 520.3342" oninput="facC05AddLive()" style="text-align:right">',170)
-    +fld('出處 *（來源表原名稱、第幾列）','<input id="c5a_src" placeholder="例 英國 2024 係數表第 52 列 Commercial and industrial waste·Landfill" oninput="facC05AddLive()" style="width:100%">',460)
+    +fld('出處','<div class="fmini" style="text-align:left;padding-top:4px;white-space:normal">在下面 📚 每個值選一份出處，系統照選的來源組出處文字（不用自己打）</div>',460)   /* V129-157 */
     +'</div><div class="row" style="margin-top:8px;text-align:left">'
     +fld('選用原因／說明（選填）','<input id="c5a_why" placeholder="例 ESG 網站題 C27 回覆指定" style="width:100%">',640)
     +'</div><div id="c5a_idx" style="margin-top:10px"></div><div id="c5a_prev" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#f6fbf8;border:1px solid #cfe0d6;font-size:13px;line-height:1.6;text-align:left"></div>'
@@ -5699,14 +5699,15 @@ function facC05AddOpen(){ if(!facC05AddCan())return;
   ghgDlg('＋ 新增係數條目（C05 營運廢棄物）',h,'<button onclick="fuelClose()">取消</button> <button class="pri" id="c5a_go" onclick="facC05AddGo()">新增</button>');
   fsxInit('c5a_idx','c05'); setTimeout(facC05AddLive,30); }
 function facC05AddRead(){ const g=id=>String((document.getElementById(id)||{}).value||'').trim();
-  const big=g('c5a_big'), way=g('c5a_way'), rg=g('c5a_rg'), y=+g('c5a_y'), vs=g('c5a_v'), src=g('c5a_src'), why=g('c5a_why');
+  const big=g('c5a_big'), way=g('c5a_way'), rg=g('c5a_rg'), y=+g('c5a_y'), vs=g('c5a_v'), why=g('c5a_why'); let src='';   /* V129-157 */
   const esg='C05-'+big+way, fid=esg+'-'+rg+'-'+String(y).slice(-2), v=vs===''?null:Number(vs);
   const pick=!!(big&&way&&rg&&y);   /* 一打開三個下拉都是「請選」，不預先選到已經有條目的組合 */
   const dup=!pick?null:((FACALL||[]).find(f=>f.category_id==='C05'&&+f.factor_year===y&&String(f.esg_code||'').trim()===esg&&rgOf(f)===rg)||(FACALL||[]).find(f=>f.factor_id===fid));
   const other=!pick?[]:(FACALL||[]).filter(f=>f.category_id==='C05'&&+f.factor_year===y&&String(f.esg_code||'').trim()===esg&&rgOf(f)!==rg).map(f=>rgOf(f));
   const err=[]; if(!big||!way||!rg||!y)err.push('大類、處理方式、區域、年度都要選'); if(dup)err.push(esg+' 在 '+rg+' '+y+' 年已經有條目（'+dup.factor_id+'），請到那一列按「修改」');
-  if(vs==='')err.push('值還沒填'); else if(!isFinite(v)||v<0)err.push('值要是 0 以上的數字'); if(!src)err.push('出處必填'); if(/\|/.test(src+why))err.push('出處、選用原因不能有「|」這個符號');
+  if(vs==='')err.push('值還沒填'); else if(!isFinite(v)||v<0)err.push('值要是 0 以上的數字'); if(/\|/.test(why))err.push('選用原因不能有「|」這個符號');
   const SL=(vs!==''&&isFinite(v)&&v>=0)?[{gas:'CO2e',lab:'值',value:v,unit:'kgCO2e/t'}]:[], IX=fsxRead(SL); IX.err.forEach(e=>err.push(e)); if(IX.mis&&!why)err.push('值跟來源原表不一樣（看 📚 來源索引的 ⚠），選用原因必填');   /* V129-149 */
+  src=fsxSrcText(IX.src); if(SL.length&&!IX.err.length&&!src)err.push('📚 每個值都要選出處');   /* V129-157 */
   return {big,way,rg,y,v,src,why,esg,fid,dup,other,err,pick,slots:SL,ix:IX}; }
 function facC05AddLive(){ const R=facC05AddRead(), el=document.getElementById('c5a_prev'), bt=document.getElementById('c5a_go'); if(!el)return;
   fsxShow(R);   /* V129-149 */
@@ -5796,7 +5797,7 @@ function facAddOpen(cat){ const k=faddKind(cat); if(!k||!facC05AddCan())return; 
       +'<div class="fmini" style="margin-top:4px;text-align:left;line-height:1.6">碳排只用合計。四個分項加起來跟合計差超過 0.0001 會提醒（不擋）。選現有代號補一年時，名稱照那個代號帶，不用打。</div>'; }   /* V129-149 */
   else { h=row(fld('材質類別 *','<select id="fa_cls" '+L+'>'+pls+FADD_MAT.map(x=>o(x[0],x[1])).join('')+'</select>',120)+fld('名稱 *','<input id="fa_name" placeholder="照係數庫現有的寫法，例 金屬-○○" '+I+' style="width:100%">',280)+fld('料況 *','<select id="fa_cond" '+L+'><option>原生料</option><option>再生料</option></select>',110)+yr)
       +row(num('fa_v1','值 *（kgCO₂e／kg）','例 2.4200',170)+fld('收集表上的別名（選填，用頓號分開；匯入時用來自動對應）','<input id="fa_alias" placeholder="例 ○○、○○板" '+I+' style="width:100%">',460)); }
-  h+=row(fld('出處 *（來源表原名稱、第幾列）','<input id="fa_src" '+I+' style="width:100%">',660))
+  h+=row(fld('出處','<div class="fmini" style="text-align:left;padding-top:4px;white-space:normal">在下面 📚 每個值選一份出處，系統照選的來源組出處文字（不用自己打）</div>',660))   /* V129-157 */
     +row(fld('選用原因／說明（選填）','<input id="fa_why" placeholder="例 ESG 網站題回覆指定" '+I+' style="width:100%">',660))
     +'<div id="fa_idx" style="margin-top:10px"></div>'   /* V129-149：📚 來源索引段 */
     +'<div id="fa_prev" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#f6fbf8;border:1px solid #cfe0d6;font-size:13px;line-height:1.6;text-align:left"></div>'
@@ -5812,7 +5813,8 @@ function facAddItemChg(){ const F=FADD||{}, it=String((document.getElementById('
       else { if(e._auto){ e.value=''; e._auto=0; } e.readOnly=false; e.style.background=''; } }); }   /* V129-149：補年度＝名稱照那個代號帶（資料庫也照它最近一年的備註抄） */
   facAddLive(); }
 function facAddRead(){ const F=FADD||{}, cat=F.cat, k=F.kind, g=id=>String((document.getElementById(id)||{}).value||'').trim();
-  const y=+g('fa_y'), yy=String(y).slice(-2), src=g('fa_src'), why=g('fa_why'), err=[], ok=v=>v!==''&&isFinite(Number(v))&&Number(v)>=0;
+  let src='';   /* V129-157：出處照 📚 選的來源組 */
+  const y=+g('fa_y'), yy=String(y).slice(-2), why=g('fa_why'), err=[], ok=v=>v!==''&&isFinite(Number(v))&&Number(v)>=0;
   const has=id=>(FACALL||[]).find(f=>f.factor_id===id)||null, mono=c=>'<b style="font-family:Consolas,monospace">'+facEsc(c)+'</b>';
   let item=g('fa_item'), rg=g('fa_rg'), gases=[], extra={}, pick=false, dup=null, html='', txt='';
   if(k==='c07'){ const v1=g('fa_v1'), v2=g('fa_v2'), nm=(FADD_C07.find(x=>x[0]===item)||[])[1]||''; pick=!!(item&&rg&&y); if(pick)dup=has(item+'-'+rg+'-'+yy);
@@ -5871,10 +5873,11 @@ function facAddRead(){ const F=FADD||{}, cat=F.cat, k=F.kind, g=id=>String((docu
     if(!cls)err.push('材質類別還沒選'); if(!nm)err.push('名稱必填'); if(/\|/.test(nm+al))err.push('名稱、別名不能有「|」這個符號'); if(!ok(v1))err.push('值要填 0 以上的數字'); else gases=[{value:Number(v1)}];
     const vt=ok(v1)?faddNum(v1)+' kgCO₂e／kg':'（值還沒填）';
     html=mono(esg)+'（系統接下一號）　'+facEsc(nm)+'　｜　'+facEsc(cn)+'·'+facEsc(cond)+'　｜　不分區域　｜　年度 <b>'+y+'</b>　｜　'+vt+(al?'<br>別名：'+facEsc(al):''); txt='代號：'+esg+'（系統接下一號）　'+nm+'\n材質類別：'+cn+'·'+cond+'\n年度：'+y+'\n值：'+vt+(al?'\n別名：'+al:''); }
-  if(!src)err.push('出處必填'); if(/\|/.test(src+why))err.push('出處、選用原因不能有「|」這個符號');
+  if(/\|/.test(why))err.push('選用原因不能有「|」這個符號');
   if(dup)err.unshift('這一格在 '+y+' 年已經有條目（'+dup.factor_id+'），請到那一列按「修改」');
   const SL=faddSlots(k,gases,extra), IX=fsxRead(SL); IX.err.forEach(e=>err.push(e)); if(IX.mis&&!why)err.push('有值跟來源原表不一樣（看 📚 來源索引的 ⚠），選用原因必填');   /* V129-149 */
   if(IX.src.length)extra=Object.assign({},extra,{src:IX.src});
+  src=fsxSrcText(IX.src); if(SL.length&&!IX.err.length&&!src)err.push('📚 每個值都要選出處');   /* V129-157 */
   return {cat:cat,kind:k,item:item,rg:rg,y:y,gases:gases,extra:extra,src:src,why:why,err:err,pick:pick,dup:dup,html:html,txt:txt,slots:SL,ix:IX}; }
 function facAddLive(){ const el=document.getElementById('fa_prev'), bt=document.getElementById('fa_go'); if(!el||!FADD)return; const R=facAddRead();
   { const m=document.getElementById('fa_msg'); if(m)m.textContent=''; }   /* 改了任何一格，上一次的錯誤訊息就清掉 */
@@ -5944,7 +5947,7 @@ let FSX={box:'',st:{},sig:'',k:''};
 function fsxInit(box,k){ FSX={box:box,st:{},sig:'',k:k,loading:0,err:''};
   if(typeof FIDX!=='undefined'&&!FIDX.data&&typeof facIdxLoad==='function'){ FSX.loading=1;
     facIdxLoad().then(()=>{ FSX.loading=0; FSX.sig=''; fsxLive(); }).catch(e=>{ FSX.loading=0; FSX.err=String((e&&e.message)||e); FSX.sig=''; fsxLive(); }); } }
-function fsxLive(){ if(FSX.box==='c5a_idx')facC05AddLive(); else facAddLive(); }
+function fsxLive(){ if(FSX.box==='c5a_idx')facC05AddLive(); else if(FSX.box==='frev_idx')frevIdxLive(); else facAddLive(); }   /* V129-157：確認／修改視窗也用 */
 function fsxSrcs(){ return ((typeof FIDX!=='undefined'&&FIDX.data&&FIDX.data.S)||[]).filter(s=>s.status!=='disabled'); }
 function fsxItems(sid){ return ((typeof FIDX!=='undefined'&&FIDX.data&&FIDX.data.I)||[]).filter(i=>i.src_id===sid&&i.status!=='disabled'); }
 function fsxItem(id){ return ((typeof FIDX!=='undefined'&&FIDX.data&&FIDX.data.I)||[]).find(i=>String(i.item_id)===String(id))||null; }
@@ -5952,7 +5955,7 @@ function fsxU(u){ return String(u||'').replace(/·(TTW|WTT|T1S1|T1S2|T2UP|T2EL)$
 function fsxUnitRaw(u){ return String(u||'').replace(/·(TTW|WTT|T1S1|T1S2|T2UP|T2EL)$/,''); }
 function fsxSave(i,f,v){ const sl=FSX.sl&&FSX.sl[i]; if(!sl)return; const o=FSX.st[sl.gas]=FSX.st[sl.gas]||{}; o[f]=v; }
 function fsxForce(){ FSX.sig=''; fsxLive(); }
-function fsxHead(){ return '<div style="font-weight:800;color:var(--d);margin:2px 0 4px;text-align:left">📚 來源索引（每個值出自哪一份來源的哪一項）</div>'; }
+function fsxHead(){ return '<div style="font-weight:800;color:var(--d);margin:2px 0 4px;text-align:left">📚 出處（每個值都要從來源清單選：出自哪一份來源的哪一項）</div>'; }   /* V129-157 */
 function fsxRender(SL){ const box=document.getElementById(FSX.box); if(!box)return; FSX.sl=SL;
   if(FSX.loading){ box.innerHTML=fsxHead()+'<div class="fmini" style="text-align:left">載入來源清單…</div>'; return; }
   if(FSX.err){ box.innerHTML=fsxHead()+'<div class="fmini" style="text-align:left;color:#b3261e">來源清單讀不到（'+facEsc(FSX.err)+'），這次不能登記來源索引；關掉視窗重開再試。</div>'; return; }
@@ -5964,7 +5967,7 @@ function fsxRender(SL){ const box=document.getElementById(FSX.box); if(!box)retu
     h+='<tr><td style="text-align:left;white-space:normal"><b>'+facEsc(sl.lab)+'</b>'+vt+'</td>';
     if(i>0&&st.same){ h+='<td colspan="3" style="text-align:left"><label style="font-size:12.5px;white-space:normal"><input type="checkbox" checked onchange="fsxSave('+i+',\'same\',this.checked);fsxForce()"> 同上一項（跟上一個值對到同一個來源項目）</label></td></tr>'; return; }
     h+='<td style="text-align:left">'+(i>0?'<label style="font-size:12px;display:block"><input type="checkbox" onchange="fsxSave('+i+',\'same\',this.checked);fsxForce()"> 同上一項</label>':'')
-      +'<select style="width:100%" onchange="fsxSave('+i+',\'src\',this.value);fsxSave('+i+',\'item\',\'\');fsxForce()">'+o('','（請選）',!st.src)+S.map(s=>o(s.src_id,s.name||s.src_id,st.src===s.src_id)).join('')+o('__none','清單裡沒有（先不登記）',st.src==='__none')+'</select></td>';
+      +'<select style="width:100%" onchange="fsxSave('+i+',\'src\',this.value);fsxSave('+i+',\'item\',\'\');fsxForce()">'+o('','（請選）',!st.src)+S.map(s=>o(s.src_id,s.name||s.src_id,st.src===s.src_id)).join('')+'</select></td>';   /* V129-157：拿掉「先不登記」 */
     if(!st.src||st.src==='__none'){ h+='<td style="text-align:left;color:#7a8f84;white-space:normal">'+(st.src==='__none'?'不登記；來源索引頁會算「還沒登記」':'先選來源文件')+'</td><td></td></tr>'; return; }
     const its=fsxItems(st.src);
     h+='<td style="text-align:left"><select style="width:100%" onchange="fsxSave('+i+',\'item\',this.value);fsxForce()">'+o('','（請選）',!st.item)
@@ -5972,13 +5975,12 @@ function fsxRender(SL){ const box=document.getElementById(FSX.box); if(!box)retu
     if(st.item==='NEW')h+='<input placeholder="項目原文 *（照原表寫）" value="'+facEsc(st.text||'')+'" oninput="fsxSave('+i+',\'text\',this.value);fsxLive()" style="width:100%;margin-top:3px">'
       +'<div style="display:flex;gap:4px;margin-top:3px"><input placeholder="分頁（選填）" value="'+facEsc(st.sheet||'')+'" oninput="fsxSave('+i+',\'sheet\',this.value)" style="flex:1;min-width:0"><input placeholder="列號（選填）" value="'+facEsc(st.row||'')+'" oninput="fsxSave('+i+',\'row\',this.value)" style="flex:1;min-width:0"></div>';
     h+='</td><td id="fsxc_'+i+'" style="text-align:left;white-space:normal"></td></tr>'; });
-  box.innerHTML=h+'</tbody></table><div class="fmini" style="margin-top:4px;text-align:left;line-height:1.6">選現有的來源項目，系統拿原表值跟你填的值比；不一樣不擋，但選用原因必填。分頁、列號原表在手上才填。來源文件清單裡沒有的，選「清單裡沒有」，條目照樣新增。</div>'; }
+  box.innerHTML=h+'</tbody></table><div class="fmini" style="margin-top:4px;text-align:left;line-height:1.6">每個值都要選一份出處。選現有的來源項目，系統拿原表值跟你填的值比；不一樣不擋，但選用原因必填。分頁、列號建議填，有填才會顯示。只知道出自哪一年收集表的，選「XXXX 年各廠收集表」，項目寫 廠名・檔名・分頁・第幾列；清單裡沒有的出處，請 DTO 新增。</div>'; }
 function fsxRead(SL){ const out={src:[],err:[],mis:false,cmp:[],n:0}; if(FSX.loading||FSX.err||!SL.length)return out; let grp=null;
   SL.forEach((sl,i)=>{ const st=FSX.st[sl.gas]=FSX.st[sl.gas]||{}; if(st.same==null)st.same=(FSX.k==='gza'&&i>0); let c={t:'',cls:''};
     if(i>0&&st.same){ if(grp){ grp.gases.push(sl.gas); out.n++; c={t:'同上一項',cls:'g'}; } else c={t:'上一項沒登記，這一項也不登記',cls:'g'}; out.cmp.push(c); return; }
     grp=null;
-    if(!st.src){ out.err.push('📚 來源索引：「'+sl.lab+'」還沒選來源文件（清單裡沒有就選「清單裡沒有」）'); out.cmp.push(c); return; }
-    if(st.src==='__none'){ out.cmp.push({t:'不登記',cls:'g'}); return; }
+    if(!st.src||st.src==='__none'){ out.err.push('📚 出處：「'+sl.lab+'」還沒選來源文件（清單裡沒有的出處請 DTO 新增）'); out.cmp.push(c); return; }   /* V129-157：每個值都要有出處 */
     if(!st.item){ out.err.push('📚 來源索引：「'+sl.lab+'」還沒選項目'); out.cmp.push(c); return; }
     if(st.item==='NEW'){ const t=String(st.text||'').trim(); if(!t)out.err.push('📚 來源索引：「'+sl.lab+'」的項目原文必填');
       grp={gases:[sl.gas],src_id:st.src,item_text:t,sheet:String(st.sheet||'').trim(),row_ref:String(st.row||'').trim(),value:sl.value,unit:fsxUnitRaw(sl.unit)}; out.src.push(grp); out.n++;
@@ -5993,6 +5995,14 @@ function fsxRead(SL){ const out={src:[],err:[],mis:false,cmp:[],n:0}; if(FSX.loa
   return out; }
 function fsxPaint(IX){ ((IX&&IX.cmp)||[]).forEach((c,i)=>{ const e=document.getElementById('fsxc_'+i); if(e)e.innerHTML=c.t?'<span style="font-weight:700;color:'+(c.cls==='ok'?'#1f6b45':(c.cls==='bad'?'#8a5a00':'#7a8f84'))+'">'+facEsc(c.t)+'</span>':''; }); }
 function fsxShow(R){ try{ const SL=R.slots||[], sig=(R.kind||'c05')+'|'+SL.map(s=>s.gas).join(',')+'|'+(FSX.loading?1:0)+(FSX.err?1:0); if(sig!==FSX.sig){ FSX.sig=sig; fsxRender(SL); } fsxPaint(R.ix); }catch(e){ console.error('[係數庫] 來源索引段畫不出來：',e); } }
+/* V129-157：出處一律從來源清單選（使用者 261130；批455）——出處文字照選的來源組（來源名稱・原表位置），不自己打字 */
+function fsxSrcName(sid){ const S=((typeof FIDX!=='undefined'&&FIDX.data&&FIDX.data.S)||[]).find(s=>s.src_id===sid); return S?(S.name||S.src_id):String(sid||''); }
+function fsxSrcText(L){ const out=[]; (L||[]).forEach(g=>{ let sid=g.src_id, rr=g.row_ref; if(g.item_id!=null){ const it=fsxItem(g.item_id); if(it){ sid=it.src_id; rr=it.row_ref; } } if(!sid)return; const t=fsxSrcName(sid)+(rr?'・'+rr:''); if(out.indexOf(t)<0)out.push(t); }); return out.join('＋').replace(/\|/g,'｜').slice(0,600); }
+function facSrcDisp(f){ if(!f)return ''; const old=String(f.factor_source||''), D=(typeof FIDX!=='undefined'&&FIDX.data)||null; if(!D||!D.byFG)return old;
+  const gs=(typeof FGAS!=='undefined'&&FGAS&&FGAS[f.factor_id])||[], out=[]; let hit=0;
+  gs.forEach(g=>{ const r=D.byFG[f.factor_id+'|'+g.gas_code]; if(!r)return; hit++; const t=fsxSrcName(r.it.src_id)+(r.it.row_ref?'・'+r.it.row_ref:''); if(out.indexOf(t)<0)out.push(t); });
+  if(!hit)return old; if(hit<gs.length)out.push('（'+(gs.length-hit)+' 個值沒有出處）'); return out.join('＋'); }   /* 有連到出處＝照來源清單；沒連到照舊顯示原本的文字 */
+function facSrcTip(f){ return f&&f.factor_source?'舊出處文字：'+f.factor_source:''; }
 function fsxSum(IX){ if(!IX||!IX.src||!IX.src.length)return '不登記'; return '登記 '+IX.n+' 個值（'+IX.src.length+' 個來源項目）'+(IX.mis?'；有值跟原表不一樣':''); }
 
 /* ── 📥 匯入比對（甲）：📤 匯出係數樣板／匯入係數樣板或 ESG 的 GZA 係數表 → 逐列比 → 勾選套用 ── */
@@ -6097,10 +6107,11 @@ function fimpCmpTpl(cat,Y,g){ const base={cat:cat,code:g.code,rg:g.rg,name:g.nam
   const k=faddKind(cat)||(cat==='C05'?'c05':null); if(k==='mat')return Object.assign(base,{st:'bad',note:'直接物料補年度請用「＋ 新增係數條目」（系統會給新代號）'});
   const pg=((FGAS&&FGAS[prev.factor_id])||[]).map(x=>x.gas_code).sort().join(','); if(k!=='rf'&&pg!==gases.slice().sort().join(','))return Object.assign(base,{st:'bad',note:'值的種類跟 '+prev.factor_year+' 年那一條不一樣（'+pg+'）'});
   const A=fimpAddArgs(cat,prev,g.rows); if(!A)return Object.assign(base,{st:'bad',note:'這一類不能從樣板補年度，請用「＋ 新增係數條目」'});
+  { const ns=g.rows.filter(r=>!r.sid); if(ns.length)return Object.assign(base,{st:'bad',note:'第 '+ns.map(r=>r.line).join('、')+' 列沒有寫來源文件代碼：補新年度的每個值都要從來源清單選出處'}); }   /* V129-157 */
   const SG=fimpSrcGroups(g.rows,gc=>fv[gc]); if(SG.err.length)return Object.assign(base,{st:'bad',note:SG.err.join('；')});
   if(SG.src.length){ if(k==='rl'||k==='c03'||k==='c05')SG.src.forEach(x=>{ x.gases=['CO2e']; }); A.extra=Object.assign({},A.extra,{src:SG.src}); }   /* 單一值的類別：新增功能建的值叫 CO2e（舊條目有的叫 CO2） */
-  A.op='add'; A.src=g.src||prev.factor_source||'';
-  return Object.assign(base,{st:'add',name:fimpName(prev),file:fv,op:A,note:'補 '+Y+' 年（照 '+prev.factor_year+' 年 '+prev.factor_id+'）'+(k==='rf'?'；逸散率、GWP 系統照規則帶，不讀檔案的值':'')+(A.src?'':'；⚠ 出處空白')}); }
+  A.op='add'; A.src='';   /* V129-157：出處照來源組（套用時） */
+  return Object.assign(base,{st:'add',name:fimpName(prev),file:fv,op:A,note:'補 '+Y+' 年（照 '+prev.factor_year+' 年 '+prev.factor_id+'）'+(k==='rf'?'；逸散率、GWP 系統照規則帶，不讀檔案的值':'')}); }
 function fimpAddArgs(cat,prev,rows){ const k=faddKind(cat)||(cat==='C05'?'c05':null), code=String(prev.esg_code).trim(), rg=prev.country, G=rows.map(r=>({gas:r.gas,value:Number(r.val)})), pg=(FGAS&&FGAS[prev.factor_id])||[];
   if(k==='c07')return {cat:cat,item:code,rg:rg,gases:G,extra:{}};
   if(k==='rf')return {cat:cat,item:code.charAt(7),rg:'ALL',gases:null,extra:{gas:(pg[0]||{}).gas_code||''}};
@@ -6157,13 +6168,15 @@ function fimpGza(g){ const Y=FIMP.y, CM={C2:'C02',C10:'C10',C8:'C08',C13:'C13',C
         const prev=L.sort((a,b)=>(+b.factor_year)-(+a.factor_year))[0];
         if(+prev.factor_year!==Y-1){ out.push(Object.assign(cp(base),{st:'bad',code:code,note:'代號 '+code+' 最後一年是 '+prev.factor_year+'，不自動補 '+Y+' 年'})); return; }
         const A=fimpAddArgs(cat,prev,isGza?FADD_GZO.map(x=>({gas:x[0],val:fv[x[0]]})):[{gas:'CO2e',val:tot}]); if(!A){ out.push(Object.assign(cp(base),{st:'bad',code:code,note:'這一類不能補年度'})); return; }
-        A.op='add'; A.src=''; if(tgt)A.extra=Object.assign({},A.extra,{src:[Object.assign({gases:isGza?FADD_GZO.map(x=>x[0]):['CO2e']},cp(tgt))]});
+        if(!tgt){ out.push(Object.assign(cp(base),{st:'bad',code:code,note:'來源清單沒有這份 GZA（'+(sid||'GZA-？')+'），不能補年度：每個值都要有出處，請 DTO 先新增這份來源'})); return; }   /* V129-157 */
+        A.op='add'; A.src=''; A.extra=Object.assign({},A.extra,{src:[Object.assign({gases:isGza?FADD_GZO.map(x=>x[0]):['CO2e']},cp(tgt))]});
         out.push(Object.assign(cp(base),{st:'add',code:code,rg:prev.country,name:fimpName(prev),op:A,note:'補 '+Y+' 年（照 '+prev.factor_year+' 年 '+prev.factor_id+'）'})); });
       return; }
     if(!isGza){ out.push(Object.assign(base,{st:'bad',note:cat+' 沒有這個商品；這一類的品項清單是固定的，要新增要改程式'})); return; }
     const srcx=tgt?[Object.assign({gases:FADD_GZO.map(x=>x[0])},cp(tgt))]:null;
     const nx=faddGzaNext(cat), A={op:'add',cat:cat,item:'NEW',rg:null,gases:FADD_GZO.map(x=>({gas:x[0],value:fv[x[0]]})),src:'',extra:{en:en,zh:'',ind:base.gzaRow.ind,sub:base.gzaRow.sub}};
     if(cat==='C02'||cat==='C10')A.extra.cap=base.gzaRow.cap; if(srcx)A.extra.src=srcx;
+    if(!srcx){ out.push(Object.assign(base,{st:'bad',note:'來源清單沒有這份 GZA（'+(sid||'GZA-？')+'），不能新增：每個值都要有出處，請 DTO 先新增這份來源'})); return; }   /* V129-157 */
     out.push(Object.assign(base,{st:'add',code:nx+'（新）',needZh:true,zh:'',op:A,note:'新品項（新代號照順序接，'+nx+' 起）；中文名稱要填'})); });
   cats.forEach(cat=>{ fimpPool(cat).filter(f=>+f.factor_year===Y&&!used.has(f.factor_id)).forEach(f=>out.push({st:'miss',cat:cat,code:String(f.esg_code).trim(),rg:f.country,name:fimpName(f),fid:f.factor_id,note:'係數庫 '+Y+' 年有，這份 GZA 檔沒有（只列出來，不會刪）'})); });
   const note=(!g.ed?'檔案第 1 列看不出 GZA 版本年度，':'')+(noSrc.size?'來源清單沒有「'+[...noSrc].join('」「')+'」，那幾列不登記來源索引；':'')
@@ -6188,20 +6201,20 @@ function fimpRender(){ const b=document.getElementById('fimp_out'), R=FIMP.res; 
   if(can&&R.items.some(x=>x.op)){ h+='<div style="border-top:1px solid #cfe0d6;margin-top:8px;padding-top:8px;text-align:left"><div class="row" style="gap:10px;flex-wrap:wrap">'
       +'<div class="fld" style="min-width:320px;flex:1"><label>改值原因 *（勾了「值不同」才要；5 個字以上，套到勾的每一條）</label><input id="fimp_reason" oninput="fimpBar()" style="width:100%"></div>'
       +'<div class="fld" style="min-width:150px"><label>套用後狀態</label><select id="fimp_st"><option>待確認</option><option>已確認</option></select></div>'
-      +'<div class="fld" style="min-width:280px;flex:1"><label>新增條目的出處（檔案沒寫的用這個）</label><input id="fimp_src" value="'+facEsc(FIMP.src||'')+'" oninput="fimpBar()" style="width:100%"></div></div>'
+      +'</div>'   /* V129-157：拿掉「新增條目的出處」打字格，出處照來源組 */
       +'<div id="fimp_bar" style="margin-top:6px"></div></div>'; }
   b.innerHTML=h; fimpBar(); }
 function fimpAll(st,on){ (FIMP.res.items||[]).forEach(x=>{ if(x.st===st&&x.op)x.chk=on; }); fimpRender(); }
 function fimpBar(){ const e=document.getElementById('fimp_bar'), R=FIMP.res; if(!e||!R)return; const sel=R.items.filter(x=>x.chk&&x.op), err=[];
-  const reason=String((document.getElementById('fimp_reason')||{}).value||'').trim(), src0=String((document.getElementById('fimp_src')||{}).value||'').trim();
+  const reason=String((document.getElementById('fimp_reason')||{}).value||'').trim(), src0='';
   if(sel.some(x=>x.op.op==='set'&&x.op.gases&&x.op.gases.length)&&reason.length<5)err.push('改值原因要填 5 個字以上');
   if(sel.some(x=>x.needZh&&!x.zh))err.push('新品項的中文名稱還沒填');
-  if(sel.some(x=>x.op.op==='add'&&!x.op.src&&!src0))err.push('新增條目的出處空白');
+  if(sel.some(x=>x.op.op==='add'&&!((x.op.extra||{}).src||[]).length))err.push('新增條目沒有出處（每個值都要從來源清單選）');   /* V129-157 */
   if(/\|/.test(reason+src0))err.push('改值原因、出處不能有「|」這個符號');
   e.innerHTML='<button class="pri" '+(sel.length&&!err.length?'':'disabled ')+'onclick="fimpApply()">套用勾選的 '+sel.length+' 條</button>'+(err.length?'<span style="color:#b3261e;font-weight:700;margin-left:8px">'+facEsc(err.join('；'))+'</span>':'')+'<span id="fimp_msg" style="margin-left:8px;font-weight:700"></span>'; }
 async function fimpApply(){ const R=FIMP.res; if(!R||!fimpCanApply(R.y))return; const sel=R.items.filter(x=>x.chk&&x.op); if(!sel.length)return;
-  const reason=String((document.getElementById('fimp_reason')||{}).value||'').trim(), stt=(document.getElementById('fimp_st')||{}).value||'待確認', src0=String((document.getElementById('fimp_src')||{}).value||'').trim();
-  const rows=sel.map(x=>{ const o=JSON.parse(JSON.stringify(x.op)); if(o.op==='add'){ if(!o.src)o.src=src0; if(x.needZh)o.extra.zh=x.zh||''; } return o; });
+  const reason=String((document.getElementById('fimp_reason')||{}).value||'').trim(), stt=(document.getElementById('fimp_st')||{}).value||'待確認', src0='';
+  const rows=sel.map(x=>{ const o=JSON.parse(JSON.stringify(x.op)); if(o.op==='add'){ o.src=fsxSrcText((o.extra||{}).src);   /* V129-157 */ if(x.needZh)o.extra.zh=x.zh||''; } return o; });
   const nA=rows.filter(r=>r.op==='add').length, nS=rows.length-nA;
   if(!confirm('確定套用？\n\n年度：'+R.y+'\n新增 '+nA+' 條、改 '+nS+' 條（改值／來源索引）\n套用後狀態：'+stt+(reason?'\n改值原因：'+reason:'')+'\n\n整批同一筆寫入：有一條寫不進去，全部不寫。'))return;
   const m=document.getElementById('fimp_msg'); if(m){ m.style.color='#516a5e'; m.textContent='寫入中…'; }
@@ -15330,7 +15343,7 @@ function frevRender(){
       +'<td style="text-align:left;padding:4px 6px;white-space:nowrap;overflow:hidden">'+facEsc((FSM_RG[rgOf(f)]||rgOf(f)).replace(/^[A-Z-]+ /,''))+'</td>'
       +'<td style="padding:4px 6px;text-align:right;white-space:nowrap;overflow:hidden;font-weight:700;font-variant-numeric:tabular-nums;background:'+(chg?'#fff3cd':'#f3f6f5')+'"'+(chg?' title="跟前一年不同"':'')+'>'+frevNum(v)+'<div style="font-size:10.5px;color:var(--g);font-weight:400">'+facEsc(frevUnit(f.factor_id))+'</div></td>'
       +'<td style="padding:4px 6px;text-align:right;white-space:nowrap;overflow:hidden;color:var(--g);font-variant-numeric:tabular-nums" title="'+facEsc(src?('前一年條目 '+src.factor_id):'')+'">'+frevNum(pv)+'</td>'
-      +'<td style="text-align:left;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px" title="'+facEsc(f.factor_source||'')+'">'+facEsc(f.factor_source||'—')+'</td>'
+      +'<td style="text-align:left;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px" title="'+facEsc(facSrcTip(f))+'">'+facEsc(facSrcDisp(f)||'—')+'</td>'   /* V129-157 */
       +'<td style="text-align:left;padding:4px 6px">'+st+'</td>'
       +'<td style="text-align:left;padding:4px 6px;white-space:nowrap">'+act+'</td></tr>';
     if(pick)h+='<tr style="border-bottom:1px solid #e5ede9;background:#fffafa"><td></td><td colspan="7" style="text-align:left;padding:0 6px 5px;font-size:11.5px;color:#8a1c1c;line-height:1.5;white-space:normal;overflow-wrap:anywhere">⚠ '+facEsc(f.review_note)+'</td></tr>';
@@ -15348,8 +15361,20 @@ async function frevPatch(fid,patch){
   return '';
 }
 function frevPendAdj(y,d){ if(FPEND){ FPEND[+y]=Math.max(0,(FPEND[+y]||0)+d); } if(typeof RC5!=='undefined')RC5.pend={}; }   /* V129-105：盤查總表待確認提示重讀 */
+/* V129-157：確認／修改視窗的出處——每個值從來源清單選（跟新增視窗共用 📚 段）；沒權限只顯示 */
+let FREVX={fid:'',can:false,pre:false};
+function frevIdxInit(fid,can){ FREVX={fid:fid,can:!!can,pre:false}; if(!can){ frevIdxStatic(); return; } fsxInit('frev_idx','frev'); if(FIDX.data)setTimeout(frevIdxLive,0); }
+function frevIdxPre(){ if(FREVX.pre||!FIDX.data)return; FREVX.pre=true; frevGases(FREVX.fid).forEach(g=>{ const r=FIDX.data.byFG[FREVX.fid+'|'+g.gas_code]; FSX.st[g.gas_code]={same:false,src:r?r.it.src_id:'',item:r?String(r.it.item_id):''}; }); FSX.sig=''; }
+function frevIdxSlots(){ return frevGases(FREVX.fid).map((g,i)=>{ const v=parseFloat((document.getElementById('frev_v_'+i)||{}).value); return {gas:g.gas_code,lab:g.gas_code||'值',value:isFinite(v)?v:null,unit:g.factor_unit||''}; }); }
+function frevIdxLive(){ if(!FREVX.can||FSX.box!=='frev_idx'||!document.getElementById('frev_idx'))return; frevIdxPre(); const SL=frevIdxSlots(); fsxShow({kind:'frev',slots:SL,ix:fsxRead(SL)}); }
+function frevIdxStatic(){ const box=document.getElementById('frev_idx'); if(!box)return; const go=()=>{ const f=(FACALL||[]).find(x=>x.factor_id===FREVX.fid); box.innerHTML='<div style="font-size:12.5px;text-align:left;white-space:normal;overflow-wrap:anywhere"><b>出處</b>　'+facEsc(facSrcDisp(f)||'—')+'</div>'; }; if(FIDX.data)go(); else facIdxLoad().then(go).catch(()=>{ box.innerHTML=''; }); }
+function frevMapSig(fid){ return frevGases(fid).map(g=>{ const r=FIDX.data&&FIDX.data.byFG[fid+'|'+g.gas_code]; return g.gas_code+'='+(r?r.it.item_id:''); }).join(','); }
+function frevNewSig(IX){ const m={}; ((IX&&IX.src)||[]).forEach(x=>(x.gases||[]).forEach(gc=>{ m[gc]=x.item_id!=null?String(x.item_id):'NEW'; })); return frevGases(FREVX.fid).map(g=>g.gas_code+'='+(m[g.gas_code]||'')).join(','); }
+async function frevNeedSrc(fid){ if(!FIDX.data){ try{ await facIdxLoad(); }catch(e){ return ''; } } const miss=frevGases(fid).filter(g=>!FIDX.data.byFG[fid+'|'+g.gas_code]).map(g=>g.gas_code||'值');
+  return miss.length?('這一條還有值沒有出處（'+miss.join('、')+'）：請按「修改」從來源清單選出處，存檔時會一起確認。'):''; }   /* 確認＝值和出處都對過 */
 async function frevConfirm(fid){
   const f=(FACALL||[]).find(x=>x.factor_id===fid); if(!f||!frevCan(f.factor_year))return;
+  { const w=await frevNeedSrc(fid); if(w){ alert(w); return; } }   /* V129-157 */
   if(f.review_note&&!confirm('這一格前一年有好幾個版本或各廠用不同值：\n\n'+f.review_note+'\n\n確定就用現在這個值（'+frevNum(frevEq(fid))+'）當 '+f.factor_year+' 年的標準？\n（要換成別的版本請按「取消」，改按「修改」）'))return;
   const e=await frevPatch(fid,{review_status:'已確認',reviewed_by:frevWho(),reviewed_at:new Date().toISOString()});
   if(e){ alert('確認沒有成功：'+e); return; }
@@ -15365,6 +15390,7 @@ function frevDirty(fid){
   return dirty;
 }
 function frevLive(fid){
+  try{ frevIdxLive(); }catch(e){}   /* V129-157：值改了，📚 跟原表比跟著更新 */
   const gs=frevGases(fid); const rows=[]; let ok=true;
   gs.forEach((g,i)=>{ const v=parseFloat((document.getElementById('frev_v_'+i)||{}).value), wv=((document.getElementById('frev_g_'+i)||{}).value||'').trim(), w=wv===''?1:parseFloat(wv); if(!isFinite(v)||!isFinite(w))ok=false; else rows.push({c:g.gas_code,v:v,w:w}); });
   const t=frevSum(rows);   /* V129-145：同 frevEq（有合計只用合計） */
@@ -15379,7 +15405,7 @@ function frevDlgInit(){
       +'#frevdlg .card{background:#fff;border-radius:12px;max-width:820px;width:94%;max-height:calc(86vh / var(--z,1));overflow:auto;padding:16px 20px}'
       +'#frevdlg h3{margin:0 0 6px;color:var(--d);font-size:15px;border-left:4px solid var(--d);padding-left:8px}'
       +'#frevdlg table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}#frevdlg th{background:#eef5f1;text-align:left;padding:4px 6px;font-weight:700}#frevdlg td{padding:4px 6px;border-bottom:1px solid #eef2f0}'
-      +'#frevdlg input{width:100%;box-sizing:border-box;text-align:right}#frevdlg input.l{text-align:left}#frevdlg .foot{margin-top:12px;display:flex;gap:8px;justify-content:flex-end;align-items:center}';
+      +'#frevdlg input{width:100%;box-sizing:border-box;text-align:right}#frevdlg input.l{text-align:left}#frevdlg input[type=checkbox]{width:auto}#frev_idx input{text-align:left}#frevdlg .foot{margin-top:12px;display:flex;gap:8px;justify-content:flex-end;align-items:center}';
     document.head.appendChild(st); }
 }
 async function frevOpen(fid){
@@ -15400,7 +15426,7 @@ async function frevOpen(fid){
       +'<td><input id="frev_g_'+i+'" value="'+facEsc(frevIn(g.gwp))+'"'+ro+' oninput="frevLive(\''+facEsc(fid)+'\')"></td>'
       +'<td style="text-align:right;color:var(--g)">'+(p?facEsc(frevIn(p.factor_value))+(p.gwp!=null&&+p.gwp!==1?' ×'+facEsc(frevIn(p.gwp)):''):'—')+'</td></tr>'; });
   h+='<tr style="background:#f3f6f5"><td colspan="2" style="text-align:right"><b>合成當量 <span id="frev_eq">'+frevNum(frevEq(fid))+'</span></b></td><td style="color:var(--g)">'+facEsc(frevUnit(fid))+'</td><td></td><td style="text-align:right;color:var(--g)">'+(src?frevNum(frevEq(src.factor_id)):'—')+'</td></tr></tbody></table>';
-  h+='<div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px"><b style="white-space:nowrap">來源</b><input id="frev_src" class="l" value="'+facEsc(f.factor_source||'')+'"'+ro+' oninput="frevLive(\''+facEsc(fid)+'\')"></div>';
+  h+='<div id="frev_idx" style="margin-top:8px"></div>'+(f.factor_source?'<div style="font-size:11.5px;color:var(--g);margin-top:2px;text-align:left;white-space:normal;overflow-wrap:anywhere">舊出處文字（留底）：'+facEsc(f.factor_source)+'</div>':'');   /* V129-157：出處從來源清單選 */
   if(can)h+='<div style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:12.5px"><b style="white-space:nowrap;padding-top:3px">改值原因 <span style="color:#c0392b">*</span></b><div style="flex:1"><input id="frev_why" class="l" maxlength="500" placeholder="例：顧問提供新係數（寫出處與版本），ESG 確認"><div style="font-size:11px;color:var(--g);margin-top:2px">有改係數、GWP 或來源才要填（至少 5 個字）；寫清楚為什麼改、根據什麼。'+(done?'改回待確認可以寫為什麼要重新確認（選填）。':'')+'</div></div></div>';   /* V129-136：C27 ⑨ 改值原因 */
   if(alts.length){
     h+='<div style="margin-top:10px;font-size:12.5px"><b>前一年的各版本</b>'+(can?'<span style="color:var(--g);font-size:11.5px">　按「套用」會把這版的值和來源填到上面，再按「儲存並確認」</span>':'')+'</div>'
@@ -15420,6 +15446,7 @@ async function frevOpen(fid){
   }
   h+='</div></div>';
   d.innerHTML=h; d.style.display='flex';
+  frevIdxInit(fid,can);   /* V129-157 */
   frevLoadLog(fid);
 }
 async function frevLoadLog(fid){
@@ -15439,11 +15466,12 @@ function frevApply(fid,aid){
   if(extra.length){ alert('這個版本多了 '+extra.join('、')+'，跟目前的氣體組成不同，不能直接套用；請洽 DTO。'); return; }
   gs.forEach((g,i)=>{ const x=ag.find(z=>z.gas_code===g.gas_code); const v=document.getElementById('frev_v_'+i), w=document.getElementById('frev_g_'+i);
     if(x){ if(v)v.value=frevIn(x.factor_value); if(w)w.value=frevIn(x.gwp); } else if(v)v.value=0; });
-  const s=document.getElementById('frev_src'); if(s&&a&&a.factor_source)s.value=a.factor_source;
+  if(FREVX.can&&FIDX.data&&FSX.box==='frev_idx'){ frevIdxPre(); frevGases(fid).forEach(g=>{ const r=FIDX.data.byFG[aid+'|'+g.gas_code]; if(r)FSX.st[g.gas_code]={same:false,src:r.it.src_id,item:String(r.it.item_id)}; }); FSX.sig=''; }   /* V129-157：連前一年的出處對應一起帶，不是抄文字 */
   const m=document.getElementById('frev_msg'); if(m)m.textContent=miss.length?('已套用 '+aid+'；這版沒有 '+miss.join('、')+'，那幾格填 0。'):('已套用 '+aid+'，按「儲存並確認」才會存。');
   frevLive(fid);
 }
 async function frevConfirmDlg(fid){ const f=(FACALL||[]).find(x=>x.factor_id===fid); if(!f)return;
+  { const w=await frevNeedSrc(fid); if(w){ const m=document.getElementById('frev_msg'); if(m)m.textContent=w; return; } }   /* V129-157 */
   const e=await frevPatch(fid,{review_status:'已確認',reviewed_by:frevWho(),reviewed_at:new Date().toISOString()});
   if(e){ const m=document.getElementById('frev_msg'); if(m)m.textContent='確認沒有成功：'+e; return; }
   frevPendAdj(f.factor_year,-1); frevClose(); frevRender(); }
@@ -15465,10 +15493,11 @@ async function frevSave(fid){
     if(vs===''||!isFinite(v)){ msg((g.gas_code||'')+' 係數不是數字'); return; }
     if(w!==null&&(!isFinite(w)||w<=0)){ msg((g.gas_code||'')+' 的 GWP 要是大於 0 的數字（空白＝不乘）'); return; }
     if(frevIn(vs)!==frevIn(g.factor_value)||frevIn(ws)!==frevIn(g.gwp))ups.push({g,v,w}); }   /* V108-1：沒動的氣體不寫（不會被存成 12 位四捨五入值） */
-  const ns=String((document.getElementById('frev_src')||{}).value||'').trim();
-  if(!ups.length&&ns===String(f.factor_source||'').trim()){ msg('沒有改任何東西；值不變請按「確認（值不變）」。'); return; }
+  const SLx=frevIdxSlots(), IXx=fsxRead(SLx); if(IXx.err.length){ msg(IXx.err.join('；')); return; }   /* V129-157：每個值都要有出處 */
+  const mapChg=frevNewSig(IXx)!==frevMapSig(fid), ns=mapChg?fsxSrcText(IXx.src):String(f.factor_source||'').trim();
+  if(!ups.length&&!mapChg){ msg('沒有改任何東西；值不變請按「確認（值不變）」。'); return; }
   const why=String((document.getElementById('frev_why')||{}).value||'').trim();   /* V129-136：有改就要寫原因（資料庫 ghg_factor_review_save 也擋） */
-  if(why.length<5){ msg(why?'改值原因至少 5 個字。':'有改係數，請填改值原因再存。'); const wi=document.getElementById('frev_why'); if(wi)wi.focus(); return; }
+  if(why.length<5){ msg(why?'改值原因至少 5 個字。':'有改係數或出處，請填改值原因再存。'); const wi=document.getElementById('frev_why'); if(wi)wi.focus(); return; }
   if(!confirm('儲存並確認 '+frevCode(f)+'？\n\n'+ups.map(u=>(u.g.gas_code||'')+'：'+frevIn(u.g.factor_value)+(u.g.gwp!=null?' ×'+frevIn(u.g.gwp):'')+' → '+frevIn(u.v)+(u.w!=null?' ×'+frevIn(u.w):'')).join('\n')+(ns!==String(f.factor_source||'').trim()?'\n來源：'+(f.factor_source||'（空）')+' → '+ns:'')+'\n\n合成當量 '+frevNum(frevEq(fid))+' → '+((document.getElementById('frev_eq')||{}).textContent||'')+'\n\n改值原因：'+why))return;
   const rcB=frevGases(fid).map(g=>({gas:g.gas_code,v:+g.factor_value,g:g.gwp==null?null:+g.gwp}));   /* V129-105：改前的值（自動重算用） */
   const rcGo=async()=>{ const newL=frevGases(fid).map(g=>({gas:g.gas_code,v:+g.factor_value,g:g.gwp==null?null:+g.gwp}));
@@ -15477,9 +15506,10 @@ async function frevSave(fid){
   for(const u of ups){ if(u.g.id==null){ msg('氣體列缺編號，請重新整理頁面再試'); return; } }
   const was=f.review_status==='已確認', srcChg=ns!==String(f.factor_source||'').trim();
   /* V129-136：改值、狀態、原因由資料庫 ghg_factor_review_save 同一個交易寫進去；任一列沒改到＝整筆取消（原本一列一列存，中途失敗會存一半） */
-  const {data:sv,error:se}=await sb.rpc('ghg_factor_review_save',{p_factor_id:fid,p_status:'已確認',p_who:frevWho(),p_reason:why,p_gases:ups.map(u=>({id:u.g.id,factor_value:u.v,gwp:u.w})),p_source:srcChg?ns:null});
+  const {data:sv,error:se}=await sb.rpc('ghg_factor_review_save',{p_factor_id:fid,p_status:'已確認',p_who:frevWho(),p_reason:why,p_gases:ups.map(u=>({id:u.g.id,factor_value:u.v,gwp:u.w})),p_source:srcChg?ns:null,p_srcidx:mapChg?IXx.src:null});   /* V129-157 */
   if(se||!sv){ msg('沒有存進去（整筆取消，什麼都沒改）：'+(se?se.message:'資料庫沒有回應')); return; }
   ups.forEach(u=>{ u.g.factor_value=u.v; u.g.gwp=u.w; });
+  if(mapChg){ try{ await facIdxLoad(); }catch(e){} }   /* V129-157：出處對應換了，重讀來源索引 */
   { const patch={review_status:'已確認',reviewed_by:frevWho(),reviewed_at:new Date().toISOString()}; if(srcChg)patch.factor_source=ns; Object.assign(f,patch); if(typeof FMETA!=='undefined'&&FMETA&&FMETA[fid])Object.assign(FMETA[fid],patch); }
   const rcT=await rcGo();   /* V129-105：使用者 261110「存檔後自動重算」 */
   if(!was)frevPendAdj(f.factor_year,-1);
