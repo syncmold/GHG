@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-155</b> · 2026/11/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-156</b> · 2026/11/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -626,6 +626,8 @@ function ghgWriteWarn(msg){   /* V107：寫入被擋／沒寫進去 → 頁面�
 }
 window.ghgWriteWarn=ghgWriteWarn;
 /* V129-95：拿掉 V129-84 的類別碼翻譯層（CAT_O2N／catXFetch）——資料庫 261101 批356 起全是新碼。⚠ 資料庫若用 SQL 613 退回舊碼，網頁要先退到 V129-84～V129-94。 */
+const ghgAnonNo=()=>new Response(JSON.stringify({code:'42501',message:'permission denied：還沒登入，網頁沒有送出這次讀取（登入後會重新整理再讀）',details:null,hint:null}),{status:401,headers:{'Content-Type':'application/json'}});   /* V129-156 */
+const GHG_ANON_NO=/^(ghg_sites|ghg_emission_sources|ghg_emission_factors|ghg_factor_tables|ghg_year_locks|ghg_inventory_summary|ghg_activity_data|rpc\/ghg_decl_max_year)(\?|$)/;   /* V129-156：沒登入一定被擋（261130 實測 401）的讀取；ghg_decl_max_year 網頁用 GET 叫 */
 const ghgFetch=async(input,init)=>{
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const url=String(typeof input==='string'?input:((input&&input.url)||input||''));
@@ -642,6 +644,7 @@ const ghgFetch=async(input,init)=>{
     const pTk=await ghgJwtAny(); if(pTk){ init=Object.assign({},init||{}); const h=new Headers(init.headers||((input&&typeof input!=='string')?input.headers:undefined)||{}); h.set('Authorization','Bearer '+pTk); init.headers=h; } }
   let rTk='';
   if(isR){ rTk=await ghgJwtAny(); if(rTk){ init=Object.assign({},init||{}); const h=new Headers(init.headers||((input&&typeof input!=='string')?input.headers:undefined)||{}); h.set('Authorization','Bearer '+rTk); init.headers=h; } }
+  if(isR&&!rTk&&GHG_ANON_NO.test(url.slice((SUPABASE_URL+'/rest/v1/').length))){ window._ghgAnonDenied=true; return ghgAnonNo(); }   /* V129-156：沒登入不送出（照舊記被擋，登入後重新整理） */
   if(isW){ init=Object.assign({},init||{}); const h=new Headers(init.headers||((input&&typeof input!=='string')?input.headers:undefined)||{});
     const tk=await ghgJwtW(); if(tk)h.set('Authorization','Bearer '+tk);
     else{   /* V107-2：拿不到登入者自己的憑證 → 不送出（收緊後不帶身分的刪除會被默默略過，畫面會像刪好了） */
@@ -680,7 +683,7 @@ let SITES=[];
    舊官方廠號（01～20）只留在權限頁「廠區設定」對照 2022–2025 官方 Excel；批350 起係數備註也改寫代碼（「廠:JS中山」，程式兩種寫法都認）。
    地區（台灣／中國／越南／泰國…）一律看廠區的國家，不再寫死哪個廠在哪國。 ══ */
 const SITE_FB={SY:['TW','01'],SH:['TW','02'],VN:['VN','03'],JS:['CN','04'],SF:['CN','05'],FF:['CN','06'],CF:['CN','07'],KH:['CN','08'],GH:['CN','09'],FQ:['CN','10'],
-  KS:['CN','11'],GT:['TW','12'],TC:['CN','13'],LH:['TW','14'],LS:['CN','15'],LT:['TH','16'],SG:['SG','17'],MY:['MY','18'],US:['US','19'],TH:['TH','20']};   // 讀到廠區表之前的備用（＝改版前寫死的對照，國家照改版前各頁的地區表）
+  KS:['CN','11'],GT:['TW','12'],TC:['CN','13'],LH:['TW','14'],LS:['CN','15'],LT:['TH','16'],SG:['SG','17'],MY:['MY','18'],US:['US','19'],TH:['TH','20'],DN:['VN','']};   /* V129-156：補同奈（ghg_sites DN 國別 VN、沒有舊廠號） */   // 讀到廠區表之前的備用（＝改版前寫死的對照，國家照改版前各頁的地區表）
 let SITEM=Object.keys(SITE_FB).map((c,i)=>({site_id:c,site_name:'',country:SITE_FB[c][0],legacy:SITE_FB[c][1],sort_order:(i+1)*10,_fb:1}));
 let SITEM_OK=false, SITEM_ERR='', SITE_OMS=null, SITE_OMS_ERR='', SITEM_P=null;
 let PLANT2OMS={}, SITE_LEG2={};
@@ -9594,13 +9597,13 @@ window.selectSrc=function(i){
 const C03_CATS={'C03-01':'電力上游與輸配電損失（T&D）','C03-02':'燃料上游（WTT）'};
 const C03_SRC=['B01-01','A01-01','A01-02','A01-03','A02-01','A02-02'];
 const C03_KINDS=[
- {k:'E_UP',code:'C03-01-01',cat:'C03-01',name:'電力上游排放',a1:'電力',a2:'市電',cats:['B01-01'],pv:false,unit:'kWh',esg:{TW:'C03-02',CN:'C03-04',VN:'C03-10',TH:'C03-13'},note:{TW:'台灣係數已含輸配電損失'}},
- {k:'E_TD',code:'C03-01-02',cat:'C03-01',name:'電力輸配電損失',a1:'電力',a2:'市電',cats:['B01-01'],pv:false,unit:'kWh',esg:{CN:'C03-05',VN:'C03-11',TH:'C03-14'},skip:{TW:1}},
- {k:'E_PV',code:'C03-01-03',gen:'C03-01-04',cat:'C03-01',name:'光伏電力上游排放',a1:'電力',a2:'光伏',cats:['B01-01'],pv:true,unit:'kWh',esg:{CN:'C03-06'}},
- {k:'F_NG',code:'C03-02-01',cat:'C03-02',name:'天然氣（NG）上游排放',a1:'燃料',a2:'天然氣',cats:['A01-01'],unit:'m3',esg:{}},
- {k:'F_DS',code:'C03-02-02',cat:'C03-02',name:'柴油上游排放',a1:'燃料',a2:'柴油',cats:['A01-02','A02-02'],unit:'公升',fk:'柴油',esg:{TW:'C03-03',CN:'C03-08',VN:'C03-12',TH:'C03-16'}},
- {k:'F_GS',code:'C03-02-03',cat:'C03-02',name:'汽油上游排放',a1:'燃料',a2:'汽油',cats:['A02-01'],unit:'公升',fk:'汽油',esg:{TW:'C03-01',CN:'C03-09',TH:'C03-15'}},
- {k:'F_LPG',code:'C03-02-04',cat:'C03-02',name:'液化石油氣（LPG）上游排放',a1:'燃料',a2:'液化石油氣',cats:['A01-03'],unit:'公斤',fk:'液化石油氣',esg:{CN:'C03-07'}}];
+ {k:'E_UP',code:'C03-01-01',cat:'C03-01',name:'電力上游排放',a1:'電力',a2:'市電',cats:['B01-01'],pv:false,unit:'kWh',note:{TW:'台灣係數已含輸配電損失'}},
+ {k:'E_TD',code:'C03-01-02',cat:'C03-01',name:'電力輸配電損失',a1:'電力',a2:'市電',cats:['B01-01'],pv:false,unit:'kWh',skip:{TW:1}},
+ {k:'E_PV',code:'C03-01-03',gen:'C03-01-04',cat:'C03-01',name:'光伏電力上游排放',a1:'電力',a2:'光伏',cats:['B01-01'],pv:true,unit:'kWh'},
+ {k:'F_NG',code:'C03-02-01',cat:'C03-02',name:'天然氣（NG）上游排放',a1:'燃料',a2:'天然氣',cats:['A01-01'],unit:'m3'},
+ {k:'F_DS',code:'C03-02-02',cat:'C03-02',name:'柴油上游排放',a1:'燃料',a2:'柴油',cats:['A01-02','A02-02'],unit:'公升',fk:'柴油'},
+ {k:'F_GS',code:'C03-02-03',cat:'C03-02',name:'汽油上游排放',a1:'燃料',a2:'汽油',cats:['A02-01'],unit:'公升',fk:'汽油'},
+ {k:'F_LPG',code:'C03-02-04',cat:'C03-02',name:'液化石油氣（LPG）上游排放',a1:'燃料',a2:'液化石油氣',cats:['A01-03'],unit:'公斤',fk:'液化石油氣'}];
 let C3={src:[],rows:[],auto:[],man:[],use:null,calc:[],st:null};
 const c3pv=r=>/太陽|太阳|綠電|绿电|光伏/.test(String(r.attr2||''))||/光伏|太陽|太阳/.test(String(r.source_name||'')+String(r.equipment_name||''));
 const c3unit=u=>{u=String(u||'').trim(); if(/^kwh$/i.test(u)||u==='度')return 'kWh'; if(/^m3$|^m³$/i.test(u))return 'm3'; if(/^(公噸|噸|t|ton|tonne)$/i.test(u))return '公噸'; if(/^(公斤|kg)$/i.test(u))return '公斤'; if(/^(公升|l|liter|litre)$/i.test(u))return '公升'; return u;};
