@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-151</b> · 2026/11/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-152</b> · 2026/11/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -5993,7 +5993,7 @@ function fsxShow(R){ try{ const SL=R.slots||[], sig=(R.kind||'c05')+'|'+SL.map(s
 function fsxSum(IX){ if(!IX||!IX.src||!IX.src.length)return '不登記'; return '登記 '+IX.n+' 個值（'+IX.src.length+' 個來源項目）'+(IX.mis?'；有值跟原表不一樣':''); }
 
 /* ── 📥 匯入比對（甲）：📤 匯出係數樣板／匯入係數樣板或 ESG 的 GZA 係數表 → 逐列比 → 勾選套用 ── */
-let FIMP={y:null,res:null,file:'',wb:null,src:''};
+let FIMP={y:null,res:null,file:'',wb:null,src:'',sheet:''};   /* V129-152：sheet＝GZA 原檔有好幾頁時選的那一頁 */
 const FIMP_CATS=['A01-01','A01-02','A01-03','A02-01','A02-02','A03-01','A03-02','A04-01','A04-03','A04-04','B01-01','C01-01','C01-02','C01-03','C02','C03-01','C03-02','C04','C05','C07','C08','C10','C13','C15'];   /* 能新增的類別（C09 跟 C04 同一張運輸表） */
 const FIMP_HD=['類別','代號','區域','名稱','值的種類','值','單位','條目編號','出處','來源文件','分頁','列號','項目原文'];
 const FIMP_ST={diff:['值不同','#fff3cd','#7a4f00'],add:['係數庫沒有','#e3f4ea','#1f6b45'],src:['來源不同','#e8eefc','#2b4a8a'],bad:['不能套用','#f3e4e4','#8a2a2a'],miss:['檔案沒有','#eef1f0','#516a5e'],same:['一樣','#f6fbf8','#516a5e']};
@@ -6026,8 +6026,8 @@ async function facImpView(){ const box=document.getElementById('f_result'); if(!
     +'<div class="fmini" style="line-height:1.7;margin-bottom:6px">可以讀：①上面匯出的係數樣板（所有類別）；②ESG 的 GZA 係數表原檔（C2、C10、C8、C13、C15，表頭有 Commdity／Total EF for Full Supply Chain）。先比對、不寫入；勾選後按「套用」才寫進係數庫（要權限頁被勾「新增係數條目」，已申報年度只能比對）。</div>'
     +'比對年度 <select id="fimp_y" onchange="FIMP.y=+this.value;if(FIMP.wb)fimpRun(FIMP.wb,FIMP.file)">'+ys.map(y=>o(y,y,y===FIMP.y)).join('')+'</select> '
     +'<label class="sec" style="display:inline-block;padding:2px 12px;border:1px solid #cfe0d6;border-radius:6px;cursor:pointer">選檔案…<input type="file" accept=".xlsx,.xls,.xlsm" style="display:none" onchange="fimpFile(this)"></label>'
-    +'<span class="fmini" style="margin-left:8px">'+(FIMP.file?'目前：'+facEsc(FIMP.file):'')+'</span><div id="fimp_out" style="margin-top:8px"></div></div>';
-  box.innerHTML=h; if(FIMP.res)fimpRender(); }
+    +'<span class="fmini" id="fimp_fn" style="margin-left:8px">'+(FIMP.file?'目前：'+facEsc(FIMP.file):'')+'</span><div id="fimp_out" style="margin-top:8px"></div></div>';
+  box.innerHTML=h; if(FIMP.res)fimpRender(); else if(FIMP.wb)fimpRun(FIMP.wb,FIMP.file); }   /* V129-152 */
 function fimpExport(){ try{ const Y=+document.getElementById('fimp_ey').value, wb=XLSX.utils.book_new();
     const info=[['GHG係數樣板'],['年度',Y],['匯出時間',new Date().toLocaleString('zh-TW')],[''],['怎麼用'],
       ['1','每個分頁一個類別，一列＝一條係數的一個值（燃料、運輸、GZA 一條有好幾個值，就有好幾列）。'],
@@ -6045,11 +6045,13 @@ function fimpExport(){ try{ const Y=+document.getElementById('fimp_ey').value, w
     XLSX.writeFile(wb,'GHG係數樣板_'+Y+'_'+ymd+'.xlsx'); return n;
   }catch(e){ alert('匯出失敗：'+(e.message||e)); } }
 function fimpFile(inp){ const file=inp.files&&inp.files[0]; if(!file)return; const rd=new FileReader();
-  rd.onload=e=>{ try{ const wb=XLSX.read(e.target.result,{type:'array'}); FIMP.wb=wb; FIMP.file=file.name; fimpRun(wb,file.name); }catch(err){ const b=document.getElementById('fimp_out'); if(b)b.innerHTML='<div class="msg err">檔案讀不出來：'+facEsc(err.message||err)+'</div>'; } };
+  rd.onload=e=>{ try{ const wb=XLSX.read(e.target.result,{type:'array'}); FIMP.wb=wb; FIMP.file=file.name; FIMP.sheet=''; FIMP.res=null; fimpRun(wb,file.name); }catch(err){ const b=document.getElementById('fimp_out'); if(b)b.innerHTML='<div class="msg err">檔案讀不出來：'+facEsc(err.message||err)+'</div>'; } };
   rd.readAsArrayBuffer(file); inp.value=''; }
-function fimpRun(wb,name){ let res=null; const A0=wb.Sheets['說明']?XLSX.utils.sheet_to_json(wb.Sheets['說明'],{header:1,defval:''}):null;
+function fimpRun(wb,name){ let res=null; { const fn=document.getElementById('fimp_fn'); if(fn)fn.textContent=name?'目前：'+name:''; }   /* V129-152 */ const A0=wb.Sheets['說明']?XLSX.utils.sheet_to_json(wb.Sheets['說明'],{header:1,defval:''}):null;
   if(A0&&String((A0[0]||[])[0]).trim()==='GHG係數樣板')res=fimpTpl(wb,A0);
-  else { const g=fimpGzaSheet(wb); if(g)res=fimpGza(g); }
+  else { const L=fimpGzaSheets(wb);   /* V129-152：好幾頁 GZA 表＝先選頁（ESG 改正原檔有時另開一頁，哪一頁對不固定） */
+    if(L.length>1){ const g=L.find(x=>x.name===FIMP.sheet); if(!g){ FIMP.res=null; FIMP.file=name; const b0=document.getElementById('fimp_out'); if(b0)b0.innerHTML=fimpPickHtml(wb,L); return; } res=fimpGza(g); res.multi=L.length; }
+    else if(L.length===1)res=fimpGza(L[0]); }
   const b=document.getElementById('fimp_out');
   if(!res){ if(b)b.innerHTML='<div class="msg err">認不出這個檔：要用「📤 匯出樣板」匯出的係數樣板，或 ESG 的 GZA 係數表（表頭有 Commdity／Total EF for Full Supply Chain）。</div>'; FIMP.res=null; return; }
   FIMP.res=res; FIMP.file=name; fimpRender(); }
@@ -6108,13 +6110,25 @@ function fimpAddArgs(cat,prev,rows){ const k=faddKind(cat)||(cat==='C05'?'c05':n
   return null; }
 function fimpGl(gc){ return ({'CO2e':'合計','CO2e·TTW':'TTW','CO2e·WTT':'WTT','CO2e·T1S1':'T1S1','CO2e·T1S2':'T1S2','CO2e·T2EL':'T2EL','CO2e·T2UP':'T2UP'})[gc]||gc; }
 /* ESG 的 GZA 係數表原檔 */
-function fimpGzaSheet(wb){ for(const n of wb.SheetNames){ const A=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}); let hi=-1;
+function fimpGzaSheets(wb){ const L=[]; for(const n of wb.SheetNames){ const A=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}); let hi=-1;   /* V129-152：回傳每一頁 */
     for(let i=0;i<Math.min(A.length,15);i++){ if(/^(commodity|commdity|comodity)$/i.test(String((A[i]||[])[4]||'').trim())){ hi=i; break; }   /* GZA 原檔表頭拼成 Commdity */ }
-    if(hi<0)continue; const m=String((A[0]||[])[0]||'').match(/(\d{4})\s*年/); return {name:n,A:A,hi:hi,ed:m?m[1]:''}; }
-  return null; }
-function fimpGza(g){ const Y=FIMP.y, CM={C2:'C02',C10:'C10',C8:'C08',C13:'C13',C15:'C15'}, out=[], used=new Set(), cats=new Set(); let last='';
-  const sid=g.ed?'GZA-'+g.ed:'', S=sid?fsxSrcs().find(s=>s.src_id===sid):null; FIMP.src=g.ed?'EEIO-GZA GZA係數表 '+g.ed+'年版':'';
-  g.A.forEach((r,i)=>{ if(i<=g.hi)return; const a=String(r[0]||'').trim(); if(a)last=a; const en=String(r[4]||'').trim(), tot=fimpNum(r[9]); if(!en||tot==null)return;
+    if(hi<0)continue; const m=String((A[0]||[])[0]||'').match(/(\d{4})\s*年/); L.push({name:n,A:A,hi:hi,ed:m?m[1]:''}); }
+  return L; }
+function fimpGzaSheet(wb){ return fimpGzaSheets(wb)[0]||null; }
+const FIMP_YRX=/係數年份\s*[：:]\s*(\d{4})\s*年/;   /* V129-152：段落標題「係數年份：2024年度」（例 C15 用前一年版本） */
+function fimpGzaList(g){ const out=[]; let last=''; g.A.forEach((r,i)=>{ if(i<=g.hi)return; const a=String(r[0]||'').trim(); if(FIMP_YRX.test(a))return; if(a)last=a; const en=String(r[4]||'').trim(); if(!en||fimpNum(r[9])==null)return; out.push(last.replace(/\s/g,'')+' '+en); }); return out; }
+function fimpPickHtml(wb,L){ const S=L.map(fimpGzaList);
+  const rows=L.map((g,k)=>{ const oth=new Set(); S.forEach((x,j)=>{ if(j!==k)x.forEach(v=>oth.add(v)); }); const only=S[k].filter(v=>!oth.has(v));
+    return '<tr><td style="text-align:left">'+facEsc(g.name)+'</td><td style="text-align:left;white-space:normal">'+facEsc(String((g.A[0]||[])[0]||''))+'</td><td style="text-align:right">'+S[k].length+'</td>'
+      +'<td style="text-align:left;white-space:normal">'+(only.length?facEsc(only.slice(0,6).join('、'))+(only.length>6?' 等 '+only.length+' 項':''):'<span style="color:var(--g)">（沒有）</span>')+'</td>'
+      +'<td style="text-align:left"><button class="sec" style="padding:1px 10px" onclick="FIMP.sheet=FIMP.wb.SheetNames['+wb.SheetNames.indexOf(g.name)+'];fimpRun(FIMP.wb,FIMP.file)">比對這一頁</button></td></tr>'; }).join('');
+  return '<div class="msg" style="background:#fff8e1;font-size:12.5px;margin:0 0 6px;text-align:left">這個檔有 '+L.length+' 頁 GZA 係數表，請選要比對哪一頁。ESG 改正原檔時有時另開一頁（例：2025 年版第 52 列 C8 改成車輛租賃，在「2025 GZA係數表2」），請選 ESG 確認過的那一頁。</div>'
+    +'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:18%"><col style="width:34%"><col style="width:8%"><col style="width:28%"><col style="width:12%"></colgroup>'
+    +'<thead><tr><th style="text-align:left">分頁</th><th style="text-align:left">第 1 列標題</th><th style="text-align:right">品項</th><th style="text-align:left">只有這一頁有的品項</th><th style="text-align:left"></th></tr></thead><tbody>'+rows+'</tbody></table>'; }
+function fimpGza(g){ const Y=FIMP.y, CM={C2:'C02',C10:'C10',C8:'C08',C13:'C13',C15:'C15'}, out=[], used=new Set(), cats=new Set(); let last='', ced=g.ed;
+  const noSrc=new Set(), edOther=new Set(); FIMP.src=g.ed?'EEIO-GZA GZA係數表 '+g.ed+'年版':'';   /* V129-152：ced＝目前這一段的係數年份 */
+  g.A.forEach((r,i)=>{ if(i<=g.hi)return; const a=String(r[0]||'').trim(); const ym=a.match(FIMP_YRX); if(ym){ ced=ym[1]; return; } if(a)last=a; const en=String(r[4]||'').trim(), tot=fimpNum(r[9]); if(!en||tot==null)return;
+    const sid=ced?'GZA-'+ced:'', S=sid?fsxSrcs().find(s=>s.src_id===sid):null; if(!S)noSrc.add(sid||'GZA-？'); if(ced&&ced!==g.ed)edOther.add(ced);
     const cat=CM[last.replace(/\s/g,'').toUpperCase()]; const line=i+1;
     const fv={'CO2e·T1S1':fimpNum(r[5]),'CO2e·T1S2':fimpNum(r[6]),'CO2e·T2UP':fimpNum(r[7]),'CO2e·T2EL':fimpNum(r[8]),'CO2e':tot};
     const base={cat:cat||last,code:'',rg:'',name:en,line:line,file:fv,gzaRow:{cap:String(r[1]||'').trim(),ind:String(r[2]||'').trim(),sub:String(r[3]||'').trim(),en:en}};
@@ -6124,7 +6138,7 @@ function fimpGza(g){ const Y=FIMP.y, CM={C2:'C02',C10:'C10',C8:'C08',C13:'C13',C
     const P=fimpPool(cat), all=P.filter(x=>keyOf(x)===key);
     /* 來源索引的目標項目：同一份 GZA 的同一個商品——先找同一列，再找值一樣的（同一個商品在 C2、C10 各有一列、值不同） */
     let tgt=null; if(S){ const IL=fsxItems(sid).filter(it=>faddGzaKey(String(it.item_text||'').split('｜').pop())===key);
-      const ex=IL.find(it=>String(it.row_ref||'').indexOf('「'+g.name+'」第 '+line+' 列')>=0)||IL.find(it=>fimpSame(it.value,tot))||null;
+      const ex=IL.find(it=>String(it.row_ref||'').indexOf('「'+g.name+'」第 '+line+' 列')>=0)||IL.find(it=>{ const m=String(it.row_ref||'').match(/^GZA (\d{4}) 原檔「[^」]*」第 (\d+) 列/); return !!m&&m[1]===g.ed&&+m[2]===line; })||IL.find(it=>fimpSame(it.value,tot))||null;   /* V129-152：同一份原檔另一頁（ESG 改正頁）同一列、同一個商品＝同一項 */
       tgt=ex?{item_id:ex.item_id}:{src_id:sid,item_text:'GZA係數表｜'+en,row_ref:'GZA '+g.ed+' 原檔「'+g.name+'」第 '+line+' 列',value:tot,unit:'kgCO2e/USD'}; }
     const cp=o=>JSON.parse(JSON.stringify(o));
     const doMatch=f=>{ used.add(f.factor_id); const gl=((FGAS&&FGAS[f.factor_id])||[]).map(x=>x.gas_code).filter(gc=>fv[gc]!=null), cur={}, chg=[]; gl.forEach(gc=>{ cur[gc]=fimpGv(f.factor_id,gc); if(!fimpSame(cur[gc],fv[gc]))chg.push({gas:gc,value:fv[gc]}); });
@@ -6149,12 +6163,13 @@ function fimpGza(g){ const Y=FIMP.y, CM={C2:'C02',C10:'C10',C8:'C08',C13:'C13',C
     if(cat==='C02'||cat==='C10')A.extra.cap=base.gzaRow.cap; if(srcx)A.extra.src=srcx;
     out.push(Object.assign(base,{st:'add',code:nx+'（新）',needZh:true,zh:'',op:A,note:'新品項（新代號照順序接，'+nx+' 起）；中文名稱要填'})); });
   cats.forEach(cat=>{ fimpPool(cat).filter(f=>+f.factor_year===Y&&!used.has(f.factor_id)).forEach(f=>out.push({st:'miss',cat:cat,code:String(f.esg_code).trim(),rg:f.country,name:fimpName(f),fid:f.factor_id,note:'係數庫 '+Y+' 年有，這份 GZA 檔沒有（只列出來，不會刪）'})); });
-  const note=(!sid?'檔案第 1 列看不出 GZA 版本年度，':'')+(!S?'來源清單沒有「'+(sid||'GZA-？')+'」，這次不登記來源索引；':'');
+  const note=(!g.ed?'檔案第 1 列看不出 GZA 版本年度，':'')+(noSrc.size?'來源清單沒有「'+[...noSrc].join('」「')+'」，那幾列不登記來源索引；':'')
+    +(edOther.size?'檔案裡有一段標「係數年份：'+[...edOther].join('、')+'年度」（例：C15 投資用前一年版本），那一段的列對 '+[...edOther].map(e=>'GZA-'+e).join('、')+' 這份來源。':'');   /* V129-152 */
   return {kind:'gza',y:Y,items:out,cats:[...cats],note:note,sheet:g.name,ed:g.ed}; }
 function fimpRender(){ const b=document.getElementById('fimp_out'), R=FIMP.res; if(!b||!R)return; const can=fimpCanApply(R.y);
   const cnt={}; R.items.forEach(x=>{ cnt[x.st]=(cnt[x.st]||0)+1; });
   const chip=st=>'<span style="display:inline-block;border-radius:999px;padding:0 10px;margin:0 6px 4px 0;font-size:12.5px;font-weight:700;background:'+FIMP_ST[st][1]+';color:'+FIMP_ST[st][2]+'">'+FIMP_ST[st][0]+' '+(cnt[st]||0)+'</span>';
-  let h='<div style="margin:2px 0 6px"><b>'+(R.kind==='gza'?'ESG 的 GZA 係數表（'+facEsc(R.sheet)+'；'+(R.ed||'？')+' 年版）':'係數樣板')+'</b> → 係數庫 <b>'+R.y+'</b> 年　'+['diff','add','src','bad','miss','same'].map(chip).join('')+'</div>';
+  let h='<div style="margin:2px 0 6px"><b>'+(R.kind==='gza'?'ESG 的 GZA 係數表（'+facEsc(R.sheet)+'；'+(R.ed||'？')+' 年版）':'係數樣板')+'</b>'+(R.multi?' <button class="sec" style="padding:0 8px;font-size:12px" onclick="FIMP.sheet=\'\';fimpRun(FIMP.wb,FIMP.file)">換一頁（這個檔有 '+R.multi+' 頁）</button>':'')+' → 係數庫 <b>'+R.y+'</b> 年　'+['diff','add','src','bad','miss','same'].map(chip).join('')+'</div>';
   if(R.note)h+='<div class="msg" style="background:#fff8e1;font-size:12.5px;margin:0 0 6px">'+facEsc(R.note)+'</div>';
   if(!can)h+='<div class="msg" style="background:#eef1f0;font-size:12.5px;margin:0 0 6px">'+(!facC05AddCan()?'只能比對：套用要權限頁被勾「新增係數條目」。':(R.y<=declMaxY()?R.y+' 年已申報，只能比對、不能套用。':R.y+' 年不能套用（資料庫只准到最後申報年＋2）。'))+'</div>';
   const fmt=v=>v==null?'—':faddNum(v);
