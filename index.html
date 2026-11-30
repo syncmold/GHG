@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-149</b> · 2026/11/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-150</b> · 2026/11/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -4176,9 +4176,9 @@ const TRNR_PUNCT=/[\s 　\-‐‑‒–—―－_.,，、。．・·:：;；'"�
 const TRNR={
   TERMS:[['EXW','工廠交貨'],['FCA','貨交運送人'],['FAS','船邊交貨'],['FOB','船上交貨'],['CFR','成本加運費'],['CIF','成本保險加運費'],['CPT','運費付訖'],['CIP','運保費付訖'],['DAP','目的地交貨'],['DPU','卸貨地交貨'],['DDP','完稅後交貨'],['DDU','未完稅交貨']],
   TNOTE:{DDU:'舊名，現叫 DAP'},
-  TALIAS:[['送貨上門','DDP','送货上门'],['客戶自提','EXW','客户自提']],   /* V129-115：收集表的中文寫法對到 12 種的哪一種［比對鍵（繁體）, 代號, 畫面上寫的樣子］。使用者 261124 定「送货上门就是 DDP、客户自提就是 EXW…要系統匯入時自動對過去」；根據＝運輸規則表說明欄 DDP「本廠送到客戶手上」、EXW「客戶到本廠提貨」，2022～2025 三個廠 121 段送货上门有 113 段收集表自己分 C4-2 */
+  TALIAS:[['送貨上門','DDP','送货上门'],['客戶自提','EXW','客户自提'],['EX-WORKS','EXW','EX-WORKS']],   /* V129-150：EX-WORKS＝EXW（網站題 C29 第 3 點，ESG 261126 回「要」） */   /* V129-115：收集表的中文寫法對到 12 種的哪一種［比對鍵（繁體）, 代號, 畫面上寫的樣子］。使用者 261124 定「送货上门就是 DDP、客户自提就是 EXW…要系統匯入時自動對過去」；根據＝運輸規則表說明欄 DDP「本廠送到客戶手上」、EXW「客戶到本廠提貨」，2022～2025 三個廠 121 段送货上门有 113 段收集表自己分 C4-2 */
   aliasKey(t){ return String(t==null?'':t).normalize('NFKC').replace(/[\s\u3000]/g,'').replace(/货/g,'貨').replace(/门/g,'門').replace(/户/g,'戶'); },
-  aliasOf(t){ const k=TRNR.aliasKey(t); const a=k?TRNR.TALIAS.find(x=>x[0]===k):null; return a?a[1]:''; },   /* 整格文字（去空白）完全一樣才算；「送货上门/自提」這種混寫不算，照舊待補 */
+  aliasOf(t){ const u=v=>String(v).toUpperCase().replace(/[-－‐]/g,''), k=TRNR.aliasKey(t); const a=k?TRNR.TALIAS.find(x=>u(x[0])===u(k)):null; return a?a[1]:''; },   /* V129-150：英文不分大小寫、不看連字號（Ex-Works、EX WORKS 也認） */   /* 整格文字（去空白）完全一樣才算；「送货上门/自提」這種混寫不算，照舊待補 */
   aliasFor(code){ return TRNR.TALIAS.filter(x=>x[1]===code).map(x=>x[2]); },
   termTip(c){ let n=''; try{ const R=TRNR.activeRules(); n=(R&&typeof trnrNote4==='function')?trnrNote4(R,c):(TRNR_NOTE4[c]||''); }catch(e){ n=''; }   /* 白話說明＝運輸規則表「說明」欄那一句（ESG 改規則會跟著變）；「付到…」前面補「本廠運費」 */
     const p=/^付到/.test(n)?'本廠運費'+n:n, al=TRNR.aliasFor(c); return p+(al.length?(p?'；':'')+'寫「'+al.join('」「')+'」也算這一種':''); },
