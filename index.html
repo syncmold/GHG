@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-158</b> · 2026/12/01</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-159</b> · 2026/12/01</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -507,12 +507,12 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
     <div style="background:var(--t);border-left:4px solid var(--p);border-radius:8px;padding:10px 14px;margin-top:6px;font-size:12.5px">
       <b style="color:var(--d)">角色權限矩陣</b>（人員清單來自 OMS 授權頁勾選 GHG；角色於下表指派）
       <table class="tlall" style="margin-top:6px;font-size:12.5px"><thead><tr>
-        <th style="text-align:left">權限</th><th>廠區輸入</th><th>查看</th><th>ESG小組</th><th>系統管理</th></tr></thead><tbody>
-        <tr><td style="text-align:left">明細輸入／修改</td><td>✓</td><td>─</td><td>✓</td><td>✓</td></tr>
-        <tr><td style="text-align:left">明細查詢</td><td>✓</td><td>✓（唯讀）</td><td>✓</td><td>✓</td></tr><tr><td style="text-align:left"><b>廠區權限（範圍）</b></td><td>預設本廠·可調</td><td><b>本廠／指定多廠／全部</b></td><td>預設本廠·可調</td><td>全部廠區</td></tr>
-        <tr><td style="text-align:left">係數庫／匯率庫維護</td><td>─（唯讀選用）</td><td>─</td><td><b>✓</b></td><td>✓</td></tr>
+        <th style="text-align:left">權限</th><th>查看</th><th>廠區輸入</th><th>ESG小組</th><th>系統管理</th></tr></thead><tbody>
+        <tr><td style="text-align:left">明細輸入／修改</td><td>─</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td style="text-align:left">明細查詢</td><td>✓（唯讀）</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td style="text-align:left"><b>廠區權限（範圍）</b></td><td><b>本廠／指定多廠／全部</b></td><td>預設本廠·可調</td><td>預設本廠·可調</td><td>全部廠區</td></tr>
+        <tr><td style="text-align:left">係數庫／匯率庫維護</td><td>─</td><td>─（唯讀選用）</td><td><b>✓</b></td><td>✓</td></tr>
         <tr><td style="text-align:left">新增係數條目（係數庫·營運廢棄物等 20 類）</td><td>─</td><td>─</td><td>勾選才有</td><td>勾選才有</td></tr>
-        <tr><td style="text-align:left">送出審核（各類「📤 送出」）</td><td>✓（本廠）</td><td>─</td><td>✓</td><td>✓</td></tr>
+        <tr><td style="text-align:left">送出審核（各類「📤 送出」）</td><td>─</td><td>✓（本廠）</td><td>✓</td><td>✓</td></tr>
         <tr><td style="text-align:left">審核：確認通過／退回（含退回已通過、整廠退回）</td><td>─</td><td>─</td><td><b>✓</b></td><td>✓</td></tr>
         <tr><td style="text-align:left">資料年度管理（鎖定／開放）</td><td>─</td><td>─</td><td><b>✓</b></td><td>✓</td></tr>
         <tr><td style="text-align:left">人員權限設定（本頁）</td><td>─</td><td>─</td><td>─</td><td><b>✓</b></td></tr>
@@ -1833,7 +1833,7 @@ function applyRowFilter(tbl){
 // 分頁切換
 // ============================================================
 // ★V48:權限角色頁——GHGROLES=角色定義單一出處(登入gating共用);人員=system_access勾GHG;指派寫ghg_user_roles
-const GHGROLES={input:{n:'廠區輸入',d:'資料輸入／查詢／修改（範圍見廠區權限）'},view:{n:'查看',d:'查詢唯讀·範圍見廠區權限（本廠/多廠/全部）'},esg:{n:'ESG小組',d:'廠區輸入權限＋係數庫/匯率庫維護＋審核通過／退回＋年度開放／鎖定'},admin:{n:'系統管理',d:'全部功能＋人員權限設定'}};   // V48-2:跨廠/本廠/多廠查看=view×廠區權限
+const GHGROLES={view:{n:'查看',d:'查詢唯讀·範圍見廠區權限（本廠/多廠/全部）'},input:{n:'廠區輸入',d:'資料輸入／查詢／修改（範圍見廠區權限）'},esg:{n:'ESG小組',d:'廠區輸入權限＋係數庫/匯率庫維護＋審核通過／退回＋年度開放／鎖定'},admin:{n:'系統管理',d:'全部功能＋人員權限設定'}};   // V48-2:跨廠/本廠/多廠查看=view×廠區權限
 let curGhgUser=null;   // V48:登入頁接上後=當前登入者{emp_id,name,factory_code,role};現為null(唯讀建置期)
 async function loadPerm(){
   const box=document.getElementById('perm_body'); if(!box)return;
