@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-169</b> · 2026/12/03</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-170</b> · 2026/12/03</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -5414,7 +5414,7 @@ async function facRefrigLoad3(code){
 }
 function facRefrigRender3(code,D){   /* V129-11：一張表（使用者 261016）——一列＝一個「設備類別 × 冷媒」代號；年度格＝當年條目的合成當量 */
   const r=ncRow(code); const title=r?ncLabel(code,null):facEsc(code);
-  const nf=(v,d)=>(v==null||!isFinite(v))?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d==null?4:d});
+  const nf=(v,d)=>(v==null||!isFinite(v))?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:d==null?0:d,maximumFractionDigits:d==null?4:d});   /* V129-170：給位數就固定（V129-169 改用 nfx 在這裡讀不到） */
   const catOf=n=>FAC_RF_CAT.find(c=>c[1]===n)||null, gasOf=n=>RF_GAS.find(x=>x[0]===n)||null, g2=x=>String(x[1]).slice(-2);
   const GW={}; D.gases.forEach(x=>{ GW[x.gas_code]=x.default_gwp_ar6; });
   const FX={}; D.facs.forEach(x=>{ const cd=x.esg_code||String(x.factor_id).replace(/-ALL-\d+$/,''); const gl=D.gas.filter(z=>z.factor_id===x.factor_id);
@@ -5431,18 +5431,18 @@ function facRefrigRender3(code,D){   /* V129-11：一張表（使用者 261016�
   let miss=[], eqDiff=[], lastCat=null;
   const lastOf=k=>{ const fy=FX[k]; return Object.keys(fy).map(Number).sort((a,b)=>b-a).map(y=>fy[y])[0]; };
   codes.forEach(k=>{ const c=FAC_RF_CAT.find(z=>z[0]===k.charAt(7)), g=RF_GAS.find(z=>g2(z)===k.slice(8,10)); const fy=FX[k];
-    if(k.charAt(7)!==lastCat){ lastCat=k.charAt(7); const rs=[...new Set(codes.filter(x=>x.charAt(7)===lastCat).map(x=>{ const l=lastOf(x); return l&&l.rate!=null?nfx(l.rate*100,1):''; }).filter(Boolean))];
+    if(k.charAt(7)!==lastCat){ lastCat=k.charAt(7); const rs=[...new Set(codes.filter(x=>x.charAt(7)===lastCat).map(x=>{ const l=lastOf(x); return l&&l.rate!=null?nf(l.rate*100,1):''; }).filter(Boolean))];
       h+=`<tr class="rfgrp"><td colspan="${3+ys.length}" style="text-align:left;background:#eef6f1;font-weight:700;color:var(--d);border-top:2px solid #b8d2c4">${facEsc(c?c[1]:'?')}　<span style="font-weight:400;color:var(--g)" title="${facEsc(c?('IPCC 2006 表 7.9：'+c[3]+'，採用中值'):'')}">IPCC 範圍 ${c?c[3]:'—'}　逸散率 ${rs.length===1?rs[0]+'%':(rs.length?'各列不同（看各列滑鼠提示）':'—')}</span></td></tr>`; }   /* V129-139：設備類別一列 */
     const last=Object.keys(fy).map(Number).sort((a,b)=>b-a).map(y=>fy[y])[0]; const eqs=[...new Set(Object.values(fy).map(z=>z.eq.toFixed(6)))]; if(eqs.length>1)eqDiff.push(k);
-    h+=`<tr><td style="text-align:left"><b>${k}</b></td><td style="text-align:left;white-space:nowrap;overflow:hidden;padding-right:4px" title="${facEsc((c?c[1]:'')+(last&&last.rate!=null?'；逸散率 '+nfx(last.rate*100,1)+'%':''))}">${facEsc(g?g[0]:'?')}${(g&&typeof rfZhHTML==='function')?rfZhHTML(g[0]):''}</td><td style="${th}">${last?nfx(last.gwp,3):'—'}</td>`;   /* V129-41-5；V129-139：設備類別、IPCC 範圍、逸散率移到類別列 */
-    let pv=null; ys.forEach(y=>{ const f=fy[y]; if(f){ const chg=pv!=null&&Math.abs(f.eq-pv)>1e-9; pv=f.eq; h+=`<td${chg?' class="chg"':''} style="${th}" title="${facEsc(f.fid+'：'+nfx(f.rate*100,1)+'% × '+nfx(f.gwp,3)+'＝'+n10(f.eq)+(chg?'；與前一年不同':''))}"><b>${n10(f.eq)}</b>${facChg(chg)}${frevFidsAct([f.fid],y)}</td>`; return; }   /* V129-58-1：與前一年不同＝黃底＋🟡 */
+    h+=`<tr><td style="text-align:left"><b>${k}</b></td><td style="text-align:left;white-space:nowrap;overflow:hidden;padding-right:4px" title="${facEsc((c?c[1]:'')+(last&&last.rate!=null?'；逸散率 '+nf(last.rate*100,1)+'%':''))}">${facEsc(g?g[0]:'?')}${(g&&typeof rfZhHTML==='function')?rfZhHTML(g[0]):''}</td><td style="${th}">${last?nf(last.gwp,3):'—'}</td>`;   /* V129-41-5；V129-139：設備類別、IPCC 範圍、逸散率移到類別列 */
+    let pv=null; ys.forEach(y=>{ const f=fy[y]; if(f){ const chg=pv!=null&&Math.abs(f.eq-pv)>1e-9; pv=f.eq; h+=`<td${chg?' class="chg"':''} style="${th}" title="${facEsc(f.fid+'：'+nf(f.rate*100,1)+'% × '+nf(f.gwp,3)+'＝'+n10(f.eq)+(chg?'；與前一年不同':''))}"><b>${n10(f.eq)}</b>${facChg(chg)}${frevFidsAct([f.fid],y)}</td>`; return; }   /* V129-58-1：與前一年不同＝黃底＋🟡 */
       h+=y>fymax?`<td style="${th};color:#9aa;font-size:11px" title="係數庫還沒有 ${y} 年的條目（還沒開帳）">未開帳</td>`:`<td style="${th};color:#bbb">—</td>`; });
     h+='</tr>'; });
   Object.keys(USED).forEach(k=>Object.keys(USED[k]).forEach(y=>{ if(!(FX[k]||{})[y])miss.push(k+' '+y); }));
   h+='</tbody></table>';
   const ck=[]; if(miss.length)ck.push('有設備在用、係數庫沒有這一格：'+miss.join('、')); if(bad.length)ck.push('明細的逸散率／GWP 跟係數庫條目不同 '+bad.length+' 筆，例：'+bad.slice(0,5).join('；'));
   if(eqDiff.length)ck.push('同一代號各年合成當量不同：'+eqDiff.join('、')); if(noKey)ck.push(noKey+' 筆明細沒有設備類別或認不出冷媒');
-  FAC_RF_CAT.forEach(c=>{ Object.keys(FX).filter(k=>k.charAt(7)===c[0]).forEach(k=>Object.entries(FX[k]).forEach(([y,f])=>{ if(f.rate!=null&&Math.abs(f.rate*100-c[2])>1e-9)ck.push(k+' '+y+' 條目逸散率 '+nfx(f.rate*100,1)+'% 跟 IPCC 中值 '+c[2]+'% 不同'); })); });
+  FAC_RF_CAT.forEach(c=>{ Object.keys(FX).filter(k=>k.charAt(7)===c[0]).forEach(k=>Object.entries(FX[k]).forEach(([y,f])=>{ if(f.rate!=null&&Math.abs(f.rate*100-c[2])>1e-9)ck.push(k+' '+y+' 條目逸散率 '+nf(f.rate*100,1)+'% 跟 IPCC 中值 '+c[2]+'% 不同'); })); });
   Object.keys(FX).forEach(k=>Object.entries(FX[k]).forEach(([y,f])=>{ if(f.gas&&GW[f.gas]!=null&&Number(GW[f.gas])!==f.gwp)ck.push(k+' '+y+' 條目 GWP '+f.gwp+' 跟氣體清單 '+GW[f.gas]+' 不同'); }));
   if(lgScopeAll())h+=`<details style="margin-top:10px;font-size:12px"><summary style="cursor:pointer;color:var(--g)">核對（給系統管理看）：${ck.length?'<span style="color:#c0392b;font-weight:700">'+ck.length+' 項要看</span>':'全部一致'}</summary><div style="padding:6px 4px;line-height:1.7">${ck.length?ck.map(x=>'・'+facEsc(x)).join('<br>'):'明細 '+D.rows.length+' 筆的逸散率與 GWP 都跟係數庫條目一致、有在用的組合係數庫都有；係數庫 '+D.facs.length+' 條、每格每年一條；逸散率＝IPCC 中值、GWP＝氣體清單。'}</div></details>`;
   return h;
