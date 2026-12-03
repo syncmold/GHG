@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-170</b> · 2026/12/03</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-171</b> · 2026/12/03</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -8771,26 +8771,35 @@ function fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg){   /* V129-74：�
   h+='<tr class="fdtot"><td class="tl">合計 ＝ ②</td><td>'+nf(B.reduce((a,o)=>a+o.qs,0),4)+'</td><td></td>'+GC.map(g=>'<td class="R">'+nf(RG[g],4)+'</td>').join('')+'<td class="R">'+(gOK?nf(G.g,4):nf(T2,4)+' <span class="fmini">（② 讀不到，這是存的數）</span>')+'</td>'+(showLoc?'<td class="R">'+nf(T2L,4)+'</td>':'')+'<td class="R">'+(gOK?sg(+(rx(T1)-rx(G.g)).toFixed(4)+0):'—')+'</td></tr></table>';
   h+='<div class="fmini" style="margin:3px 0 6px;color:#5f7268">游標移到任一列，上下表同一台設備一起亮；點上表設備列展開各月。橘底＝跟上表不一樣；「跟上表差」＝上表減下表，加起來＝差額。'+(NG?'下表各氣體碳排是用清冊記錄的係數拆出來的，清冊只存每列合計。':'')+'點係數一下看係數代號、點兩下跳到係數庫那一條。</div></div>';
   return h; }
+function wEfT(r){   /* V129-171：這一列自己的係數（extra.gases ef×gwp），換成每 m³ 幾 t；單位認不得回 null */
+  const g=(r.extra||{}).gases; if(!Array.isArray(g)||!g.length)return null; let v=0;
+  for(const x of g){ const u=String(x.unit||'').replace('₂','2'), k=/^kgCO2e\/(m3|m³|度)$/.test(u)?0.001:/^tCO2e\/(m3|m³|度)$/.test(u)?1:null; if(k==null||!isFinite(+x.ef))return null; v+=(+x.ef)*(x.gwp==null?1:+x.gwp)*k; }
+  return v; }
 function wDeclPanel(BL,gs){   /* V129-70：已申報年度頁首（共用 entryDeclBox）：① 系統算（帳單 × 係數庫該年版）對 ② 收割數字（全集團頁 C01 展開的 C01-03 小計） */
   const rows=[]; BL.forEach(b=>b.rows.forEach(r=>{ if(!F.retire[r.record_id]&&!isVoid(r))rows.push(r); }));
   let L=null; if(gs.length){ L=0; gs.forEach(g=>{ const k=unitFactor('m3',g.unit,null); if(k==null||L==null){L=null;return;} L+=g.ef*g.gwp*k; }); }   // 係數庫：每 m³ 幾 t
-  let Qs=0,Qc=0,T2=0,q1=0,dq=0,df=0,nq=0,nf0=0,rd=0; const dRows=[], miss=[];
+  let Qs=0,Qc=0,T2=0,q1=0,dq=0,df=0,nq=0,nf0=0,rd=0,Qb=0,Tb=0,rr=0,nr=0; const dRows=[], miss=[], bRows=[];   /* V129-171：Qb／Tb／bRows＝係數真的跟係數庫不同那幾列；rr／nr＝係數一樣、只差四捨五入的列 */
   rows.forEach(r=>{ const w=wCalc(r); const qs=+r.quantity||0, t2=+r.co2e_draft||0; Qs+=qs; Qc+=w.q; T2+=t2;
     const nt=(r.extra||{})['清冊未計入']; if(Array.isArray(nt))nt.forEach(x=>miss.push(x));
     if(L==null){ q1+=t2; return; }
     const sv=w.q*L; q1+=sv; const a=(w.q-qs)*L, b=qs*L-t2;
     if(Math.abs(a)>=0.00005){ dq+=a; nq++; } else rd+=a;
-    if(Math.abs(b)>=0.00005){ df+=b; nf0++; } else rd+=b;
+    const rf=wEfT(r), same=rf!=null&&Math.abs(rf-L)<=1e-9*Math.max(1,Math.abs(L));
+    if(Math.abs(b)>=0.00005&&same&&Math.abs(b)<=0.0000500001){ rr+=b; nr++; }   /* 係數一樣、差不超過 0.00005＝存的碳排四捨五入到 4 位的尾差（差更大的照舊算清冊碳排不同，例 LT 2022 千分之一） */
+    else if(Math.abs(b)>=0.00005){ df+=b; nf0++; Qb+=qs; Tb+=t2; bRows.push(r); } else rd+=b;
     if(w.bill!=null&&Math.abs(w.q-qs)>0.005)dRows.push({r:r,w:w,qs:qs}); });
   const Qm=miss.reduce((a,x)=>a+num(x['盤查區間度數']),0); if(L!=null&&Qm>0)q1+=Qm*L;
   const cd=code(), items=[], src=(()=>{ const r0=rows.find(x=>x.ef_source||(x.extra||{})['係數來源']); return r0?'（'+(r0.ef_source||r0.extra['係數來源'])+'）':''; })();
   if(L!=null&&Qm>0)items.push(['收集表另有 '+miss.length+' 個水號清冊沒算：'+miss.map(x=>(x['水號']||'')+(x['地點']?'（'+x['地點']+'）':'')+' '+nf(num(x['盤查區間度數']),4)+' m³').join('、')+'，合計 '+nf(Qm,4)+' m³（表格沒有這幾列）',Qm*L]);
   if(nq)items.push([nq+' 列盤查年度數算法不同：系統依帳單天數（含頭尾）按比例算 '+nf(Qc,4)+' m³，清冊 '+nf(Qs,4)+' m³'+(dRows.length?'。例：'+dRows.slice(0,3).map(x=>x.r.data_month+'月 帳單 '+nf(x.w.bill,4)+' m³ '+((x.r.extra||{})['期間原文']||'')+'：系統 '+nf(x.w.q,4)+'、清冊 '+nf(x.qs,4)+wPat(x)).join('；')+(dRows.length>3?'…':''):''),dq]);
-  if(nf0&&L!=null){ const F2=Qs>0?T2/Qs:null, rt=F2!=null?F2/L:null; let why;
+  if(nf0&&L!=null){ const F0=Qb>0?Tb/Qb:null, rt=F0!=null?F0/L:null; let why;   /* V129-171：只算係數真的不同的那幾列（原本 T2/Qs 把同頁別的水號也算進去） */
+    const efs=bRows.map(wEfT), F2=(efs.length&&efs.every(v=>v!=null&&Math.abs(v-efs[0])<=1e-12*Math.max(1,Math.abs(efs[0]))))?efs[0]:F0;
+    const sB=[...new Set(bRows.map(r=>r.ef_source||(r.extra||{})['係數來源']).filter(Boolean))].join('、'), srcB=sB?'（'+sB+'）':'';
     if(rt!=null&&Math.abs(rt-0.001)<0.0002)why='清冊碳排只有應有的千分之一（係數 '+nf(L*1000,5)+' kgCO₂e/m³ 的 kg 當成 g 算）';
     else if(rt!=null&&Math.abs(rt-1000)<200)why='清冊碳排是應有的 1000 倍（單位換算錯）';
-    else why='清冊係數 '+(F2!=null?nf(F2*1000,5):'—')+' kgCO₂e/m³'+src+'，係數庫 '+cd+' '+nf(L*1000,5);
+    else why='清冊係數 '+(F2!=null?nf(F2*1000,5):'—')+' kgCO₂e/m³'+srcB+'，係數庫 '+cd+' '+nf(L*1000,5);
     items.push([nf0+' 列'+why,df]); }
+  if(nr)items.push([nr+' 列係數跟係數庫一樣，存的碳排是四捨五入到小數 4 位的數（尾差）',rr]);   /* V129-171 */
   if(rd)items.push(['各列差不到 0.00005 t 的部分（小數位）',rd]);
   const ft=L==null?'<div class="fmini" style="color:#7a8f84">係數庫沒有 '+esc(cd)+' 的條目，系統算不出，照存的數（格子下面標「照存的數」）；清冊用 '+(Qs>0?nf(T2/Qs*1000,5)+' kgCO₂e/m³':'—')+esc(src)+'。</div>':'';
   return entryDeclBox({yr:F.year,q1:q1,S:T2,grp:F.wGrp,items:items,note:!!F.note,cellTip:'全集團頁 C01 展開的「C01-03 上游自來水」小計',
