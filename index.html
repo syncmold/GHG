@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-166</b> · 2026/12/03</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-167</b> · 2026/12/03</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -2338,9 +2338,10 @@ async function gNotesDecorate(yr){ await ensureGNotes(yr);
     const tds=tr.children; if(tds.length<4)return; const td=tds[tds.length-2];   // 差異欄=倒數第2(主表/平表通用)
     if(td.querySelector('.gnote'))return;
     const site=tr.dataset.gsite, cat=tr.dataset.gcat;
-    const n=GNOTES[site+'|'+cat];
     const _dtx=(td.textContent||'').trim(), _dv=parseFloat(_dtx.replace(/[+,]/g,''));
     const hasDiff=_dtx.includes('明細獨有')||(isFinite(_dv)&&Math.abs(_dv)>0.01);
+    let nc=cat, n=GNOTES[site+'|'+cat];
+    if(!n&&hasDiff&&typeof GSUBN!=='undefined'&&GSUBN[cat]&&GNOTES[site+'|'+cat.slice(0,3)]){ nc=cat.slice(0,3); n=GNOTES[site+'|'+nc]; }   /* V129-167：小類沒寫原因＝沿用大類那筆（JS、LT、CF 自來水寫在 C01） */
     let slot=td.querySelector('.gslot');   // V65-21:固定寬圖示槽=數字右緣對齊,筆/徽章一律放槽內(空槽也保留)
     if(!slot){slot=document.createElement('span');slot.className='gslot';slot.style.cssText='display:inline-block;width:56px;text-align:left;vertical-align:middle;margin-left:4px;white-space:nowrap';td.appendChild(slot);}
     const _sig=cat!=='TOTAL'&&(td.getAttribute('style')||'').indexOf('background')>=0;   /* V123-1：大差異（黃／紅底）還沒寫原因＝「待補」，算法跟廠區列的「待補 N」同一個 */
@@ -2350,7 +2351,7 @@ async function gNotesDecorate(yr){ await ensureGNotes(yr);
     sp.style.cssText=n?'cursor:pointer;font-size:12px':(_sig?'cursor:pointer;font-size:10.5px;font-weight:700;color:#8a6d00;background:#fff;border:1px solid #e0c56e;border-radius:8px;padding:0 5px;white-space:nowrap;vertical-align:middle':'cursor:pointer;font-size:12px;opacity:.5');
     sp.textContent=n?'📝':(_sig?'待補':'＋');
     sp.title=n?('差異原因（'+(n.updated_by||'')+' '+String(n.updated_at||'').slice(0,10)+'）：'+n.note):(_sig?('這一列差異比較大，還沒有寫原因'+(lgCanNote()?'——點一下補上':'（由 ESG 小組／系統管理補上）')):'新增差異原因（ESG 小組／系統管理可寫）');
-    sp.onclick=e=>{e.stopPropagation(); gNoteOpen(site,cat,tr);};
+    sp.onclick=e=>{e.stopPropagation(); gNoteOpen(site,nc,tr);};   /* V129-167：沿用大類原因時，點開的是大類那筆 */
     slot.appendChild(sp);});
   // V50-4:廠列收合提示——子類別列有註記/大差異待補時,父列(TOTAL)差異欄加摘要徽章(不展開也看得見)
   const agg={};
@@ -7257,10 +7258,11 @@ async function loadGroup(){
   const vinc=(ov,vv)=>(vv!==undefined&&Math.abs(vv-ov)>Math.max(0.01,Math.abs(ov)*0.001))?'background:#FFE8CC;font-weight:700':'';
   // V31:選了類別→出「該類別各廠 明細/官方/查證」平表(快速三方對比),不展開樹
   const fcat=document.getElementById('g_catg').value;
-  if(fcat&&GSUBN[fcat]){   /* V129-166：快速對比選小類（使用者 261203「照示意做」）：只有明細；集團清冊、各廠查證清冊只到大類＝查證、申報、差異顯示「-」不對帳；點列到資料登錄頁該小類 */
+  const fsubOff=!!(fcat&&GSUBN[fcat]&&arr.some(p=>p.o[fcat]!==undefined||(p.v||{})[fcat]!==undefined));   /* V129-167：這一年清冊表／查證表有這個小類（2025 C01 小類＝批462） */
+  if(fcat&&GSUBN[fcat]&&!fsubOff){   /* V129-166：快速對比選小類（使用者 261203「照示意做」）：只有明細；集團清冊、各廠查證清冊只到大類＝查證、申報、差異顯示「-」不對帳；點列到資料登錄頁該小類 */
     const big=fcat.slice(0,3), snm=GSUBN[fcat].replace(/^\S+\s*/,'').replace(/（(重量法|金額法)）$/,'');
     const E='<td class="gq-e">-</td>'.repeat(4);
-    let fh=`<div class="msg" style="font-size:12px;padding:2px 10px;margin:2px 0;color:var(--m)">📌 <b>${fcat}　${facEsc(snm)}</b> — 各廠明細（${yr}）　清冊只到 ${big}，小類沒有申報數，查證、申報、差異不對帳</div>`;
+    let fh=`<div class="msg" style="font-size:12px;padding:2px 10px;margin:2px 0;color:var(--m)">📌 <b>${fcat}　${facEsc(snm)}</b> — 各廠明細（${yr}）　這一年系統還沒收 ${big} 小類的查證數、申報數，查證、申報、差異不對帳</div>`;   /* V129-167：原寫「清冊只到 C01，小類沒有申報數」不精確（2025 清冊原檔有小類，已收） */
     if(gSubErr){ box.innerHTML=fh+'<div class="msg err">⚠ 讀不到小類明細：'+facEsc(String((gSubErr&&gSubErr.message)||gSubErr))+'</div>'; grpScopeNote(box); return; }
     let td=0,rows=0,body='';
     arr.forEach(p=>{ const dv=p.d[fcat]||0; if(Math.abs(dv)<=0.00005)return; td+=dv; rows++;
@@ -7273,7 +7275,7 @@ async function loadGroup(){
     return;
   }
   if(fcat){
-    const cn=CATNAME[fcat]||({'範疇一':'直接排放','範疇二':'能源間接(市場基礎)','範疇三':'價值鏈C1-15'}[fcat]||'');
+    const cn=(GSUBN[fcat]?GSUBN[fcat].replace(/^\S+\s*/,'').replace(/（(重量法|金額法)）$/,''):'')||CATNAME[fcat]||({'範疇一':'直接排放','範疇二':'能源間接(市場基礎)','範疇三':'價值鏈C1-15'}[fcat]||'');   /* V129-167：小類名稱跟下拉一樣（GSUBN 優先） */
     let fh=`<details class="msg" style="font-size:12px;padding:2px 10px;margin:2px 0"><summary style="cursor:pointer;list-style:none;color:var(--m)">📌 <b>${fcat}　${cn}</b> — 各廠三方對比（${yr}）·圖例說明（點開）`+(yr==='2025'?'<span style="color:var(--m)"> 2025 已查證·已申報</span>':'')+`</summary><div style="padding-top:4px"><b>明細</b>=逐筆彙總、<b>各廠查證</b>=盤查清冊查證檔、<b>官方申報</b>=集團清冊（欄序照作業流程）。<b>官方申報</b>欄<span style="background:#FFE8CC">橘底</span>=集團申報與各廠查證不一致(申報值≠資料區)；差異=明細−集團，<span style="background:#FFF3CD">黃底</span>差2~10%、<span style="background:#FBE0E0">紅底</span>&gt;10%。</div></details>`;   // V64:同收合
     fh+='<table><thead><tr><th style="text-align:left">廠別</th><th>明細</th><th>各廠查證<br><span style="font-size:10px;font-weight:400">查證清冊</span></th><th>官方申報<br><span style="font-size:10px;font-weight:400">集團清冊</span></th><th>差異<br><span style="font-size:10px;font-weight:400">明細-集團</span></th><th>差異%</th></tr></thead><tbody>';
     let td=0,to=0,tv=0,rows=0;
@@ -7282,7 +7284,7 @@ async function loadGroup(){
       const diff=R4(dv)-R4(ov), dcol=dcolOf(diff,ov), dbg=dbgOf(diff,ov), vi=vinc(ov,vv);   // R4:四捨五入至4位再比,消尾差
       td+=dv;to+=ov;tv+=(vv||0);rows++;
       const canDrill=!p.nd && dv>0.00005 && PLANT2OMS[p.c];   // V31:有明細且該廠有明細層→可下挖逐筆
-      fh+=`<tr data-gsite="${p.c}" data-gcat="${fcat}"${canDrill?` style="cursor:pointer" onclick="drillQuery('${p.c}','${fcat}',${yr})" title="點看該廠 ${fcat} 逐筆明細"`:''}><td style="text-align:left;font-weight:700">${plantLabelHTML(p.c,p.name)}${canDrill?' 🔍':''}</td><td>${p.nd?'—':fmt2(dv)}</td><td title="各廠查證清冊">${vv!==undefined?fmt2(vv):'-'}</td><td style="${vi}" title="${vi?'官方申報(集團)與各廠查證不一致':'集團清冊'}">${ov?fmt2(ov):'-'}</td><td style="${dcol};${dbg}">${ov?((diff>0?'+':'')+fmt2(diff)):(dv>0.00005?'明細獨有':'-')}</td><td style="${dcol};${dbg};font-weight:700">${ov?((diff>0?'+':'')+(diff/ov*100).toFixed(1)+'%'):'-'}</td></tr>`;
+      fh+=`<tr data-gsite="${p.c}" data-gcat="${fcat}"${canDrill?` style="cursor:pointer" onclick="${GSUBN[fcat]?'drillDown':'drillQuery'}('${p.c}','${fcat}',${yr})" title="${GSUBN[fcat]?'到資料登錄頁看該廠 '+fcat:'點看該廠 '+fcat+' 逐筆明細'}"`:''}><td style="text-align:left;font-weight:700">${plantLabelHTML(p.c,p.name)}${canDrill?' 🔍':''}</td><td>${p.nd?'—':fmt2(dv)}</td><td title="各廠查證清冊">${vv!==undefined?fmt2(vv):'-'}</td><td style="${vi}" title="${vi?'官方申報(集團)與各廠查證不一致':'集團清冊'}">${(ov||(GSUBN[fcat]&&p.o[fcat]!==undefined))?fmt2(ov):'-'}</td><td style="${dcol};${dbg}">${ov?((diff>0?'+':'')+fmt2(diff)):(dv>0.00005?'明細獨有':'-')}</td><td style="${dcol};${dbg};font-weight:700">${ov?((diff>0?'+':'')+(diff/ov*100).toFixed(1)+'%'):'-'}</td></tr>`;
     });
     const tdiff=R4(td)-R4(to),tdc=dcolOf(tdiff,to);
     fh+=`<tr style="font-weight:700;background:var(--t);border-top:2px solid var(--m)"><td style="text-align:left">合計 (${rows}廠)</td><td>${fmt2(td)}</td><td>${tv?fmt2(tv):'-'}</td><td>${to?fmt2(to):'-'}</td><td style="${tdc}">${to?((tdiff>0?'+':'')+fmt2(tdiff)):'-'}</td><td style="${tdc}">${to?((tdiff>0?'+':'')+(tdiff/to*100).toFixed(1)+'%'):'-'}</td></tr>`;
@@ -7297,13 +7299,14 @@ async function loadGroup(){
     h+=`<tr class="par" data-gsite="${p.c}" data-gcat="TOTAL" style="cursor:pointer;background:#cfe6d9;box-shadow:inset 3px 0 0 var(--d)" onclick="tgGrp(${gi})"><td style="text-align:left;font-weight:700"><span id="gga${gi}">▸</span> ${plantLabelHTML(p.c,p.name)}${p.noData?' <span style="font-size:10px;color:var(--m);font-weight:400">(尚無資料)</span>':p.nd?' <span style="font-size:10px;color:var(--m);font-weight:400">(官方·無明細)</span>':''}</td><td>${p.nd?'—':fmt2(c1)}</td><td>${p.nd?'—':fmt2(c2)}</td><td>${p.nd?'—':fmt2(c3)}</td><td>${p.nd?'—':'<b>'+fmt2(p.total)+'</b>'}</td><td style="${vincTot}" title="各廠查證清冊">${p.vtot?fmt2(p.vtot):'-'}</td><td>${p.otot?fmt2(p.otot):'-'}</td><td style="${dcol};${dbg}">${p.nd?'—':(p.otot?(diff>0?'+':'')+fmt2(diff):'-')}</td><td style="${dcol};${dbg};font-weight:700">${p.nd?'—':(p.otot?((diff>0?'+':'')+(diff/p.otot*100).toFixed(1)+'%'):'-')}</td></tr>`;
     // ★階層安全渲染:明確定義「父範疇→子項」,子項只緊接自己的父層、絕不浮到別的範疇(修正2.1曾出現在範疇一的架構錯誤)
     const renderCat=(cat)=>{const dv=p.d[cat]||0,ov=p.o[cat]||0,vv=(p.v||{})[cat]; const isSub=SUBONLY.has(cat);
-      if(isSub){ if(dv<=0.00005)return ''; }        // 子項(1.x/2.x):有明細才顯示
+      const subOff=!!(GSUBN[cat]&&(p.o[cat]!==undefined||vv!==undefined));   /* V129-167：C01／C03 小類有清冊查證／申報數 */
+      if(isSub){ if(dv<=0.00005&&!(subOff&&Math.abs(ov)>0.00005))return ''; }        // 子項(1.x/2.x):有明細才顯示（V129-167：小類有申報數也列）
       else if(dv===0&&ov===0&&!vv)return '';         // 一般類別:三邊皆0不顯示
       const cd=R4(dv)-R4(ov),ccol=dcolOf(cd,ov),cbg=dbgOf(cd,ov),vinc2=vinc(ov,vv);
       const canDrill=!p.nd && dv>0 && !isSub;        // 子項不下鑽(官方無細分)
       const isScope=cat.startsWith('範疇');
       if(isSub){const sk=GSUBN[cat]?cat.slice(0,3).toLowerCase():(cat.endsWith('-L')?'s2l':(cat.startsWith('1')?'s1':'s2'));   // V65-7:1.x/2.x 收在範疇列下,點▸展開(比照跨年)
-      return `<tr class="grp-${gi} gsub gsub-${gi}-${sk}" style="display:none;background:#fcfefd"><td style="text-align:left;padding-left:44px;color:var(--g);font-size:12px">└ ${GSUBN[cat]?gSubLab(p.c,cat,yr):cat+' '+(CATNAME[cat]||'')}</td><td colspan="3" style="color:#ccc">└ ${GSUBN[cat]?'登錄頁小計':'揭露明細'}</td><td style="color:var(--g)">${fmt2(dv)}</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`}
+      return `<tr class="grp-${gi} gsub gsub-${gi}-${sk}" style="display:none;background:#fcfefd"><td style="text-align:left;padding-left:44px;color:var(--g);font-size:12px">└ ${GSUBN[cat]?gSubLab(p.c,cat,yr):cat+' '+(CATNAME[cat]||'')}</td><td colspan="3" style="color:#ccc">└ ${GSUBN[cat]?'登錄頁小計':'揭露明細'}</td><td style="color:var(--g)">${fmt2(dv)}</td>${subOff?`<td style="${vinc2}">${vv!==undefined?fmt2(vv):'-'}</td><td>${p.o[cat]!==undefined?fmt2(ov):'-'}</td><td style="${ccol};${cbg}">${ov?(cd>0?'+':'')+fmt2(cd):(dv>0.00005?'明細獨有':'-')}</td><td style="${ccol};${cbg}">${ov?((cd>0?'+':'')+(cd/ov*100).toFixed(1)+'%'):'-'}</td>`:'<td>-</td><td>-</td><td>-</td><td>-</td>'}</tr>`}
       const rsty=isScope?'background:#f0f8f3;font-weight:700;border-top:1px solid #d5e8dc':'background:#fafdfb';   // V65-2:三層階層 廠#cfe6d9>小計#f0f8f3>明細白   // V65:範疇小計列加底色粗體區別
       return `<tr class="grp-${gi}" data-gsite="${p.c}" data-gcat="${cat}" style="display:none;${rsty}${canDrill?';cursor:pointer':''}" ${canDrill?`onclick="drillQuery('${p.c}','${cat}',${yr})" title="點看逐筆明細"`:''}><td style="text-align:left;padding-left:28px;color:var(--m)">${((isScope&&cat!=='範疇三')||gHasSub(p,cat))?`<span onclick="event.stopPropagation();tgSub(this,${gi},'${GSUBP[cat]?cat.toLowerCase():(cat.endsWith('-L')?'s2l':(cat==='範疇一'?'s1':'s2'))}')" title="展開看小計" style="cursor:pointer;color:var(--g)">▸ </span>`:''}${cat}　${CATNAME[cat]||''}${canDrill?' 🔍':''}</td><td colspan="3" style="color:#ccc">${isScope?'':'└ 範疇三明細'}</td><td>${fmt2(dv)}</td><td style="${vinc2}${(p.vn&&p.vn[cat])?';text-decoration:underline dotted;cursor:help':''}" title="${(p.vn&&p.vn[cat])?p.vn[cat]:'各廠查證清冊'}">${vv!==undefined?fmt2(vv):'-'}${(p.vn&&p.vn[cat])?' ⓘ':''}</td><td>${ov?fmt2(ov):'-'}</td><td style="${ccol};${cbg}">${ov?(cd>0?'+':'')+fmt2(cd):(dv>0.00005?'明細獨有':'-')}</td><td style="${ccol};${cbg}">${ov?((cd>0?'+':'')+(cd/ov*100).toFixed(1)+'%'):'-'}</td></tr>`;
     };
