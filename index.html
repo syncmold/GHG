@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-165</b> · 2026/12/03</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-166</b> · 2026/12/03</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -458,7 +458,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
       <div class="fld" style="flex:0;align-self:end"><button id="g_invmenu" class="sec" onclick="ghgFocus(!document.body.classList.contains('ghgfocus'))" title="全畫面：收起上方標題和分頁；按「☰ 選單」或 Esc 回原畫面">☰ 選單</button></div>
       <div class="fld" style="max-width:130px"><label>年度（單年）</label><select id="g_year"><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select></div>
       <div class="fld" style="max-width:200px"><label>廠區</label><select id="g_plant" onchange="loadGroup()" onfocus="try{gPlantOpts()}catch(e){}"><option value="">全部廠區</option></select></div>
-      <div class="fld" style="max-width:180px"><label>類別（快速對比）</label><select id="g_catg" onchange="loadGroup()"><option value="">全部（各廠展開樹）</option><option value="範疇一">範疇一 直接排放</option><option value="範疇二">範疇二 能源間接</option><option value="範疇三">範疇三 價值鏈C1-15</option><option value="C01">C01 採購商品與服務</option><option value="C02">C02 資本商品</option><option value="C03">C03 燃料與能源活動</option><option value="C04">C04 上游運輸</option><option value="C05">C05 營運廢棄物</option><option value="C06">C06 商務旅行</option><option value="C07">C07 員工通勤</option><option value="C08">C08 上游租賃</option><option value="C09">C09 下游運輸</option><option value="C10">C10 售出產品加工</option><option value="C12">C12 產品終端處置</option><option value="C13">C13 下游租賃</option><option value="C15">C15 投資</option></select></div>
+      <div class="fld" style="max-width:180px"><label>類別（快速對比）</label><select id="g_catg" onchange="loadGroup()"><option value="">全部（各廠展開樹）</option><option value="範疇一">範疇一 直接排放</option><option value="範疇二">範疇二 能源間接</option><option value="範疇三">範疇三 價值鏈C1-15</option><option value="C01">C01 採購商品與服務</option><option value="C01-01">　└ C01-01 直接物料</option><option value="C01-02">　└ C01-02 非直接物料與服務</option><option value="C01-03">　└ C01-03 上游自來水</option><option value="C02">C02 資本商品</option><option value="C03">C03 燃料與能源活動</option><option value="C03-01">　└ C03-01 電力上游與輸配電損失</option><option value="C03-02">　└ C03-02 燃料上游（WTT）</option><option value="C04">C04 上游運輸</option><option value="C05">C05 營運廢棄物</option><option value="C06">C06 商務旅行</option><option value="C07">C07 員工通勤</option><option value="C08">C08 上游租賃</option><option value="C09">C09 下游運輸</option><option value="C10">C10 售出產品加工</option><option value="C12">C12 產品終端處置</option><option value="C13">C13 下游租賃</option><option value="C15">C15 投資</option></select></div>
       <div class="fld" style="flex:0;align-self:end"><button id="g_btn" aria-pressed="true" onclick="loadGroup()">查詢全集團</button></div>
       <div class="fld" style="flex:0;align-self:end"><button id="g_cmpbtn" class="sec" aria-pressed="false" onclick="loadCompare()">📊 跨年對比</button></div>
       <div class="fld" style="flex:0;align-self:end"><button id="g_invbtn" class="sec" aria-pressed="false" onclick="loadInvTable()" title="官方申報「溫室氣體盤查總表」：範疇一 1.1～1.5、範疇二位置／市場基礎、範疇三 C1～C15、七大氣體">📋 盤查總表</button></div>
@@ -7227,13 +7227,14 @@ async function loadGroup(){
       if(Math.abs(locT-mkT)>0.01){ dd['範疇二-L']=locT; }
       else { delete dd['2.1-L']; delete dd['2.2-L']; }});
   }catch(e){}
+  let gSubErr=null;   /* V129-166：小類小計讀不全＝選小類時顯示讀取失敗 */
   try{   /* V129-40-9：C01／C03 各登錄頁小計 */
     const O2P={}; Object.entries(PLANT2OMS).forEach(([pc,sc])=>{ O2P[sc]=pc; });
     const r13=await sbAll(()=>{ let q=sb.from('ghg_activity_data').select('site_id,category_id,co2e_draft').or('category_id.like.C01%,category_id.like.C03%').eq('data_year',yr); if(!lgScopeAll())q=q.in('site_id',(curGhgUser&&curGhgUser.scope)||[]); return q.order('record_id'); });
     if(r13.error)throw r13.error;
     (r13.data||[]).forEach(r=>{ const pc=O2P[r.site_id], k=gSubKey(r.category_id); if(!pc||!m[pc]||!k)return; m[pc].d[k]=(m[pc].d[k]||0)+(Number(r.co2e_draft)||0); });
     HVA_LAST.forEach(a=>{ const p=m[a.pc], k=gSubKey(a.cid); if(!p||!k)return; p.d[k]=(p.d[k]||0)+a.dv; });   /* 2022–2025 換回收割數字（跟 C01 列同一套） */
-  }catch(e){ Object.values(m).forEach(p=>{ Object.keys(GSUBN).forEach(k=>{ delete p.d[k]; }); }); }   /* 讀不全＝子項整組不顯示，不顯示錯的 */
+  }catch(e){ gSubErr=e; Object.values(m).forEach(p=>{ Object.keys(GSUBN).forEach(k=>{ delete p.d[k]; }); }); }   /* 讀不全＝子項整組不顯示，不顯示錯的 */
   const arr=Object.entries(m).map(([c,v])=>{const nd=Object.keys(v.d).length===0;const s1=v.d['範疇一']||0,s2=v.d['範疇二']||0,s3=v.d['範疇三']||0;const vv=v.v||{};
     return {c,name:v.name,s1,s2,s3,total:s1+s2+s3,otot:(v.o['範疇一']||0)+(v.o['範疇二']||0)+(v.o['範疇三']||0),vtot:(vv['範疇一']||0)+(vv['範疇二']||0)+(vv['範疇三']||0),d:v.d,o:v.o,v:vv,nd,noData:v.noData};}).sort((a,b)=>{const k=_gsort.key,gv=(p)=>k==='c'?siteRank(p.c):k==='diff'?(p.total-p.otot):k==='diffp'?((p.total-p.otot)/(p.otot||1)):(p[k]||0);return (gv(a)-gv(b))*_gsort.dir;});
   const gt=arr.reduce((s,p)=>s+p.total,0),g1=arr.reduce((s,p)=>s+p.s1,0),g2=arr.reduce((s,p)=>s+p.s2,0),g3=arr.reduce((s,p)=>s+p.s3,0),goff=arr.reduce((s,p)=>s+p.otot,0),gver=arr.reduce((s,p)=>s+(p.vtot||0),0);   // V65-22:各廠查證合計卡
@@ -7256,6 +7257,21 @@ async function loadGroup(){
   const vinc=(ov,vv)=>(vv!==undefined&&Math.abs(vv-ov)>Math.max(0.01,Math.abs(ov)*0.001))?'background:#FFE8CC;font-weight:700':'';
   // V31:選了類別→出「該類別各廠 明細/官方/查證」平表(快速三方對比),不展開樹
   const fcat=document.getElementById('g_catg').value;
+  if(fcat&&GSUBN[fcat]){   /* V129-166：快速對比選小類（使用者 261203「照示意做」）：只有明細；集團清冊、各廠查證清冊只到大類＝查證、申報、差異顯示「-」不對帳；點列到資料登錄頁該小類 */
+    const big=fcat.slice(0,3), snm=GSUBN[fcat].replace(/^\S+\s*/,'').replace(/（(重量法|金額法)）$/,'');
+    const E='<td class="gq-e">-</td>'.repeat(4);
+    let fh=`<div class="msg" style="font-size:12px;padding:2px 10px;margin:2px 0;color:var(--m)">📌 <b>${fcat}　${facEsc(snm)}</b> — 各廠明細（${yr}）　清冊只到 ${big}，小類沒有申報數，查證、申報、差異不對帳</div>`;
+    if(gSubErr){ box.innerHTML=fh+'<div class="msg err">⚠ 讀不到小類明細：'+facEsc(String((gSubErr&&gSubErr.message)||gSubErr))+'</div>'; grpScopeNote(box); return; }
+    let td=0,rows=0,body='';
+    arr.forEach(p=>{ const dv=p.d[fcat]||0; if(Math.abs(dv)<=0.00005)return; td+=dv; rows++;
+      const canDrill=!p.nd && PLANT2OMS[p.c];
+      body+=`<tr data-gsite="${p.c}" data-gcat="${fcat}"${canDrill?` style="cursor:pointer" onclick="drillDown('${p.c}','${fcat}',${yr})" title="到資料登錄頁看該廠 ${fcat}"`:''}><td style="text-align:left;font-weight:700">${plantLabelHTML(p.c,p.name)}${canDrill?' 🔍':''}</td><td>${fmt2(dv)}</td>${E}</tr>`; });
+    if(!rows){ box.innerHTML=fh+'<div class="msg">'+yr+' 年 '+fcat+' 沒有明細資料。</div>'; grpScopeNote(box); return; }
+    fh+='<style>table.gsubq{table-layout:fixed;width:100%}table.gsubq col.gq-f{width:30%}table.gsubq col.gq-n,table.gsubq col.gq-e{width:14%}@media (max-width:640px){table.gsubq .gq-e{display:none}table.gsubq col.gq-f{width:64%}table.gsubq col.gq-n{width:36%}}</style><table class="gsubq"><colgroup><col class="gq-f"><col class="gq-n">'+'<col class="gq-e">'.repeat(4)+'</colgroup><thead><tr><th style="text-align:left">廠別</th><th>明細</th><th class="gq-e">各廠查證<br><span style="font-size:10px;font-weight:400">查證清冊</span></th><th class="gq-e">官方申報<br><span style="font-size:10px;font-weight:400">集團清冊</span></th><th class="gq-e">差異<br><span style="font-size:10px;font-weight:400">明細-集團</span></th><th class="gq-e">差異%</th></tr></thead><tbody>'+body;
+    fh+=`<tr style="font-weight:700;background:var(--t);border-top:2px solid var(--m)"><td style="text-align:left">合計 (${rows}廠)</td><td>${fmt2(td)}</td>${E}</tr>`;
+    box.innerHTML=fh+'</tbody></table>'; grpScopeNote(box);
+    return;
+  }
   if(fcat){
     const cn=CATNAME[fcat]||({'範疇一':'直接排放','範疇二':'能源間接(市場基礎)','範疇三':'價值鏈C1-15'}[fcat]||'');
     let fh=`<details class="msg" style="font-size:12px;padding:2px 10px;margin:2px 0"><summary style="cursor:pointer;list-style:none;color:var(--m)">📌 <b>${fcat}　${cn}</b> — 各廠三方對比（${yr}）·圖例說明（點開）`+(yr==='2025'?'<span style="color:var(--m)"> 2025 已查證·已申報</span>':'')+`</summary><div style="padding-top:4px"><b>明細</b>=逐筆彙總、<b>各廠查證</b>=盤查清冊查證檔、<b>官方申報</b>=集團清冊（欄序照作業流程）。<b>官方申報</b>欄<span style="background:#FFE8CC">橘底</span>=集團申報與各廠查證不一致(申報值≠資料區)；差異=明細−集團，<span style="background:#FFF3CD">黃底</span>差2~10%、<span style="background:#FBE0E0">紅底</span>&gt;10%。</div></details>`;   // V64:同收合
