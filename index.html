@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-174</b> · 2026/12/04</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-175</b> · 2026/12/04</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -5250,19 +5250,24 @@ function svcNote(f,k){ const m=String((f&&f.notes)||'').match(new RegExp('(?:^|\
 function gzaEn(t){ t=String(t||'').split('；')[0]; if(t.indexOf('/')>=0){ const p=t.split('/').map(x=>x.trim()).filter(x=>x&&!/[㐀-鿿]/.test(x)); if(p.length)return p.join(' / '); } return t.trim(); }
 function gzaKey(t){ return gzaEn(t).toLowerCase().replace(/[^a-z0-9]/g,''); }
 function gzaZh(kind,t){ const m=window.GZAZH; return (m&&m[kind+'|'+gzaKey(t)])||''; }
-function gzaDims(f){ const ie=gzaEn(svcNote(f,'Industry')), se=gzaEn(svcNote(f,'Subcategory')); return {ind:{en:ie,zh:ie?gzaZh('industry',ie):''},sub:{en:se,zh:se?gzaZh('subcategory',se):''}}; }
+function gzaBorrow(f){   /* V129-175：備註沒寫產業／子類別（例 C15 投資只記商品）＝找英文商品名稱一樣、有寫的條目（例 C01-02 同一商品）；只有一種寫法才借 */
+  const k=gzaKey(svcNote(f,'Commodity')||svcNote(f,'GZA Commodity')); if(!k)return null;
+  let M=gzaBorrow._m; if(!M||gzaBorrow._f!==FACALL){ M={}; (FACALL||[]).forEach(x=>{ const ie=gzaEn(svcNote(x,'Industry')), se=gzaEn(svcNote(x,'Subcategory')); if(!ie&&!se)return; const kk=gzaKey(svcNote(x,'Commodity')); if(!kk)return; (M[kk]=M[kk]||new Map()).set(gzaKey(ie)+'|'+gzaKey(se),[ie,se]); }); gzaBorrow._m=M; gzaBorrow._f=FACALL; }
+  const S=M[k]; if(!S||S.size!==1)return null; const v=[...S.values()][0]; return {ie:v[0],se:v[1]}; }
+function gzaDims(f){ let ie=gzaEn(svcNote(f,'Industry')), se=gzaEn(svcNote(f,'Subcategory')), bw=false; if(!ie&&!se){ const b=gzaBorrow(f); if(b){ ie=b.ie; se=b.se; bw=true; } } return {ind:{en:ie,zh:ie?gzaZh('industry',ie):''},sub:{en:se,zh:se?gzaZh('subcategory',se):''},borrowed:bw}; }
 function gzaItem(f){   /* 備註「項目」：有的寫成「機器設備,機器設備乾燥機」「碩豐,辦公設備」→ 取同類別裡最常見的那一段 */
   if(!f)return ''; const segs=String(svcNote(f,'項目')||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean); if(segs.length<2)return segs[0]||'';
   const C=(gzaItem._c=gzaItem._c||{}); let fr=C[f.category_id]; if(!fr){ fr={}; (FACALL||[]).forEach(x=>{ if(x.category_id!==f.category_id)return; String(svcNote(x,'項目')||'').split(/[,，]/).map(t=>t.trim()).filter(Boolean).forEach(t=>{ fr[t]=(fr[t]||0)+1; }); }); C[f.category_id]=fr; }
   return segs.slice().sort((a,b)=>(fr[b]||0)-(fr[a]||0))[0]; }
 function gzaPath(f){ if(!f)return ''; const d=gzaDims(f); return [d.ind.zh||d.ind.en,d.sub.zh||d.sub.en].filter(Boolean).join(' ＞ '); }
 function gzaTip(f){ if(!f)return ''; const d=gzaDims(f), n=svcNm(f), it=gzaItem(f), L=[]; const two=(z,e)=>z&&e&&z!==e?z+'（'+e+'）':(z||e);
-  if(it)L.push('項目：'+it); if(d.ind.en)L.push('產業：'+two(d.ind.zh,d.ind.en)); if(d.sub.en)L.push('子類別：'+two(d.sub.zh,d.sub.en)); if(n.zh||n.en)L.push('商品：'+two(n.zh,n.en)); return L.join(String.fromCharCode(10)); }
+  if(it)L.push('項目：'+it); if(d.ind.en)L.push('產業：'+two(d.ind.zh,d.ind.en)); if(d.sub.en)L.push('子類別：'+two(d.sub.zh,d.sub.en)); if(d.borrowed)L.push('（產業、子類別：這一條備註沒寫，照其他類別同一商品的 GZA 分類）'); if(n.zh||n.en)L.push('商品：'+two(n.zh,n.en)); return L.join(String.fromCharCode(10)); }
 (function(){ if(document.getElementById('svcgzcss'))return; const st=document.createElement('style'); st.id='svcgzcss';
   st.textContent='table.svcgz .gzen{display:block;color:#7a8f84;font-size:11px;font-weight:400;line-height:1.25;white-space:normal}'
    +'table.svcgz .gzz{display:block;white-space:nowrap}table.svcgz:not(.open) .x{display:none}'
    +'table.svcgz th.gzh{white-space:normal}table.svcgz th.gzh .svcgzT{display:block;margin:2px 0 0!important;white-space:nowrap}'
-   +'.svchint{font-size:11.5px;color:#7a8f84;margin:0 0 4px}.gzdrag{cursor:grabbing!important;user-select:none}table.svcgz{cursor:grab}';
+   +'.svchint{font-size:11.5px;color:#7a8f84;margin:0 0 4px}.gzdrag{cursor:grabbing!important;user-select:none}table.svcgz{cursor:grab}'
+   +'.fidxsc>table tr:first-child>th{position:sticky;top:0;z-index:3;background:#fff;box-shadow:inset 0 -1px 0 #cfe0d6}.fidxsc>table tr:first-child>th:first-child{z-index:4!important}';   /* V129-175：來源索引展開的表＝表頭固定在框頂、左上角那格最上層 */
   document.head.appendChild(st); })();
 function svcGzFix(t,sc){   /* V129-174：固定欄依序退——全部對應欄 → 代號＋名稱＋主要欄 → 代號＋名稱 → 只固定代號（年度區至少留兩欄 212px 可拖） */
   if(!t||!sc||!t.dataset.fy0||!t.tHead)return; const hc=[...t.tHead.rows[0].cells], wOf=k=>hc.slice(0,k).filter(c=>c.offsetParent).reduce((a,c)=>a+c.offsetWidth,0), f0=+t.dataset.fy0;
@@ -15407,7 +15412,7 @@ function fidxSrcMain(){ const D=FIDX.data, x=D.S.find(z=>z.src_id===FIDX.src);
   const GZ=/^GZA/i.test(x.src_id)&&typeof gzaDims==='function', OP=GZ&&!!window.FIDX_GZOPEN;   /* V129-174：GZA 來源＝項目中英＋產業／子類別可展開 */
   let h='<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--d);font-size:14.5px">'+facEsc(x.name)+'</div><div style="font-size:12px;color:var(--g);margin-bottom:6px;white-space:normal">'+facEsc([x.src_id,x.name_en,x.note].filter(Boolean).join('｜'))+'</div>'
     +(nN?'<div style="margin:0 0 6px;font-size:12px;color:var(--g);white-space:normal">有備註的項目 '+nN+' 項，點列號後面的「ⓘ 備註」看內容　<button class="sec" style="padding:1px 10px;font-size:12px" onclick="fidxNoteAll()">'+(FIDX.allN?'收起全部備註':'顯示全部備註')+'</button></div>':'')   /* V129-151 */
-    +(OP?'<div class="svchint">← 表格比畫面寬：項目欄固定，按住表格左右拖曳（或用下方捲軸）看其他欄 →</div><div class="fidxsc" style="overflow-x:auto"><table data-gfit="off" style="width:max(100%, 1424px);table-layout:fixed;font-size:12.5px;cursor:grab"><colgroup><col style="width:220px"><col style="width:200px"><col style="width:220px"><col style="width:90px"><col style="width:110px"><col style="width:90px"><col style="width:260px"><col style="width:190px"><col style="width:44px"></colgroup>':'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:21%"><col style="width:9%"><col style="width:10%"><col style="width:9%"><col style="width:29%"><col><col style="width:4%"></colgroup>')   /* V129-151：原表位置 17%→31%，值／單位／條數縮到內容（窗格 1080 寬實測 GZA 一行的列 0→72／93） */
+    +(OP?'<div class="svchint">← 表格比畫面寬：項目欄固定，按住表格左右拖曳（或用下方捲軸）看其他欄 →</div><div class="fidxsc" style="overflow:auto;max-height:calc(64vh / var(--z,1) - 130px);min-height:220px"><table data-gfit="off" style="width:max(100%, 1424px);table-layout:fixed;font-size:12.5px;cursor:grab"><colgroup><col style="width:220px"><col style="width:200px"><col style="width:220px"><col style="width:90px"><col style="width:110px"><col style="width:90px"><col style="width:260px"><col style="width:190px"><col style="width:44px"></colgroup>':'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:21%"><col style="width:9%"><col style="width:10%"><col style="width:9%"><col style="width:29%"><col><col style="width:4%"></colgroup>')   /* V129-151：原表位置 17%→31%，值／單位／條數縮到內容（窗格 1080 寬實測 GZA 一行的列 0→72／93） */
     +'<tr><th style="text-align:left;white-space:normal;'+(OP?'position:sticky;left:0;z-index:2;background:#fff;':'')+'">項目'+(GZ?fidxGzBtn():'')+'</th>'+(OP?'<th style="text-align:left">產業</th><th style="text-align:left">子類別</th>':'')+'<th style="text-align:left">種類</th><th style="text-align:right">值</th><th style="text-align:left">單位</th><th style="text-align:left">原表位置</th><th style="text-align:left">用在（代號）</th><th style="text-align:right">條數</th></tr>';
   its.forEach(i=>{ const gza=i.maps.some(r=>/^CO2e·T[12]/.test(r.m.gas_code)); const kinds=gza?['CO2e（合計＋4 分項）']:[...new Set(i.maps.map(r=>fidxKind(r.m.gas_code)))];
     const main=i.maps.find(r=>!/^CO2e·T[12]/.test(r.m.gas_code))||i.maps[0]; const codes=fidxUniqF(i.maps.map(r=>r.f));   /* V129-149：條目清單，同一個代號·區域多年併一個標籤 */
@@ -15433,7 +15438,7 @@ function fidxCatMain(){ const c=fidxCats().find(z=>z.c===FIDX.cat); if(!c)return
   const rows=c.rows.slice().sort((a,b)=>facCode(a.f).localeCompare(facCode(b.f))||String(a.m.gas_code).localeCompare(String(b.m.gas_code)));
   const GZ=typeof gzaDims==='function'&&rows.some(r=>/^GZA/i.test(r.it.src_id)), OP=GZ&&!!window.FIDX_GZOPEN;   /* V129-174：這一類有 GZA 的值＝出自加商品中文、產業／子類別可展開 */
   let h='<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--d);font-size:14.5px">'+facEsc(c.c+' '+(c.n||''))+'</div><div style="font-size:12px;color:var(--g);margin-bottom:6px">這一類每一個值出自哪份來源的哪一項；「同一項也用在」列出別的代號，別的類別用黃字標出</div>'
-    +(OP?'<div class="svchint">← 表格比畫面寬：代號欄固定，按住表格左右拖曳（或用下方捲軸）看其他欄 →</div><div class="fidxsc" style="overflow-x:auto"><table data-gfit="off" style="width:max(100%, 1380px);table-layout:fixed;font-size:12.5px;cursor:grab"><colgroup><col style="width:170px"><col style="width:80px"><col style="width:120px"><col style="width:90px"><col style="width:240px"><col style="width:200px"><col style="width:220px"><col style="width:260px"></colgroup>':'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:17%"><col style="width:9%"><col style="width:13%"><col style="width:10%"><col style="width:24%"><col></colgroup>')
+    +(OP?'<div class="svchint">← 表格比畫面寬：代號欄固定，按住表格左右拖曳（或用下方捲軸）看其他欄 →</div><div class="fidxsc" style="overflow:auto;max-height:calc(64vh / var(--z,1) - 130px);min-height:220px"><table data-gfit="off" style="width:max(100%, 1380px);table-layout:fixed;font-size:12.5px;cursor:grab"><colgroup><col style="width:170px"><col style="width:80px"><col style="width:120px"><col style="width:90px"><col style="width:240px"><col style="width:200px"><col style="width:220px"><col style="width:260px"></colgroup>':'<table style="width:100%;table-layout:fixed;font-size:12.5px"><colgroup><col style="width:17%"><col style="width:9%"><col style="width:13%"><col style="width:10%"><col style="width:24%"><col></colgroup>')
     +'<tr><th style="text-align:left;'+(OP?'position:sticky;left:0;z-index:2;background:#fff;':'')+'">代號·區域·年度</th><th style="text-align:left">種類</th><th style="text-align:right">值</th><th style="text-align:left">單位</th><th style="text-align:left;white-space:normal">出自（來源·項目）'+(GZ?fidxGzBtn():'')+'</th>'+(OP?'<th style="text-align:left">產業</th><th style="text-align:left">子類別</th>':'')+'<th style="text-align:left">同一項也用在</th></tr>';
   rows.forEach(r=>{ const me=facCode(r.f); const oth=fidxUniqF(r.it.maps.filter(z=>z.f.factor_id!==r.f.factor_id).map(z=>z.f));   /* V129-149：同一個代號·區域多年併一個標籤，點了跳係數庫 */
     const x=fidxGrp(oth.filter(f=>f.category_id!==c.c)), y=fidxGrp(oth.filter(f=>f.category_id===c.c));
