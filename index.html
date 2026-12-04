@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-171</b> · 2026/12/03</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-172</b> · 2026/12/04</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -18986,12 +18986,17 @@ body.ghgfocus #src_form .ehead>.fxfocus{background:#1B8A60;border-color:#1B8A60;
     if(!rows.length||!document.getElementById('eqPane')){ render(); return; }
     rows.forEach(tr=>tr.classList.toggle('sel',tr.dataset.q===String(id))); pane(); };
 
+  function eqKv2(x){   /* V129-172：C 組（個別問題）兩欄放的是說明，欄名改「收集表／清冊」「系統」，空的不顯示；A、B、D 組照舊 */
+    const c=x.grp==='C';
+    return [[c?'收集表／清冊':'清冊用的係數',x.ledger_factor],[c?'系統':'系統用的係數',x.system_factor]]
+      .filter(a=>!c||(a[1]!=null&&String(a[1]).trim()!==''))
+      .map(a=>'<div>'+a[0]+'</div><div>'+esc(a[1]||'—')+'</div>').join(''); }
   function pane(){
     const p=document.getElementById('eqPane'); if(!p)return; const x=(Q.rows||[]).find(r=>r.q_id===Q.sel);
     if(!x){ p.innerHTML='<div class="sm">點左邊一列看細節與回覆</div>'; return; }
     let h='<h3>'+esc(x.q_no)+'　'+esc(site(x.site_id))+'　'+x.data_year+'</h3><div class="sm">'+esc(cat(x.category_id))+'　<a href="javascript:void(0)" onclick="esgqGo()">到資料登錄頁看這一格 →</a></div>'+
-      '<div class="eq-kv"><div>品項／列</div><div>'+esc(x.item)+'</div><div>清冊用的係數</div><div>'+esc(x.ledger_factor||'—')+'</div><div>系統用的係數</div><div>'+esc(x.system_factor||'—')+'</div></div>'+
-      '<div class="eq-cmp"><div><span class="sm">② 清冊</span><b>'+f4(x.ledger_t)+'</b></div><div><span class="sm">① 系統算</span><b>'+f4(x.system_t)+'</b></div><div class="'+dcls(x)+'"><span class="sm">差（①－②）</span><b>'+s4(x.diff_t)+'</b></div></div>'+
+      '<div class="eq-kv"><div>品項／列</div><div>'+esc(x.item)+'</div>'+eqKv2(x)+'</div>'+
+      ((x.ledger_t==null&&x.system_t==null&&x.diff_t==null)?'':'<div class="eq-cmp"><div><span class="sm">② 清冊</span><b>'+f4(x.ledger_t)+'</b></div><div><span class="sm">① 系統算</span><b>'+f4(x.system_t)+'</b></div><div class="'+dcls(x)+'"><span class="sm">差（①－②）</span><b>'+s4(x.diff_t)+'</b></div></div>')+   /* V129-172：三格都沒數字就不顯示 */
       '<div class="eq-ask">❓ <b>要問的事</b>：'+esc(x.question)+'</div>';
     if(x.status!=='open'){
       h+='<div class="eq-kv"><div>回覆</div><div><b>'+esc(x.reply_pick||'')+'</b>'+(x.reply_value?'：'+esc(x.reply_value)+' '+esc(x.reply_unit||''):'')+(x.reply_source?'（出處：'+esc(x.reply_source)+'）':'')+(x.reply_text?'<br>'+esc(x.reply_text):'')+'</div>'+
