@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-175</b> · 2026/12/04</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-176</b> · 2026/12/04</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -5260,7 +5260,8 @@ function gzaItem(f){   /* 備註「項目」：有的寫成「機器設備,機�
   const C=(gzaItem._c=gzaItem._c||{}); let fr=C[f.category_id]; if(!fr){ fr={}; (FACALL||[]).forEach(x=>{ if(x.category_id!==f.category_id)return; String(svcNote(x,'項目')||'').split(/[,，]/).map(t=>t.trim()).filter(Boolean).forEach(t=>{ fr[t]=(fr[t]||0)+1; }); }); C[f.category_id]=fr; }
   return segs.slice().sort((a,b)=>(fr[b]||0)-(fr[a]||0))[0]; }
 function gzaPath(f){ if(!f)return ''; const d=gzaDims(f); return [d.ind.zh||d.ind.en,d.sub.zh||d.sub.en].filter(Boolean).join(' ＞ '); }
-function gzaTip(f){ if(!f)return ''; const d=gzaDims(f), n=svcNm(f), it=gzaItem(f), L=[]; const two=(z,e)=>z&&e&&z!==e?z+'（'+e+'）':(z||e);
+function gzaCom(f){ const n=svcNm(f); if(n.zh||n.en)return n; const en=gzaEn(svcNote(f,'GZA Commodity')); return {zh:en?gzaZh('commodity',en):'',en:en}; }   /* V129-176：商品中英——備註只寫「GZA Commodity」（C08／C13 租賃，SQL 842）時照 ghg_gza_zh；不改 svcNm（匯入比對會用到） */
+function gzaTip(f){ if(!f)return ''; const d=gzaDims(f), n=gzaCom(f), it=gzaItem(f), L=[]; const two=(z,e)=>z&&e&&z!==e?z+'（'+e+'）':(z||e);
   if(it)L.push('項目：'+it); if(d.ind.en)L.push('產業：'+two(d.ind.zh,d.ind.en)); if(d.sub.en)L.push('子類別：'+two(d.sub.zh,d.sub.en)); if(d.borrowed)L.push('（產業、子類別：這一條備註沒寫，照其他類別同一商品的 GZA 分類）'); if(n.zh||n.en)L.push('商品：'+two(n.zh,n.en)); return L.join(String.fromCharCode(10)); }
 (function(){ if(document.getElementById('svcgzcss'))return; const st=document.createElement('style'); st.id='svcgzcss';
   st.textContent='table.svcgz .gzen{display:block;color:#7a8f84;font-size:11px;font-weight:400;line-height:1.25;white-space:normal}'
@@ -15421,7 +15422,7 @@ function fidxSrcMain(){ const D=FIDX.data, x=D.S.find(z=>z.src_id===FIDX.src);
       +'<td style="text-align:left;white-space:normal">'+(i.row_ref?facEsc(i.row_ref):'<span style="color:var(--g)">—</span>')+(i.note?' <a href="javascript:void 0" onclick="fidxNoteTog(\''+i.item_id+'\')" style="font-size:11.5px;color:#1f6f8b;white-space:nowrap;text-decoration:none">ⓘ 備註</a>':'')+'</td><td style="text-align:left;white-space:nowrap"><div style="display:flex;flex-direction:column;align-items:flex-start">'+fidxChips(fidxGrp(codes))+'</div></td><td style="text-align:right">'+codes.length+'</td></tr>'
       +(i.note?'<tr id="fidxN_'+i.item_id+'" style="display:'+((FIDX.allN||FIDX.openN.has(String(i.item_id)))?'':'none')+'"><td colspan="'+(OP?9:7)+'" style="text-align:left;white-space:normal;background:#fffdf3;color:#5b4a1a;font-size:12px;padding:3px 10px">備註：'+facEsc(i.note)+'</td></tr>':''); });   /* V129-151：列號和備註分開，備註點開才看 */
   return h+'</table>'+(OP?'</div>':'')+'</div>'; }
-function fidxGzOf(fs){ if(typeof gzaDims!=='function')return null; fs=(fs||[]).filter(Boolean); const f=fs.find(x=>svcNote(x,'Industry'))||fs[0]; if(!f)return null; const n=svcNm(f); return {f:f,d:gzaDims(f),zh:n.zh}; }   /* V129-174：GZA 項目的產業／子類別／商品中文（同係數庫 ghg_gza_zh） */
+function fidxGzOf(fs){ if(typeof gzaDims!=='function')return null; fs=(fs||[]).filter(Boolean); const f=fs.find(x=>svcNote(x,'Industry'))||fs[0]; if(!f)return null; const n=gzaCom(f); return {f:f,d:gzaDims(f),zh:n.zh}; }   /* V129-174：GZA 項目的產業／子類別／商品中文（同係數庫 ghg_gza_zh） */
 function fidxGzCells(g){ const one=v=>(!v||!v.en)?'<td style="text-align:left;color:#c3cfc9">—</td>':'<td style="text-align:left;white-space:normal;line-height:1.3" title="'+facEsc(v.en)+'">'+facEsc(v.zh||v.en)+(v.zh?'<div style="color:#7a8f84;font-size:11px">'+facEsc(v.en)+'</div>':'')+'</td>'; return g?one(g.d.ind)+one(g.d.sub):one(null)+one(null); }
 function fidxGzBtn(){ return ' <button type="button" class="sec" onclick="event.stopPropagation();window.FIDX_GZOPEN=!window.FIDX_GZOPEN;facIdxRender()" title="產業、子類別在這一欄右邊展開或摺起" style="font-size:11.5px;padding:1px 8px;font-weight:400">'+(window.FIDX_GZOPEN?'▾':'▸')+' 產業／子類別</button>'; }
 function fidxDrag(sc){ if(!sc||sc._gzDrag)return; sc._gzDrag=1; let down=false,x0=0,s0=0,mv=false;   /* V129-174：來源索引展開後的寬表＝按住拖曳（同係數庫 GZA 表） */
