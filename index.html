@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-176</b> · 2026/12/04</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-178</b> · 2026/12/06</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -6037,7 +6037,7 @@ function fsxRender(SL){ const box=document.getElementById(FSX.box); if(!box)retu
     if(st.item==='NEW')h+='<input placeholder="項目原文 *（照原表寫）" value="'+facEsc(st.text||'')+'" oninput="fsxSave('+i+',\'text\',this.value);fsxLive()" style="width:100%;margin-top:3px">'
       +'<div style="display:flex;gap:4px;margin-top:3px"><input placeholder="分頁（選填）" value="'+facEsc(st.sheet||'')+'" oninput="fsxSave('+i+',\'sheet\',this.value)" style="flex:1;min-width:0"><input placeholder="列號（選填）" value="'+facEsc(st.row||'')+'" oninput="fsxSave('+i+',\'row\',this.value)" style="flex:1;min-width:0"></div>';
     h+='</td><td id="fsxc_'+i+'" style="text-align:left;white-space:normal"></td></tr>'; });
-  box.innerHTML=h+'</tbody></table><div class="fmini" style="margin-top:4px;text-align:left;line-height:1.6">每個值都要選一份出處。選現有的來源項目，系統拿原表值跟你填的值比；不一樣不擋，但選用原因必填。分頁、列號建議填，有填才會顯示。只知道出自哪一年收集表的，選「XXXX 年各廠收集表」，項目寫 廠名・檔名・分頁・第幾列；清單裡沒有的出處，請 DTO 新增。</div>'; }
+  box.innerHTML=h+'</tbody></table><div class="fmini" style="margin-top:4px;text-align:left;line-height:1.6">每個值都要選一份出處。選現有的來源項目，系統拿原表值跟你填的值比；不一樣不擋，但選用原因必填。分頁、列號建議填，有填才會顯示。只知道出自哪一年收集表的，選「各廠收集表 XXXX」，項目寫 廠名・檔名・分頁・第幾列；清單裡沒有的出處，請 DTO 新增。</div>'; }
 function fsxRead(SL){ const out={src:[],err:[],mis:false,cmp:[],n:0}; if(FSX.loading||FSX.err||!SL.length)return out; let grp=null;
   SL.forEach((sl,i)=>{ const st=FSX.st[sl.gas]=FSX.st[sl.gas]||{}; if(st.same==null)st.same=(FSX.k==='gza'&&i>0); let c={t:'',cls:''};
     if(i>0&&st.same){ if(grp){ grp.gases.push(sl.gas); out.n++; c={t:'同上一項',cls:'g'}; } else c={t:'上一項沒登記，這一項也不登記',cls:'g'}; out.cmp.push(c); return; }
@@ -6637,7 +6637,7 @@ function facTraceOf(r){   // 明細一筆 → 它用的係數：{code,rg,y0,f,wh
   if(!f&&(/^C0[67]$/.test(cat)||(cat==='C05'&&(r.c5code||(r.extra||{})['係數代號'])))){   /* V103-10：C05 依明細記的係數代號 */   /* V103-7：交通工具型——沒記係數代號的列依交通工具挑，不從整類隨便挑一條 */
     let vc=null, vk6=null; const ex=r.extra||{}; const vrg=(st&&st.country&&st.country!=='-')?st.country:rg;   /* V103-9：交通工具型係數分到國別，不用電網分區 */
     if(cat==='C07'&&typeof CM_NAME2CODE!=='undefined')vc=CM_NAME2CODE[r.equipment_name]||null;
-    if(cat==='C06'&&typeof btkey==='function'){ vk6=btkey(r.attr2,ex['車輛(收集表)'],(typeof btTok==='function'?btTok(r):r.site_id)); vc=vk6?vk6.split('@')[0]:null; }   /* V129-85 */
+    if(cat==='C06'&&typeof btkey==='function'){ vk6=btkey(r.attr2,ex['車輛(收集表)'],(typeof btTok==='function'?btTok(r):r.site_id),y); vc=vk6?vk6.split('@')[0]:null; }   /* V129-85 */
     if(cat==='C05')vc=String(r.c5code||ex['係數代號']||'').split('·')[0]||null;
     if(cat==='C07'&&vc&&typeof CM_ZERO!=='undefined'&&CM_ZERO[vc])return {code:'零排放',rg:vrg,y0:null,f:null,why:(r.equipment_name||'')+'＝零排放，不需係數'};
     if(cat==='C07'&&!vc)return {code:null,rg:vrg,y0:null,f:null,why:/^（未填|^$/.test(String(r.equipment_name||''))?'這一筆收集表沒有填交通工具':('認不出交通工具「'+r.equipment_name+'」，對不到係數代號')};
@@ -13013,32 +13013,34 @@ function btNewScheme(){ if(typeof W6!=='undefined'&&W6&&W6.facNew!=null)return W
 function btRailNew(){ if(typeof W6!=='undefined'&&W6&&W6.railNew!=null)return W6.railNew; return ((typeof FACALL!=='undefined'&&FACALL)||[]).some(f=>/^C06-R01-TW-/.test(String(f.factor_id||''))); }
 function btRailSw(k){ return k.replace(/^C06-R0([12])@/,(m,d)=>'C06-R0'+(d==='1'?'2':'1')+'@'); }
 function btFacKeys(f){ const k=facVehKey(f), rg=(f.country&&f.country!=='-')?f.country:'ALL'; if(btNewScheme())return [btRailNew()?k+'@'+rg:btRailSw(k+'@'+rg)]; return BT_O2N[k+'|'+rg]||[]; }   /* 一條係數 → 新代號@區域（舊編號 C06-C06 對到兩個） */
-function btkey(lab,raw,site){
+function btkey(lab,raw,site,yr){
   const rg=btrg(site), s=String(raw||'')+'|'+String(lab||''); lab=String(lab||'').replace(/[（(].*$/,'');   /* V129-40-8：車種可帶動力（汽車（純電）），判斷用前面的車種 */
+  const y26=+(yr!=null?yr:((typeof W6!=='undefined'&&W6&&W6.year)?facY(W6.year):0))>=2026;   /* V129-177：網站題 C41（ESG 261204）的公車、海外汽車、中國／海外捷運只用在 2026 起；2022～2025 照舊 */
   if(/純電|纯电/.test(s))return 'C06-C05@ALL';
-  if(lab==='高鐵')return /[輕轻][軌轨]|地下[鐵铁]/.test(s)?'C06-R01@ALL':'C06-R02@ALL';   /* V129-87 */
+  if(lab==='高鐵')return /[輕轻][軌轨]|地下[鐵铁]/.test(s)?(y26?(rg==='TW'?'C06-R01@TW':(rg==='CN'?'C06-R01@CN':'C06-R01@ALL')):'C06-R01@ALL'):'C06-R02@ALL';   /* V129-87；V129-177：2026 起輕軌／地下鐵照區域（台灣＝台灣捷運、中國＝C06-R01-CN、海外＝英國輕軌） */
   if(lab==='鐵路')return rg==='TW'?'C06-R03@TW':null;
-  if(lab==='捷運')return rg==='TW'?'C06-R01@TW':null;   /* V129-87 */
-  if(lab==='汽車')return rg==='TW'?'C06-C01@TW':(rg==='CN'?'C06-C01@CN':null);
+  if(lab==='捷運')return rg==='TW'?'C06-R01@TW':(y26?(rg==='CN'?'C06-R01@CN':'C06-R01@ALL'):null);   /* V129-87；V129-177：2026 起中國、海外也有（海外＝C41 ④ 照 C34 英國輕軌） */
+  if(lab==='汽車')return rg==='TW'?'C06-C01@TW':(rg==='CN'?'C06-C01@CN':(y26?'C06-T01@ALL':null));   /* V129-177：C41 ③ 海外汽油汽車一律當計程車 */
   if(lab==='計程車')return rg==='TW'?'C06-T01@TW':(rg==='CN'?(/電動|电动/.test(s)?'C06-T02@CN':'C06-T01@CN'):'C06-T01@ALL');
   if(lab==='機車')return rg==='TW'?'C06-M01@TW':null;
+  if(lab==='公車')return y26?'C06-B01@'+(rg==='OS'?'ALL':rg):null;   /* V129-177：C41 ① 公車比照員工通勤（台灣、中國、海外英國表） */
   return null;
 }
 function btcode(lab,raw,site){ const k=btkey(lab,raw,site); return k?k.split('@')[0]:null; }
 /* V129-40-8：陸運車種＋動力——畫面名稱（車種選項照舊：汽車／計程車／機車＋動力）；選項只列該區域有係數的 */
-const BT_VEHNM={'C06-C01':'汽車（汽油）','C06-T01':'計程車（汽油）','C06-M01':'機車（汽油）','C06-T02':'計程車（電動）'};
-const BT_VEHOPT={TW:['汽車（汽油）','汽車（純電）','計程車（汽油）','機車（汽油）'],CN:['汽車（汽油）','汽車（純電）','計程車（汽油）','計程車（電動）'],OS:['汽車（純電）','計程車（汽油）']};
+const BT_VEHNM={'C06-C01':'汽車（汽油）','C06-T01':'計程車（汽油）','C06-M01':'機車（汽油）','C06-T02':'計程車（電動）','C06-B01':'公車（柴油）'};   /* V129-177：加公車 */
+const BT_VEHOPT={TW:['汽車（汽油）','汽車（純電）','計程車（汽油）','機車（汽油）','公車（柴油）'],CN:['汽車（汽油）','汽車（純電）','計程車（汽油）','計程車（電動）','公車（柴油）'],OS:['汽車（純電）','計程車（汽油）','公車（柴油）']};   /* V129-177：三區加公車（選單只列該年有係數的） */
 function btVehBase(r){ return String(r.attr2||'').replace(/[（(].*$/,'')||btLab6(bte(r)['車輛(收集表)']); }
-function btVehCode(r){ const m=String(r.factor_id||'').match(/^(C06-[CTM]\d\d)-([A-Z]{2,3})-/);
+function btVehCode(r){ const m=String(r.factor_id||'').match(/^(C06-[BCTM]\d\d)-([A-Z]{2,3})-/);
   if(m){ if(btNewScheme())return m[1]; const L=BT_O2N[m[1]+'|'+m[2]]||[]; if(L.length>1)return btVehBase(r)==='計程車'?'C06-T01':'C06-C01'; return L.length?L[0].split('@')[0]:null; }
   return btcode(r.attr2,String(bte(r)['車輛(收集表)']||''),btTok(r)); }
 function btVehNm(r){ const c=btVehCode(r), base=btVehBase(r);
   if(c==='C06-C05')return base==='計程車'?'計程車（純電）':'汽車（純電）';
   return BT_VEHNM[c]||String(r.attr2||bte(r)['車輛(收集表)']||'其他'); }
-function btVehOpts(site,year){ site=site||W6.site; const L=BT_VEHOPT[btrg(site)]||BT_VEHOPT.OS; if(!W6.fac)return L.slice(); const y=facY(year||W6.year); return L.filter(o=>{ const k=btkey(o,'',site); return k&&W6.fac[k+'|'+y]; }); }
+function btVehOpts(site,year){ site=site||W6.site; const L=BT_VEHOPT[btrg(site)]||BT_VEHOPT.OS; if(!W6.fac)return L.slice(); const y=facY(year||W6.year); return L.filter(o=>{ const k=btkey(o,'',site,y); return k&&W6.fac[k+'|'+y]; }); }
 function btVehSel(r,veh){ const o=btVehOpts(btTok(r)), cur=o.indexOf(r.attr2)>=0?r.attr2:''; return '<select data-k="'+btesc(r.record_id)+'" data-f="v" style="font-size:12px;width:100%">'+(cur?'':'<option value="" selected>'+btesc(veh||'— 請選 —')+'</option>')+o.map(x=>'<option'+(x===cur?' selected':'')+'>'+btesc(x)+'</option>').join('')+'</select>'; }
 function btImpVeh(lab,raw,tok){ return btVehNm({attr2:lab,factor_id:null,site_id:tok||W6.site,extra:{'車輛(收集表)':raw}}); }
-function btlib(lab,raw,tok){ const k=btkey(lab,raw,tok||W6.site); if(!k||!W6.fac)return null; return W6.fac[k+'|'+facY(W6.year)]||null; }
+function btlib(lab,raw,tok){ const k=btkey(lab,raw,tok||W6.site,facY(W6.year)); if(!k||!W6.fac)return null; return W6.fac[k+'|'+facY(W6.year)]||null; }
 /* ── 進入 ── */
 function btEnter(i){
   curSrc=i; if(typeof curEdit!=='undefined')curEdit=null;
@@ -13063,7 +13065,7 @@ async function btBoot(){
       const gv={}; (g.data||[]).forEach(x=>{ (gv[x.factor_id]=gv[x.factor_id]||[]).push(x); });
       W6.fac={}; W6.facNew=(r.data||[]).some(f=>/^C06-[TM]\d\d-/.test(String(f.factor_id||''))); W6.railNew=(r.data||[]).some(f=>/^C06-R01-TW-/.test(String(f.factor_id||'')));   /* V129-87 */   /* V129-85：批360 跑了沒 */
       (r.data||[]).forEach(f=>{
-        const m=String(f.factor_id).match(/^(C06-[RCTM]\d\d)-(ALL|TW|CN)-(\d\d)$/); if(!m)return;   /* V129-85：鑰匙＝新代號@區域（舊編號照 BT_O2N 換） */
+        const m=String(f.factor_id).match(/^(C06-[BRCTM]\d\d)-(ALL|TW|CN)-(\d\d)$/); if(!m)return;   /* V129-85：鑰匙＝新代號@區域（舊編號照 BT_O2N 換） */
         const gs=gv[f.factor_id]||[]; let sum=0; const parts=[];
         gs.forEach(x=>{ sum+=(+x.factor_value||0); parts.push(x.gas_code.replace('CO2e·','')+' '+x.factor_value); });
         const nm=(String(f.notes||'').match(/名稱:([^|]*)/)||[])[1]||'';
@@ -15369,9 +15371,16 @@ let FIDX={view:'src',src:'',cat:'',data:null,openN:new Set(),allN:false};   /* V
 function fidxNoteTog(id){ const k=String(id); if(FIDX.openN.has(k))FIDX.openN.delete(k); else FIDX.openN.add(k); const r=document.getElementById('fidxN_'+k); if(r)r.style.display=(FIDX.allN||FIDX.openN.has(k))?'':'none'; }
 function fidxNoteAll(){ FIDX.allN=!FIDX.allN; if(!FIDX.allN)FIDX.openN.clear(); facIdxRender(); }
 const FIDX_CHIP='display:inline-block;border:1px solid #b9cfc2;border-radius:5px;padding:0 5px;margin:1px 3px 1px 0;font-size:11.5px;background:#f6fbf8;white-space:nowrap';
+/* V129-178：來源排序——先照建立時間（同時間照代號）；名稱拿掉年度後一樣的接在第一個後面，照年度由小到大（例：高鐵碳足跡 2020、2025；各廠收集表 2022～2025） */
+function fidxSrcBase(x){ return String((x&&x.name)||(x&&x.src_id)||'').replace(/(19|20)\d{2}\s*(年版|年)?/g,'').replace(/\s+/g,' ').trim(); }
+function fidxSrcYear(x){ const m=String((x&&x.name)||'').match(/(19|20)\d{2}/); return m?+m[0]:0; }
+function fidxSrcOrder(S){ const a=(S||[]).slice().sort((p,q)=>String(p.created_at||'').localeCompare(String(q.created_at||''))||String(p.src_id).localeCompare(String(q.src_id)));
+  const out=[], seen=new Set(); a.forEach(x=>{ const b=fidxSrcBase(x); if(seen.has(b))return; seen.add(b); a.filter(z=>fidxSrcBase(z)===b).sort((p,q)=>fidxSrcYear(p)-fidxSrcYear(q)||String(p.src_id).localeCompare(String(q.src_id))).forEach(z=>out.push(z)); });
+  return out; }
 async function facIdxLoad(){
   const all=async t=>{ let out=[], from=0; while(true){ const {data,error}=await sb.from(t).select('*').range(from,from+999); if(error)throw new Error(t+'：'+(error.message||error)); out=out.concat(data||[]); if(!data||data.length<1000)break; from+=1000; } return out; };
-  const [S,I,M]=await Promise.all([all('ghg_factor_src'),all('ghg_factor_src_item'),all('ghg_factor_src_map')]);
+  const [S0,I,M]=await Promise.all([all('ghg_factor_src'),all('ghg_factor_src_item'),all('ghg_factor_src_map')]);
+  const S=fidxSrcOrder(S0);   /* V129-178：同名（拿掉年度後一樣）的來源排在一起（使用者 261204） */
   const byF={}; (FACALL||[]).forEach(f=>{ byF[f.factor_id]=f; });
   const iById={}; I.forEach(i=>{ i.maps=[]; iById[i.item_id]=i; });
   const rows=[]; M.forEach(m=>{ const it=iById[m.item_id], f=byF[m.factor_id]; if(!it||!f)return; const g=((FGAS&&FGAS[m.factor_id])||[]).find(x=>x.gas_code===m.gas_code)||null; const r={m:m,it:it,f:f,g:g,cat:frevCat(f)}; it.maps.push(r); rows.push(r); });
