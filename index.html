@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-181</b> · 2026/12/07</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-181-1</b> · 2026/12/07</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -1617,7 +1617,7 @@ async function loadRecords(){
   const kindTag=r=>isGreen(r)?'<span class="kg">綠電</span>':(s.c.startsWith('B')?'<span class="km">市電</span>':(r.source_name||'—'));
   const _el='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
   const _q=v=>String(v==null?'':v).replace(/"/g,'&quot;');
-  const _cel=(v,w,extra)=>'<td title="'+_q(v)+'" style="text-align:left;max-width:'+w+'px;'+_el+(extra||'')+'">'+(v==null?'':v)+'</td>';
+  const _cel=(v,w,extra)=>'<td title="'+_q(v)+'" style="text-align:left;max-width:'+w+'px;'+_el+(extra||'')+'">'+facEsc(v==null?'':v)+'</td>';   /* V129-181-1：跳脫 */
   const kindCells=r=>{ if(isGreen(r))return '<td style="text-align:left"><span class="kg">綠電</span></td><td></td><td></td>'; if(s.c.startsWith('B'))return '<td style="text-align:left"><span class="km">市電</span></td><td></td><td></td>';
     if(dynF){ // ★V25:依類別欄位定義動態產格(讀值走 fGet,與表單同一套定義)
       return dynF.map((f,i)=>{let v=fGet(r,f); if((v==null||v==='')&&i===0){const p=(r.source_name||'').split(' / '); v=p[0]||'';} return _cel(v,130,i===0?'font-weight:600;':'color:#555;');}).join(''); }
@@ -1627,7 +1627,7 @@ async function loadRecords(){
     if(!big&&!sub){ const p=(r.source_name||'—').split(' / '); big=p[0]||''; sub=p.slice(1).join(' / '); }
     return _cel(big,120,'font-weight:600;')+_cel(sub,120,'color:#555;')+_cel(sup,110,'color:#888;'); };
   const kindSet=rs=>{const ks=[...new Set(rs.map(r=>isGreen(r)?'綠電':(s.c.startsWith('B')?'市電':(r.source_name||''))))].filter(Boolean);return ks.length>1?'<span style="color:#999;font-size:11px">展開看</span>':(ks[0]||'—');};
-  const cells=r=>`<td style="text-align:right">${(r.quantity&&Number(r.quantity)>0)?fmt(r.quantity):'<span style="color:#9aa" title="此源僅匯入碳排放量，未含活動量與係數（資料轉換待補完整）">—</span>'}</td><td style="text-align:left">${(r.quantity&&Number(r.quantity)>0)?(r.quantity_unit||''):''}</td><td style="text-align:right">${coOf(r)}</td><td style="text-align:left;white-space:normal;max-width:190px;font-size:11px;color:var(--m)">${stBadge(r)?(stBadge(r)+' '):''}${exOf(r)}</td><td style="text-align:left">${r.created_by||''}</td><td>${(!READONLY&&typeof entryCanDel==='function'&&entryCanDel(r.site_id,r.data_year))?`<button class="sec" style="padding:3px 9px;color:#a33" title="刪除這一筆（這一年還沒鎖、沒申報才可以）" onclick="event.stopPropagation();delRow(${r.record_id})">刪</button>`:''}</td>`;   /* V129-49：已鎖／已申報年度不出刪除鈕 */
+  const cells=r=>`<td style="text-align:right">${(r.quantity&&Number(r.quantity)>0)?fmt(r.quantity):'<span style="color:#9aa" title="此源僅匯入碳排放量，未含活動量與係數（資料轉換待補完整）">—</span>'}</td><td style="text-align:left">${(r.quantity&&Number(r.quantity)>0)?facEsc(r.quantity_unit||''):''}</td><td style="text-align:right">${coOf(r)}</td><td style="text-align:left;white-space:normal;max-width:190px;font-size:11px;color:var(--m)">${stBadge(r)?(stBadge(r)+' '):''}${facEsc(exOf(r))}</td><td style="text-align:left">${facEsc(r.created_by||'')}</td><td>${(!READONLY&&typeof entryCanDel==='function'&&entryCanDel(r.site_id,r.data_year))?`<button class="sec" style="padding:3px 9px;color:#a33" title="刪除這一筆（這一年還沒鎖、沒申報才可以）" onclick="event.stopPropagation();delRow(${r.record_id})">刪</button>`:''}</td>`;   /* V129-49：已鎖／已申報年度不出刪除鈕 */
   const groups={}; data.forEach(r=>{const k=r.site_id+'|'+r.data_year;(groups[k]=groups[k]||[]).push(r);});
   if(s.c==='C01-01') Object.values(groups).forEach(rs=>rs.sort((a,b)=>(parseFloat((b.extra||{})['佔比'])||0)-(parseFloat((a.extra||{})['佔比'])||0)));   // 直接物料:同廠年依採購佔比大→小
   const aggOf=k=>{const rs=groups[k];const p=k.split('|');return{plant:SNAME[p[0]]||p[0],year:+p[1],qty:rs.reduce((a,r)=>a+(+r.quantity||0),0),co2e:rs.reduce((a,r)=>a+(+r.co2e_draft||0),0)};};
@@ -9552,7 +9552,7 @@ window.matGo=async function(){
       ok++; done.push(lab+' ✓（80% 連帶更新）'); }catch(err){ fail++; done.push(lab+' ✗（80% 連帶更新）'+(err.message||err)); console.error(err); } } }
   else if(MSYNC.length)done.push('★有列寫入失敗，80% 連帶更新的 '+MSYNC.length+' 列先不寫，請修正後再存');
   MSYNC=[];
-  if(!fail){ for(const id of Object.keys(MRET)){ const r=MREC.find(x=>x.record_id===+id); if(!r||r._new)continue; try{ const e=Object.assign({},r.extra||{}); e['已留痕']='原 '+r.quantity+' '+(r.quantity_unit||'')+'，'+F.year+' 移除（V85），本列歸零留痕'; if(curGhgUser)e['最後更新']=curGhgUser.emp_id+' '+(curGhgUser.name||'');
+  if(!fail){ for(const id of Object.keys(MRET)){ const r=MREC.find(x=>x.record_id===+id); if(!r||r._new)continue; try{ const e=Object.assign({},r.extra||{}); e['已留痕']='原 '+r.quantity+' '+(r.quantity_unit||'')+'，'+F.year+' 移除（V85），本列歸零留痕'; if(e['80%']!=null){ e['已留痕']+='（原 80% 註記：'+e['80%']+'）'; delete e['80%']; }   /* V129-181-1：移除的列不再參加 80% 排名，原本還留著「計入（第 1 名…）」 */ if(curGhgUser)e['最後更新']=curGhgUser.emp_id+' '+(curGhgUser.name||'');
         const {error}=await sb.from('ghg_activity_data').update({quantity:0,co2e_draft:0,co2e_location:null,extra:e,input_method:'V85移除留痕'}).eq('record_id',r.record_id); if(error)throw error; ok++; done.push('舊列 '+(mfld(r).mat||'')+' 歸零留痕 ✓'); }catch(err){ fail++; done.push('舊列歸零 ✗ '+(err.message||err)); } } }
   else done.push('★有列寫入失敗，舊列未歸零，請修正後再存');
   await matLoad();
