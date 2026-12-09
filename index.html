@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-186</b> · 2026/12/08</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-188</b> · 2026/12/09</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -17898,26 +17898,26 @@ function qxConv(f,y,to){   /* 原幣 × 當年匯率主值（to_usd）→ 美金
 function qxRows(st){
   const D=window._qData||[], feeCat=new Set(D.filter(r=>qxFee(r)).map(r=>r.category_id));   /* 「有用量沒填金額」只算有費用欄的類別（同類別至少一筆有金額）；冷媒、通勤這類本來就沒有費用的不算 */
   const det=D.map(r=>{ const f=qxFee(r), c=qxConv(f,r.data_year,st.cur), q=Number(r.quantity)||0, notes=f?f.notes.slice():[];
-    if(c.why)notes.push(c.why);
+    if(c.why)notes.push(c.why); const mb=String((r.extra||{})['金額備註']||'').replace(/；/g,'，').trim();   /* V129-187：金額備註（推算或特殊情況，批489／批490）帶到明細備註 */
     return {site:qxSite(r.site_id),year:r.data_year,m:r.data_month?r.data_month:'年度',cat:qxCat(r.category_id),src:r.source_name||'',eq:r.equipment_name||'',
       q:r.quantity==null?null:Number(r.quantity),u:r.quantity_unit||'',amt:f?f.amt:null,cur:f?f.curTxt:'',cv:c.v,tax:f?(((r.extra||{})['稅別'])||'未查'):'',co:r.co2e_draft==null?null:Number(r.co2e_draft),   /* V129-185 稅別：批486 照收集表費用欄表頭標；有金額沒標＝未查 */
-      noAmt:(!f&&q!==0&&feeCat.has(r.category_id))?1:0,note:notes.join('；')}; });
+      noAmt:(!f&&q!==0&&feeCat.has(r.category_id))?1:0,nb:notes.join('；'),mb:mb?1:0,note:notes.concat(mb?[mb]:[]).join('；')}; });
   if(st.md==='det')return det;
   const G=new Map();
   det.forEach(x=>{ const k=[st.by.site?x.site:'',st.by.year?x.year:'',st.by.cat?x.cat:'',x.u].join('\u0001'); let g=G.get(k);
     if(!g){ g={site:st.by.site?x.site:'（全部廠區）',year:st.by.year?x.year:'（全部年度）',cat:st.by.cat?x.cat:'（全部類別）',u:x.u,n:0,q:0,amtBy:new Map(),taxBy:new Map(),cv:null,co:0,noAmt:0,notes:new Map()}; G.set(k,g); }
     g.n++; g.q+=x.q||0; g.co+=x.co||0; g.noAmt+=x.noAmt;
     if(x.amt!=null){ g.amtBy.set(x.cur,(g.amtBy.get(x.cur)||0)+x.amt); g.taxBy.set(x.tax,(g.taxBy.get(x.tax)||0)+1); if(x.cv!=null)g.cv=(g.cv||0)+x.cv; }
-    if(x.note)x.note.split('；').forEach(t=>g.notes.set(t,(g.notes.get(t)||0)+1)); });
+    if(x.nb)x.nb.split('；').forEach(t=>g.notes.set(t,(g.notes.get(t)||0)+1)); if(x.mb){ const t='有金額備註（推算或特殊情況，看明細備註欄）'; g.notes.set(t,(g.notes.get(t)||0)+1); } });
   return [...G.values()].map(g=>{ const ns=[...g.notes].map(([t,n])=>n+' 筆'+t); let amt=null, cur='';
     if(g.amtBy.size===1){ [[cur,amt]]=[...g.amtBy]; } else if(g.amtBy.size>1){ cur='多種幣別'; ns.unshift('原幣金額：'+[...g.amtBy].map(([c,a])=>(c||'幣別不明')+' '+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})).join('、')); }
     let tax=''; if(g.taxBy.size===1){ tax=[...g.taxBy.keys()][0]; } else if(g.taxBy.size>1){ tax='多種稅別'; ns.unshift('稅別不同的金額加在一起：'+[...g.taxBy].map(([t,n])=>t+' '+n+' 筆').join('、')); }
-    return {site:g.site,year:g.year,cat:g.cat,n:g.n,q:g.q,u:g.u,amt:amt,cur:cur,cv:g.cv,tax:tax,noAmt:g.noAmt,co:g.co,note:ns.join('；')}; }); }
+    return {site:g.site,year:g.year,cat:g.cat,n:g.n,q:g.q,u:g.u,amt:amt,cur:cur,cv:g.cv,tax:tax,noAmt:g.noAmt,co:g.co,mb:(g.notes.get('有金額備註（推算或特殊情況，看明細備註欄）')||0),note:ns.join('；')}; }); }   /* V129-188：mb＝這一組有幾筆金額備註，給合計列加總 */
 function qxTotal(st,rows){   /* 彙總合計列：單位、幣別都只有一種才加用量、原幣金額 */
   const us=new Set(rows.map(r=>r.u)), cs=new Set(rows.filter(r=>r.amt!=null).map(r=>r.cur));
   const t={site:'合計',year:'',cat:'',n:0,q:us.size===1?0:null,u:us.size===1?[...us][0]:'',amt:cs.size===1?0:null,cur:cs.size===1?[...cs][0]:'',cv:null,noAmt:0,co:0,note:(us.size>1?'單位不只一種，用量不加合計':'')+((cs.size>1)?((us.size>1?'；':'')+'幣別不只一種，原幣金額不加合計'):'')};
   const ts=new Set(rows.map(r=>r.tax).filter(x=>x)); t.tax=ts.size===1?[...ts][0]:(ts.size>1?'多種稅別':''); if(ts.size>1)t.note=(t.note?t.note+'；':'')+'稅別不只一種';
-  rows.forEach(r=>{ t.n+=r.n||0; if(t.q!=null)t.q+=r.q||0; if(t.amt!=null&&r.amt!=null)t.amt+=r.amt; if(r.cv!=null)t.cv=(t.cv||0)+r.cv; t.noAmt+=r.noAmt||0; t.co+=r.co||0; });
+  rows.forEach(r=>{ t.n+=r.n||0; if(t.q!=null)t.q+=r.q||0; if(t.amt!=null&&r.amt!=null)t.amt+=r.amt; if(r.cv!=null)t.cv=(t.cv||0)+r.cv; t.noAmt+=r.noAmt||0; t.co+=r.co||0; t.mb=(t.mb||0)+(r.mb||0); });   /* V129-188：金額備註筆數（明細列 0/1、彙總列是筆數） */
   return t; }
 /* V129-186（261208 使用者「照示意做」）：彙總、明細可以一起勾（同一個 Excel 放兩頁）；每個廠區後面可加一列「○○ 合計」；明細頁最後也加全部合計。
    QX.pg＝要匯出的頁（sum／det 各 0/1），QX.sub＝廠區合計；舊的 QX.md 存檔讀進來轉成 pg。 */
@@ -17938,7 +17938,7 @@ function qxOn(m){ return QX.cols[m].filter(c=>c[1]&&!(m==='sum'&&((c[0]==='site'
 function qxSubOn(m){ return !!QX.sub&&(m==='det'||!!QX.by.site); }   /* 彙總沒依廠區時，彙總頁沒有廠區可以分 */
 function qxBuild(m){   /* 一頁的列：本體 →（勾了）每個廠區後面一列廠區合計 → 最後全部合計 */
   const st=Object.assign({},QX,{md:m}), base=qxRows(st), out=[];
-  const mk=(rs,lab,kind)=>{ const t=qxTotal(st,rs); if(m==='det'){ t.n=rs.length; lab+='（'+rs.length.toLocaleString('en-US')+' 筆）'; } t.note='';   /* 用量、金額為什麼沒加寫在視窗說明與 Excel「說明」頁，不塞進合計列（261208 格式檢查：長備註折行；「526 筆」放備註會被當數字欄）；明細沒有筆數欄，筆數寫在「○○ 合計（N 筆）」 */ t._k=kind; t._lab=lab; t.site=lab; t.year=''; t.cat=''; return t; };
+  const mk=(rs,lab,kind)=>{ const t=qxTotal(st,rs); if(m==='det'){ t.n=rs.length; lab+='（'+rs.length.toLocaleString('en-US')+' 筆）'; } t.note=t.mb?t.mb.toLocaleString('en-US')+' 筆有金額備註（推算或特殊情況，看明細備註欄）':'';   /* V129-188（261209 使用者「這些不改一改嗎」）：合計列只寫金額備註筆數這一句（跟各類別列同一句），沒有就空白。 用量、金額為什麼沒加寫在視窗說明與 Excel「說明」頁，不塞進合計列（261208 格式檢查：長備註折行；「526 筆」放備註會被當數字欄）；明細沒有筆數欄，筆數寫在「○○ 合計（N 筆）」 */ t._k=kind; t._lab=lab; t.site=lab; t.year=''; t.cat=''; return t; };
   let subs=0;
   if(qxSubOn(m)){ const G=new Map(); base.forEach(r=>{ let a=G.get(r.site); if(!a){ a=[]; G.set(r.site,a); } a.push(r); });
     G.forEach((rs,s)=>{ rs.forEach(r=>out.push(r)); out.push(mk(rs,s+' 合計','sub')); subs++; }); }
@@ -17966,7 +17966,7 @@ window.qxOpen=async function(){
       +'#qxdlg .qxcols td.n{color:#7a8f84;text-align:right;width:22px}#qxdlg .qxmv{width:28px;height:24px;padding:0;border:1px solid #cfdcd5;background:#fff;color:var(--d);border-radius:4px;cursor:pointer}#qxdlg .qxmv:disabled{opacity:.3;cursor:default}'
       +'#qxdlg .qxprev{overflow:auto;margin-top:8px}#qxdlg .qxprev table{border-collapse:collapse;width:100%;font-size:12.5px}#qxdlg .qxprev th{background:var(--d);color:#fff;padding:4px 6px;white-space:nowrap;vertical-align:bottom;font-weight:700;position:static}'
       +'#qxdlg .qxprev td{padding:3px 6px;border-bottom:1px solid #eef3f0;white-space:nowrap}#qxdlg .qxprev td.L,#qxdlg .qxprev th.L{text-align:left}#qxdlg .qxprev td.R,#qxdlg .qxprev th.R{text-align:right;font-variant-numeric:tabular-nums}'
-      +'#qxdlg .qxprev tr.tot td{background:#eef6f1;font-weight:700}#qxdlg .qxprev tr.sub td{background:#fde3cc;font-weight:700}#qxdlg .qxprev td.nt{white-space:normal;min-width:160px;color:#8a4b00}'
+      +'#qxdlg .qxprev tr.tot td{background:#eef6f1;font-weight:700}#qxdlg .qxprev tr.sub td{background:#fde3cc;font-weight:700}#qxdlg .qxprev td.nt{white-space:normal;min-width:160px;color:#8a4b00}#qxdlg .qxprev tr.hn td{border-bottom:0}#qxdlg .qxprev tr.ntr td{padding:0 6px 4px 18px;font-weight:400}'
       +'#qxdlg .qxfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}#qxdlg .qxfoot button{width:120px}';
     document.head.appendChild(s); }
   let d=document.getElementById('qxdlg'); if(!d){ d=document.createElement('div'); d.id='qxdlg'; document.body.appendChild(d); }
@@ -17979,9 +17979,12 @@ window.qxMv=function(m,i,dlt){ const c=QX.cols[m], j=i+dlt; if(!c||j<0||j>=c.len
 function qxPrev(m){ const on=qxOn(m), B=qxBuild(m), N=20, L=m==='sum'?'彙總':'明細';
   let rs=B.rows.slice(0,N); const last=B.rows[B.rows.length-1]; if(last&&rs.indexOf(last)<0)rs=rs.concat([last]);
   const li=on.findIndex(k=>!(k in QX_NUM));
-  return '<div class="qxbox qxprev"><b>預覽－'+L+'頁（'+B.n.toLocaleString('en-US')+' 列'+(B.subs?'＋廠區合計 '+B.subs+' 列':'')+(B.n?'＋合計 1 列':'')+(B.rows.length>rs.length?'；這裡只列前 '+N+' 列和最後的合計':'')+'）</b>'
-    +(on.length?'<table><thead><tr>'+on.map(k=>'<th class="'+(k in QX_NUM?'R':'L')+'">'+qxLabH(k,m)+'</th>').join('')+'</tr></thead><tbody>'
-      +rs.map(r=>'<tr'+(r._k?' class="'+r._k+'"':'')+'>'+on.map((k,i)=>'<td class="'+(k in QX_NUM?'R':'L')+(k==='note'?' nt':'')+'">'+qxEsc(qxFmt(k,qxCell(r,k,i,li)))+'</td>').join('')+'</tr>').join('')
+  const nt=on.indexOf('note')>=0&&li>=0&&on[li]!=='note', onP=nt?on.filter(k=>k!=='note'):on, liP=onP.findIndex(k=>!(k in QX_NUM));   /* V129-188：預覽的備註放在該列下面一整列（備註當一欄只剩約 50px、折成六行）；Excel 仍是最後一欄 */
+  return '<div class="qxbox qxprev"><b>預覽－'+L+'頁（'+B.n.toLocaleString('en-US')+' 列'+(B.subs?'＋廠區合計 '+B.subs+' 列':'')+(B.n?'＋合計 1 列':'')+(B.rows.length>rs.length?'；這裡只列前 '+N+' 列和最後的合計':'')+(nt?'；備註在 Excel 是最後一欄，這裡放在該列下面':'')+'）</b>'
+    +(on.length?'<table><thead><tr>'+onP.map(k=>'<th class="'+(k in QX_NUM?'R':'L')+'">'+qxLabH(k,m)+'</th>').join('')+'</tr></thead><tbody>'
+      +rs.map(r=>{ const note=nt?String(r.note==null?'':r.note):'', cl=[r._k||'',note?'hn':''].filter(x=>x).join(' ');
+        return '<tr'+(cl?' class="'+cl+'"':'')+'>'+onP.map((k,i)=>'<td class="'+(k in QX_NUM?'R':'L')+(k==='note'?' nt':'')+'">'+qxEsc(qxFmt(k,qxCell(r,k,i,liP)))+'</td>').join('')+'</tr>'
+          +(note?'<tr class="ntr'+(r._k?' '+r._k:'')+'"><td class="L nt" colspan="'+onP.length+'">備註：'+qxEsc(note)+'</td></tr>':''); }).join('')
       +'</tbody></table>':'<div class="fmini" style="color:#a33">'+L+'頁至少勾一欄</div>')+'</div>'; }
 function qxRender(){ const b=document.getElementById('qx_body'); if(!b||!QX)return;
   const rd=(n,v,lab,on)=>'<label><input type="radio" name="qx_'+n+'" '+(on?'checked':'')+' onchange="qxSet(\''+n+'\',\''+v+'\')"> '+lab+'</label>';
@@ -18018,7 +18021,7 @@ window.qxGo=async function(){ if(window._qxBusy||!QX)return; const msg=t=>{ cons
     const info=[['GHG 查詢匯出'],['匯出時間',(typeof ghgTm==='function')?ghgTm(new Date().toISOString()):new Date().toLocaleString()],['範圍',qxScope()],['匯出方式',how],['換算幣別',QX.cur==='USD'?'美金':'台幣'],
       ['廠區合計',QX.sub?'有：每個廠區後面一列「○○ 合計」'+(QX.pg.sum&&!QX.by.site?'（彙總沒依廠區，彙總頁不加）':''):'沒有'],['合計列怎麼加','廠區合計、最後的合計：單位一樣才加用量；幣別一樣才加原幣金額；換算金額、碳排、筆數一定加；稅別不只一種寫「多種稅別」'],
       ['費用怎麼取','依序取第一個有數字的：原幣金額＋幣別 → 費用(未稅)(美金) → 應繳金額 → 支出費用 → 收集表費用(含稅) → 帳面金額 → 票價 → 發票金額；不是原幣金額的在備註寫出處'],['沒寫幣別','照廠區國家預設（中國＝人民幣、台灣＝台幣、泰國＝泰銖、越南＝越南盾、馬來西亞＝馬幣、新加坡＝新幣、美國＝美金），備註標出'],
-      ['稅別','照收集表費用欄的表頭標（261208 批486）：未稅、含稅、表頭沒寫（收集表表頭沒寫未稅或含稅）；未查＝這筆金額的稅別還沒對過收集表；彙總時一組裡稅別不只一種寫「多種稅別」，備註列各幾筆'],['換算','原幣 × 當年匯率（1 原幣＝? 美金）＝美金；台幣＝美金 ÷ 台幣的匯率。匯率＝系統匯率庫當年主值（集團統一版 > 主流年版 > 定義值）'],['有用量沒填金額筆數','用量不是 0、卻沒有任何金額欄的筆數；用量 0 的月份不算；只算有費用欄的類別（同一類別在這次匯出範圍裡至少一筆有金額）'],['只讀','不改任何資料'],[],['年度','幣別','1 原幣＝? 美金','匯率種類','原始寫法']].concat(fx);
+      ['金額備註','有些金額是推算或有特殊情況（例：跨年帳單照用量比例攤、只有含稅就 ÷1.13 反推未稅、自家油桶照全年買油加權平均單價算；261208 批489、批490）：明細備註欄帶出資料庫的「金額備註」，彙總備註寫幾筆有；廠區合計、最後的合計列也寫幾筆有'],['稅別','照收集表費用欄的表頭標（261208 批486）：未稅、含稅、表頭沒寫（收集表表頭沒寫未稅或含稅）；未查＝這筆金額的稅別還沒對過收集表；彙總時一組裡稅別不只一種寫「多種稅別」，備註列各幾筆'],['換算','原幣 × 當年匯率（1 原幣＝? 美金）＝美金；台幣＝美金 ÷ 台幣的匯率。匯率＝系統匯率庫當年主值（集團統一版 > 主流年版 > 定義值）'],['有用量沒填金額筆數','用量不是 0、卻沒有任何金額欄的筆數；用量 0 的月份不算；只算有費用欄的類別（同一類別在這次匯出範圍裡至少一筆有金額）'],['只讀','不改任何資料'],[],['年度','幣別','1 原幣＝? 美金','匯率種類','原始寫法']].concat(fx);
     const wi=XLSX.utils.aoa_to_sheet(info); wi['!cols']=[{wch:18},{wch:60},{wch:16},{wch:14},{wch:12}];
     XLSX.utils.book_append_sheet(wb,wi,'說明');
     const ymd=(typeof ghgYmd==='function')?ghgYmd():new Date().toISOString().slice(2,10).replace(/-/g,'');
