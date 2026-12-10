@@ -143,7 +143,7 @@ td.fachl{background:#ffd966!important;font-weight:700;box-shadow:inset 0 0 0 2px
 /* ── V87：手機版面（螢幕寬度 ≤ 768px 自動套用；電腦版不受影響）── */
 .tab .ts{display:none}
 .mobnote{display:none}
-#q_result table.qfixed{min-width:1150px}   /* 容器比欄寬總和窄時改左右捲，不把「排放源」欄擠成 0 */
+#q_result table.qfixed{min-width:932px}   /* 容器比欄寬總和窄時改左右捲，不把「排放源」欄擠成 0 */
 .kpis{flex-wrap:wrap}.kpi{min-width:150px}   /* 合計卡片放不下就換到下一排（平板寬度原本會把整頁撐寬） */
 .navi .nvw{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:top;max-width:calc(100% - 56px)}   /* V87-4：左樹名稱區（代號在外面不動） */
 .navi .nvi{display:inline-block;white-space:nowrap}
@@ -318,7 +318,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-189-1</b> · 2026/12/10</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-190</b> · 2026/12/10</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -443,7 +443,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
       <div class="fld"><label>範疇</label><select id="q_scope" onchange="qScopeChg()"><option value="">全部</option><option value="1">範疇一（Scope 1）</option><option value="2">範疇二（Scope 2）</option><option value="3">範疇三（Scope 3）</option></select></div>
       <div class="fld"><label>類別</label><select id="q_catg" onchange="qCatgChg()"><option value="">全部</option></select></div>
       <div class="fld"><label>子類別</label><select id="q_cat" onchange="qCascade()"><option value="">全部</option></select></div>
-      <div class="fld" style="flex:0"><button onclick="runQuery()">查詢</button></div>
+      <div class="fld" style="flex:0"><button onclick="runQuery()">查詢</button></div><div class="fld" style="flex:0;align-self:end;padding-bottom:6px"><label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-weight:700;margin:0" title="勾了查詢結果在「活動量」前面多「原幣金額、幣別」兩欄；記住這台瀏覽器上次的選擇；匯出 Excel 照匯出視窗的欄位勾選，不受這個影響"><input type="checkbox" id="q_amt" onchange="qAmtTog(this)" style="width:auto;margin:0"> 顯示金額欄</label></div><script>try{document.getElementById('q_amt').checked=localStorage.getItem('ghg_q_amt')==='1';}catch(e){}</script>
       <div class="fld" style="flex:0"><button class="sec" onclick="qClear()" title="清除全部篩選條件">✕ 清除</button></div>
       <div class="fld" style="flex:0"><button class="sec" onclick="qxOpen()" title="把目前查詢結果（照上方篩選與關鍵字）匯出 Excel：明細或彙總、勾欄位、排順序、費用換算美金或台幣">📥 匯出查詢結果</button></div>
       <div class="fld" style="flex:0"><button class="sec" onclick="xpOpen()" title="選年度和廠區，下載給查證單位的盤查清冊 Excel（重點、彙總、逐筆明細含公式、係數表、匯率表）">📥 匯出盤查清冊</button></div>
@@ -7104,6 +7104,25 @@ async function loadOptions(){
 loadOptions();
 
 // 查詢
+/* V129-190：查詢畫面「顯示金額欄」（使用者 261210「我希望查詢時就能有要不要金額欄位的選項」「查詢也一樣將金額放前面」） */
+function qAmtOn(){ const cb=document.getElementById('q_amt'); return !!(cb&&cb.checked); }
+function qAmtTog(cb){ try{ localStorage.setItem('ghg_q_amt',cb.checked?'1':'0'); }catch(e){} if(window._qData)runQuery(); }
+function qAmtSum(g){ const fs=g.map(x=>(typeof qxFee==='function')?qxFee(x):null).filter(f=>f&&f.amt!=null); if(!fs.length)return null;
+  if(new Set(fs.map(f=>f.curTxt||'')).size>1)return {amt:null,mix:1,notes:['各月幣別不同，展開看各月']};
+  return {amt:fs.reduce((a,f)=>a+f.amt,0),curTxt:fs[0].curTxt||'',notes:fs.length<g.length?[(g.length-fs.length)+' 筆沒有金額']:[]}; }
+function qAmtCells(r){ const S=r._fa!==undefined, f=S?r._fa:((typeof qxFee==='function')?qxFee(r):null);
+  if(!f||f.amt==null){ const t=(f&&f.notes&&f.notes.length)?' title="'+facEsc(f.notes.join('；'))+'"':''; return '<td style="text-align:left"'+t+'>'+(f&&f.mix?'依月':'')+'</td><td style="text-align:left"></td>'; }
+  const mb=S?'':String((r.extra||{})['金額備註']||'').trim(), tip=(f.notes||[]).concat(mb?[mb]:[]).join('；');
+  return '<td style="text-align:right;white-space:nowrap"'+(tip?' title="'+facEsc(tip)+'"':'')+'>'+Number(f.amt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td style="text-align:left;white-space:nowrap">'+facEsc(f.curTxt||'')+'</td>'; }
+/* V129-190：「係數代號」「GWP」兩欄拿掉後，原本欄位上的說明收進「係數 EF」格的滑鼠提示（使用者 261210「先把三種說明補進滑鼠提示」）：
+   代號＋怎麼判定的（同舊欄位提示，含內部編號）；沒有代號＝「無」＋原因；不計入／零排放／逐趟直填＋原因；ESG 尚未維護該年條目的 ⚠；GWP */
+function qEfTip(tr0,fid,r){ let s='係數代號 ';
+  if(!tr0)s+='—';
+  else if(!tr0.code)s+='無（'+(tr0.why||'')+'）';
+  else if(/^(不計入|零排放|逐趟直填)$/.test(tr0.code))s+=tr0.code+'（'+(tr0.why||'')+'）';
+  else { const w=[tr0.why||'',fid?'內部編號 '+fid:''].filter(Boolean).join('；'); s+=tr0.code+(w?'（'+w+'）':'');
+    if(tr0.y0!=null&&tr0.y0<parseInt(r.data_year)&&typeof facYOpen==='function'&&facYOpen(r.data_year))s+='；⚠ ESG 尚未維護 '+parseInt(r.data_year)+' 年條目：目前用的是 '+tr0.y0+' 年起的條目（係數每年由 ESG 維護、不沿用）'; }
+  return s+'；GWP '+(r.gwp!=null?Number(r.gwp).toLocaleString('en-US'):'—'); }
 async function runQuery(){
   await ensureESRC();   // V69
   const box=document.getElementById('q_result'); const kp=document.getElementById('q_kpis');
@@ -7182,11 +7201,11 @@ async function runQuery(){
   await ensureFGas();   // V34:係數氣體列一次載入記憶體(~350列),供逐列比對係數一致性,不逐筆查詢
   try{ await ensureESRC(); await ensureFacAll(); await ensureFacSites(); if(typeof ensureYLocks==='function')await ensureYLocks(); }catch(e){}   // V72-7:徽章依年度鎖定分進行中／已申報   // V70-13:追溯用（係數全表＋廠區國別，一次快取）
   // 表格：列數多時只顯示前 N 筆（卡片已為全部加總）
-  const CAP=1500; const rows = data.length>CAP ? data.slice(0,CAP) : data;
+  const CAP=1500; const rows = data.length>CAP ? data.slice(0,CAP) : data; const AM=qAmtOn();   /* V129-190 */
   let h='';
   if(window._qKwHit) h+='<div class="msg" style="background:#fffbe6;border-left:4px solid #b7791f">🔍 關鍵字「<b>'+facEsc(window._qKwHit.kw)+'</b>」：篩選範圍 '+window._qKwHit.before+' 筆中命中 <b>'+window._qKwHit.after+'</b> 筆（範疇卡片＝命中筆加總）</div>';
   if(data.length>CAP) h+='<div class="msg">明細共 <b>'+data.length+'</b> 筆，列表僅顯示前 '+CAP+' 筆（上方範疇卡片為<b>全部</b>加總）。請用上方篩選（廠區／年度）縮小範圍以看完整明細。</div>';
-  h+='<table class="qfixed" style="font-size:13px;table-layout:fixed;width:100%"><colgroup><col style="width:120px"><col style="width:50px"><col style="width:78px"><col style="width:132px"><col><col style="width:56px"><col style="width:112px"><col style="width:70px"><col style="width:190px"><col style="width:154px"><col style="width:64px"><col style="width:96px"></colgroup><thead><tr><th style="text-align:left">廠區</th><th style="text-align:left">年</th><th style="text-align:left">月</th><th style="text-align:left">類別</th><th style="text-align:left">排放源</th><th style="text-align:left">氣體</th><th>活動量</th><th style="text-align:left">單位</th><th>係數 EF</th><th style="text-align:left" title="排放源新碼·區域·效期起年；點 ↗ 跳到係數矩陣並標亮這筆用的那一格">係數代號 ↗</th><th>GWP</th><th>碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th></tr></thead><tbody>';
+  h+='<table class="qfixed" style="font-size:13px;table-layout:fixed;width:100%'+(AM?';min-width:1098px':'')+'"><colgroup><col style="width:120px"><col style="width:50px"><col style="width:78px"><col style="width:132px"><col><col style="width:56px">'+(AM?'<col style="width:108px"><col style="width:58px">':'')+'<col style="width:112px"><col style="width:70px"><col style="width:190px"><col style="width:96px"></colgroup><thead><tr><th style="text-align:left">廠區</th><th style="text-align:left">年</th><th style="text-align:left">月</th><th style="text-align:left">類別</th><th style="text-align:left">排放源</th><th style="text-align:left">氣體</th>'+(AM?'<th>原幣金額</th><th style="text-align:left">幣別</th>':'')+'<th>活動量</th><th style="text-align:left">單位</th><th>係數 EF</th><th>碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th></tr></thead><tbody>';
   const q2=v=>(v==null||v==='')?'':Number(v).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4});   // V65-16:ESG Randy 8/25 定案 活動量4位
   // V32:係數欄——優先用結構化欄 ef_value/ef_unit(tooltip=係數來源);無結構化才 fallback V27-3 換算字串解析
   const facOf=r=>{
@@ -7220,7 +7239,7 @@ async function runQuery(){
   const trAttr=S?('style="cursor:pointer;background:#f2f9f5;font-weight:700" title="點列展開/收合 '+r._n+' 個月明細" onclick="tgM('+gid+',this)"')
     :(C?('class="mrow-'+gid+'" style="cursor:pointer;display:none;background:#fbfdfc" title="點此回資料登錄(月明細)" '+oc)
     :('style="cursor:pointer" title="點此回資料登錄看/編此源" '+oc));
-  return `<tr ${trAttr}><td style="white-space:nowrap">${plantLabelHTML(r.site_id,'')}</td><td style="width:1%;white-space:nowrap;text-align:left">${r.data_year||''}</td><td style="width:1%;white-space:nowrap;text-align:left">${S?'<span class="marw">▸</span> '+r._n+'個月':(r.data_month?((C?'└ ':'')+r.data_month+'月'):'年度')}</td><td style="white-space:nowrap;text-align:left" title="${facEsc(typeof ncText==='function'?ncText(r.category_id||''):String(r.category_id||''))}">${C?'<span style="color:#c3cfc9" title="同上（代號見年度彙總列）">〃</span> 📝':(codeCell(r)+(S?'':' 📝'))}</td><td style="text-align:left" title="${facEsc((r.source_name||'')+(r.equipment_name?'｜設備 '+r.equipment_name:''))}">${(!S&&sbg)?(sbg+' '):''}${facEsc(r.source_name||'')}${(String(r.category_id||'')==='B01-01'&&r.attr2)?' <span style="color:var(--p);font-size:11px;font-weight:700" title="電力來源">· '+facEsc(r.attr2)+'</span>':''}${r.equipment_name?' <span style="color:var(--g);font-size:11px" title="'+((String(r.category_id||'')==='B01-01')?'電號':'設備名稱')+'">· '+((String(r.category_id||'')==='B01-01'&&(String(r.equipment_name).match(/\d/g)||[]).length>=4)?'電號 ':'')+facEsc(r.equipment_name)+'</span>':((typeof fuelBlankName==='function'&&fuelBlankName(r.category_id))?' <span style="color:#8a9c93;font-size:11px;font-style:italic" title="設備名稱空白：系統預設視為全廠共用表計（不寫入資料庫）">· '+facEsc(fuelBlankName(r.category_id))+'</span>':'')}</td><td style="white-space:nowrap;text-align:left">${gasCell(r)}</td><td style="text-align:right;white-space:nowrap">${(r.quantity&&Number(r.quantity)>0)?q2(r.quantity):'<span style="color:#9aa" title="此源僅匯入碳排放量，未含活動量與係數（資料轉換待補完整）">—</span>'}</td><td style="text-align:left">${(r.quantity&&Number(r.quantity)>0)?facEsc(r.quantity_unit||''):''}</td><td style="text-align:right${fmis?';background:#FFF3CD':''}"${fmis?' title="與係數庫不一致（此筆 ef_value 與係數庫 factor_value 相對差 >0.1%）"':''}>${S&&!r._efU?'<span style="color:var(--g)" title="各月係數不同,展開看逐月">逐月</span>':(facOf(r)==='—'&&!(r.quantity&&Number(r.quantity)>0)?'—':facOf(r))}</td><td style="text-align:left">${(C&&r._pu)?'<span style="color:#c3cfc9" title="同上（係數代號見年度彙總列）">〃</span>':(flink||'')}</td><td style="text-align:right">${gwpCell(r)}</td><td style="text-align:right">${co2Cell(r)}</td></tr>`;};
+  return `<tr ${trAttr}><td style="white-space:nowrap">${plantLabelHTML(r.site_id,'')}</td><td style="width:1%;white-space:nowrap;text-align:left">${r.data_year||''}</td><td style="width:1%;white-space:nowrap;text-align:left">${S?'<span class="marw">▸</span> '+r._n+'個月':(r.data_month?((C?'└ ':'')+r.data_month+'月'):'年度')}</td><td style="white-space:nowrap;text-align:left" title="${facEsc(typeof ncText==='function'?ncText(r.category_id||''):String(r.category_id||''))}">${C?'<span style="color:#c3cfc9" title="同上（代號見年度彙總列）">〃</span> 📝':(codeCell(r)+(S?'':' 📝'))}</td><td style="text-align:left" title="${facEsc((r.source_name||'')+(r.equipment_name?'｜設備 '+r.equipment_name:''))}">${(!S&&sbg)?(sbg+' '):''}${facEsc(r.source_name||'')}${(String(r.category_id||'')==='B01-01'&&r.attr2)?' <span style="color:var(--p);font-size:11px;font-weight:700" title="電力來源">· '+facEsc(r.attr2)+'</span>':''}${r.equipment_name?' <span style="color:var(--g);font-size:11px" title="'+((String(r.category_id||'')==='B01-01')?'電號':'設備名稱')+'">· '+((String(r.category_id||'')==='B01-01'&&(String(r.equipment_name).match(/\d/g)||[]).length>=4)?'電號 ':'')+facEsc(r.equipment_name)+'</span>':((typeof fuelBlankName==='function'&&fuelBlankName(r.category_id))?' <span style="color:#8a9c93;font-size:11px;font-style:italic" title="設備名稱空白：系統預設視為全廠共用表計（不寫入資料庫）">· '+facEsc(fuelBlankName(r.category_id))+'</span>':'')}</td><td style="white-space:nowrap;text-align:left">${gasCell(r)}</td>${AM?qAmtCells(r):''}<td style="text-align:right;white-space:nowrap">${(r.quantity&&Number(r.quantity)>0)?q2(r.quantity):'<span style="color:#9aa" title="此源僅匯入碳排放量，未含活動量與係數（資料轉換待補完整）">—</span>'}</td><td style="text-align:left">${(r.quantity&&Number(r.quantity)>0)?facEsc(r.quantity_unit||''):''}</td><td style="text-align:right${fmis?';background:#FFF3CD':''}" title="${facEsc((fmis?'與係數庫不一致（此筆 ef_value 與係數庫 factor_value 相對差 >0.1%）；':'')+qEfTip(tr0,fid,r))}">${S&&!r._efU?'<span style="color:var(--g)" title="各月係數不同,展開看逐月">逐月</span>':(facOf(r)==='—'&&!(r.quantity&&Number(r.quantity)>0)?'—':facOf(r))}</td><td style="text-align:right">${co2Cell(r)}</td></tr>`;};
   const mkey=r=>r.site_id+'|'+r.data_year+'|'+(r.category_id||'')+'|'+(r.source_name||'')+'|'+(r.equipment_name||'')+'|'+(String(r.category_id||'')==='B01-01'?(r.attr2||''):'');   /* V83-4：電力分組也分電力來源 */   // V71-3:同源不同設備各自收合
   const mg={};
   data.forEach(r=>{if(r.data_month!=null){(mg[mkey(r)]=mg[mkey(r)]||[]).push(r);}});   /* V129-182：程式檢查 04-13：分組用全部明細（原本用截到前 1500 筆的 rows，被截的組彙總列只加到有顯示的月份）；輸出仍只走前 1500 筆 */
@@ -7234,7 +7253,7 @@ async function runQuery(){
     const sq=g.reduce((s,x)=>s+(Number(x.quantity)||0),0), sc=g.reduce((s,x)=>s+(Number(x.co2e_draft)||0),0);
     const efU=g[0].ef_value!=null&&g.every(x=>String(x.ef_value)===String(g[0].ef_value));
     const fidU=g.every(x=>String(x.factor_id||'')===String(g[0].factor_id||''));
-    h+=rowHtml(Object.assign({},g[0],{quantity:sq,co2e_draft:Math.round(sc*1e4)/1e4,co2e_location:null,ef_value:efU?g[0].ef_value:null,factor_id:(efU&&fidU)?g[0].factor_id:null,_n:new Set(g.map(x=>x.data_month)).size,_efU:efU}),'sum',gid);   /* V129-182：程式檢查 04-13：「N個月」數不重複的月份（原本數筆數，同月兩筆會多算一個月） */
+    h+=rowHtml(Object.assign({},g[0],{quantity:sq,co2e_draft:Math.round(sc*1e4)/1e4,co2e_location:null,ef_value:efU?g[0].ef_value:null,factor_id:(efU&&fidU)?g[0].factor_id:null,_n:new Set(g.map(x=>x.data_month)).size,_efU:efU,_fa:AM?qAmtSum(g):undefined}),'sum',gid);   /* V129-182：程式檢查 04-13：「N個月」數不重複的月份（原本數筆數，同月兩筆會多算一個月） */
     g.forEach(x=>h+=rowHtml(Object.assign({},x,{_pu:efU&&fidU}),'child',gid));   /* V85-11：組內係數與條目一致→月列係數代號顯示〃 */
     return;
    }
@@ -8868,6 +8887,10 @@ function wPat(x){   // 清冊這張帳單的天數算法（少算 1 天＝用「
   if(ok(b*w.kd/(w.bd-1))||ok(b*(w.kd-1)/(w.bd-1))||ok(b*(w.kd-1)/w.bd))return '（清冊天數用「迄日−起日」，少算 1 天）'; return ''; }
 function fuelDeclTip(){ const s=SRC.find(x=>x.c===F.cat)||{}; return '全集團頁沒有單獨一格：這是全集團頁'+(s.sc||'')+'「'+(s.mid||'')+'」'+(F.cat==='B01-01'?'（市場基礎）':'')+'裡，'+ncText(F.cat)+' 這一份'; }
 window.fdHl=function(k,on){ document.querySelectorAll('#src_form tr[data-fdk="'+k+'"]').forEach(tr=>tr.classList.toggle('fdhl',!!on)); };
+/* V129-190：已申報年度燃料、電登錄頁「顯示金額欄」（使用者 261210「金額做一個折疊展開，免得影響原有頁面寬度」「可以，用勾選」） */
+const FD_AMT_CATS=new Set(['A01-01','A01-02','A01-03','A02-01','A02-02','B01-01']);   /* ESG 要費用的燃料、電；資料庫有金額的燃料電類別也就是這 6 類（261210 查） */
+function fdAmtOn(){ try{ return localStorage.getItem('ghg_fd_amt')==='1'; }catch(e){ return false; } }
+window.fdAmtTog=function(cb){ try{ localStorage.setItem('ghg_fd_amt',cb.checked?'1':'0'); }catch(e){} fuelRender(); };
 window.fuelDTg=function(gi){ const b=blocks()[gi]; if(!b)return; F.dopen=F.dopen||{}; F.dopen[b.name]=!F.dopen[b.name]; fuelRender(); };
 function fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg){   /* V129-74：已申報年度（2022–2025）＝上表 ① 系統算（係數庫該年、照正確方式）＋下表「② 收割數字怎麼來」（清冊列＋收割原值）；兩表同一組欄寬（使用者 261030「上下表欄位一樣要上下位置一樣」）、同一台設備游標一起亮；係數都能點（fvA）。使用者 261030 選示意方案 B-1 */
   const C=cfg(); F.dopen=F.dopen||{};
@@ -8917,13 +8940,25 @@ function fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg){   /* V129-74：�
   if(dMs)items.push([nMs+' 列清冊沒有這一列（收集表有、清冊沒算，存 0）',dMs]);
   if(dQ)items.push([nQ+' 列換算用量跟存的用量不同（系統照記錄值 × 換算率）',dQ]);
   const G=F.fGrp||{}; const gOK=!G.err&&G.g!=null;
+  /* V129-190：已申報年度顯示金額（使用者 261210「資料登錄頁也要看的到…2024~2025 有金額的要呈現，但不要影響原有…已經申報的資料」「放在前面會不會比較好?」）：
+     天然氣、柴油兩類、LPG、汽油、外購電力 6 類 2022～2025 都有「顯示金額欄」勾選，勾了在設備和使用量中間出「原幣金額、幣別、稅別」三欄（沒抓到＝空白）；金額照查詢匯出同一支 qxFee 取；只顯示、不寫資料庫；下表同位置留空白 */
+  B.forEach(o=>o.X.forEach(x=>{ x.fa=(typeof qxFee==='function')?qxFee(x.r):null; }));
+  const FEEOK=FD_AMT_CATS.has(F.cat), SA=FEEOK&&fdAmtOn();   /* 使用者 261210：ESG 要費用的 6 類不分年度格式一樣、沒抓到就空白；用「顯示金額欄」勾選展開，預設收起＝畫面跟原本一樣 */
+  const faHas=x=>!!(x.fa&&x.fa.amt!=null), faTax=x=>x.e['稅別']||'未查';
+  const aTd=xs=>{ if(!SA)return ''; const fs=xs.filter(faHas); if(!fs.length)return '<td></td><td></td><td></td>';
+    const cs=new Set(fs.map(x=>x.fa.curTxt||'')); if(cs.size>1)return '<td style="text-align:left" title="各列幣別不同，展開看各月">依列</td><td></td><td></td>';
+    const ts=new Set(fs.map(faTax)), tip=fs.length<xs.length?(xs.length-fs.length)+' 列沒有金額':'';
+    return '<td'+(tip?' title="'+esc(tip)+'"':'')+'>'+nf(fs.reduce((a,x)=>a+x.fa.amt,0),2)+'</td><td style="text-align:left">'+esc(fs[0].fa.curTxt||'')+'</td><td style="text-align:left">'+esc(ts.size===1?[...ts][0]:'依列')+'</td>'; };
+  const aRow=x=>{ if(!SA)return ''; if(!faHas(x))return '<td></td><td></td><td></td>'; const mb=String(x.e['金額備註']||'').trim(), tip=(x.fa.notes||[]).concat(mb?[mb]:[]).join('；');
+    return '<td'+(tip?' title="'+esc(tip)+'"':'')+'>'+nf(x.fa.amt,2)+'</td><td style="text-align:left">'+esc(x.fa.curTxt||'')+'</td><td style="text-align:left">'+esc(faTax(x))+'</td>'; };
+  const aBlank=SA?'<td></td><td></td><td></td>':'';
   let h=entryDeclBox({yr:F.year,q1:q1,S:SS,grp:F.fGrp,items:items,note:!!F.note,big:true,cellTip:fuelDeclTip(),
     q1tip:'用量 × 係數庫 '+code()+' 該年係數（照正確方式算；已申報年度不照清冊記錄的係數）'+(nfb?'；'+nfb+' 列係數庫算不出，照存的數':''),
     foot:nfb?'<div class="fmini" style="color:#7a8f84">'+nfb+' 列係數庫算不出（沒有條目或單位對不上），照存的數，格子標「照存的數」。</div>':''});
   if(!BL.length)return h+'<div class="msg" style="margin:10px 12px">此廠此年沒有資料。</div>';
   // 欄寬：上下兩表同一組
-  const NG=GC.length, Wq=12, Wk=12, Wg=9, Wt=12, Wl=showLoc?11:0, Wz=12; const W0=100-(Wq+Wk+NG*Wg+Wt+Wl+Wz);   // 名稱欄拿剩下的寬度
-  const CG='<colgroup><col style="width:'+W0+'%"><col style="width:'+Wq+'%"><col style="width:'+Wk+'%">'+GC.map(()=>'<col style="width:'+Wg+'%">').join('')+'<col style="width:'+Wt+'%">'+(showLoc?'<col style="width:'+Wl+'%">':'')+'<col style="width:'+Wz+'%"></colgroup>';
+  const NG=GC.length, Wq=SA?10:12, Wk=SA?11:12, Wg=SA?7.5:9, Wt=SA?10:12, Wl=showLoc?(SA?9:11):0, Wz=SA?7:12, Wa=SA?9:0, Wc=SA?5:0, Wx=SA?7:0; const W0=100-(Wq+Wk+NG*Wg+Wt+Wl+Wz+Wa+Wc+Wx);   /* V129-190：有金額欄時其他欄收窄；稅別最長「表頭沒寫」4 字，給 7% */   // 名稱欄拿剩下的寬度
+  const CG='<colgroup><col style="width:'+W0+'%">'+(SA?'<col style="width:'+Wa+'%"><col style="width:'+Wc+'%"><col style="width:'+Wx+'%">':'')+'<col style="width:'+Wq+'%"><col style="width:'+Wk+'%">'+GC.map(()=>'<col style="width:'+Wg+'%">').join('')+'<col style="width:'+Wt+'%">'+(showLoc?'<col style="width:'+Wl+'%">':'')+'<col style="width:'+Wz+'%"></colgroup>';
   const uL=normU(C.def), sm=t=>'<br><span class="fmini" style="font-weight:400">'+t+'</span>';
   const qH=(C.qLabel||'使用量')+(String(C.qLabel||'').indexOf(uL)>=0?'':sm(esc(uL))), kH=t=>t+' EF'+sm('kgCO₂e／'+esc(uL));
   const no=i=>'<span style="display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--p);color:#fff;font-size:11px;text-align:center;margin-right:5px">'+(i+1)+'</span>';
@@ -8931,27 +8966,27 @@ function fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg){   /* V129-74：�
   const qc=(v,u)=>nf(v,4)+(normU(u)!==uL?' <span class="fmini">'+esc(normU(u))+'</span>':'');
   h+='<style>#s101wrap table.fdt{width:100%;table-layout:fixed;border-collapse:collapse}#s101wrap table.fdt th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.fdt td,#s101wrap table.fdt th{overflow:hidden;text-overflow:ellipsis}#s101wrap table.fdt td.tl{white-space:normal}#s101wrap table.fdt td.x{background:#fde7b8;color:#7a4b00;font-weight:700}#s101wrap table.fdt tr.fdhl td{background:#fff3bf!important}#s101wrap table.fdt tr.fdtot td{font-weight:700;background:#eef4f0;border-top:1px solid #cfdcd5}#s101wrap table.fdt tr.fdadj td{background:#fff7e3}#s101wrap .fdh{margin:10px 0 3px;font-size:13.5px;font-weight:700;color:var(--d)}#s101wrap .fdh span{font-weight:400;font-size:12px;color:#5f7268}#s101wrap .fdh.fdup{background:#E7F4EC;border-left:5px solid #2F9A63;border-radius:4px;padding:5px 10px;color:#1E6B43}#s101wrap .fdh.fddn{background:#E6EFFA;border-left:5px solid #2B6CB0;border-radius:4px;padding:5px 10px;color:#2B5B9A;margin-top:24px;position:relative}#s101wrap .fdh.fddn::before{content:"";position:absolute;left:0;right:0;top:-13px;border-top:2px dashed #b9c8c0}</style>';
   // 上表
-  h+='<div class="fdwrap"><div class="fdh fdup">上表　① 系統算 <span>用量 × 係數庫係數（'+esc(code())+'）</span></div><table class="fdt" id="fd_up">'+CG
-    +'<tr class="cols fhd" style="background:#fafcfb"><th class="tl">'+(C.elec?'電號':(C.water?'水號':'設備'))+' ／ 月</th><th>'+qH+'</th><th>'+kH('係數')+'</th>'+GC.map(g=>'<th class="R">'+gn(g)+' 碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span></th>').join('')+'<th class="R">碳排放量'+sm('Emissions')+sm('tCO₂e')+sm('① 系統算'+(showLoc?'·市場基礎':''))+'</th>'+(showLoc?'<th class="R">位置基礎 t'+sm('不比對')+'</th>':'')+'<th style="text-align:left">對到下表</th></tr>';
+  h+='<div class="fdwrap"><div class="fdh fdup">上表　① 系統算 <span>用量 × 係數庫係數（'+esc(code())+'）</span>'+(FEEOK?'<label style="float:right;font-weight:700;font-size:13px;color:var(--d);cursor:pointer;margin:0" title="勾了在設備和使用量中間展開「原幣金額、幣別、稅別」三欄（沒抓到金額＝空白）；記住這台瀏覽器上次的選擇；只顯示、不改資料"><input type="checkbox" '+(SA?'checked ':'')+'onchange="fdAmtTog(this)" style="width:auto;margin:0 4px 0 0;vertical-align:middle">顯示金額欄</label>':'')+'</div><table class="fdt" id="fd_up">'+CG
+    +'<tr class="cols fhd" style="background:#fafcfb"><th class="tl">'+(C.elec?'電號':(C.water?'水號':'設備'))+' ／ 月</th>'+(SA?'<th>原幣金額</th><th style="text-align:left">幣別</th><th style="text-align:left">稅別</th>':'')+'<th>'+qH+'</th><th>'+kH('係數')+'</th>'+GC.map(g=>'<th class="R">'+gn(g)+' 碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span></th>').join('')+'<th class="R">碳排放量'+sm('Emissions')+sm('tCO₂e')+sm('① 系統算'+(showLoc?'·市場基礎':''))+'</th>'+(showLoc?'<th class="R">位置基礎 t'+sm('不比對')+'</th>':'')+'<th style="text-align:left">對到下表</th></tr>';
   let T1=0,TQ=0; const TG={}; GC.forEach(g=>TG[g]=0); let TL=0;
   B.forEach((o,i)=>{ const b=o.b, op=!!F.dopen[b.name]; T1+=o.t; TQ+=o.qs; GC.forEach(g=>{ TG[g]+=o.tG[g]||0; }); TL+=o.loc||0;
     h+='<tr'+hv('b'+i)+' style="cursor:pointer;font-weight:700" title="點一下展開／收起各月" onclick="fuelDTg('+o.gi+')"><td class="tl"><span style="display:inline-block;width:12px;color:var(--p)">'+(op?'▾':'▸')+'</span>'+no(i)+bLabel(b.name)+' <span class="fmini" style="font-weight:400">'+MODE_NAME[b.mode]+(b.mode==='m'?' '+o.D.length+' 筆':'')+'</span>'+(o.nfb?' <span class="fmini" style="color:#b8860b;font-weight:400">'+o.nfb+' 列照存的數</span>':'')+'</td>'
-      +'<td>'+qc(o.qv,o.unit)+'</td><td>'+(o.kTxt==='—'||o.kTxt==='依列'?o.kTxt:fvA(o.kFid,o.kTxt))+'</td>'+GC.map(g=>'<td class="R">'+(o.tG[g]==null?'—':nf(o.tG[g],4))+'</td>').join('')+'<td class="R"><b>'+nf(o.t,4)+'</b></td>'+(showLoc?'<td class="R">'+(o.loc==null?'—':nf(o.loc,4))+'</td>':'')+'<td class="fmini" style="text-align:left">↓ 下表 '+(i+1)+'</td></tr>';
-    if(op)o.D.forEach(x=>{ const r=x.r; h+='<tr'+hv('b'+i)+'><td class="tl" style="padding-left:40px">'+(r.data_month!=null?r.data_month+' 月':'全年')+(x.miss?' <span class="fmini" style="color:#b8860b" title="'+esc(x.e['清冊沒有這一列'])+'">清冊沒有</span>':'')+'</td><td>'+qc(x.qv,x.ru)+'</td><td>'+(x.ok?fvA(lfid,k10(x.kU*1000)):'—')+'</td>'+GC.map(g=>'<td class="R">'+(x.tG[g]==null?'—':nf(x.tG[g],4))+'</td>').join('')+'<td class="R">'+nf(x.t,4)+(x.ok?'':' <span class="fmini" style="color:#b8860b">照存的數</span>')+'</td>'+(showLoc?'<td class="R">'+(x.loc==null?'—':nf(x.loc,4))+'</td>':'')+'<td></td></tr>'; }); });
-  h+='<tr class="fdtot"><td class="tl">合計 ＝ ①</td><td>'+nf(TQ,4)+'</td><td></td>'+GC.map(g=>'<td class="R">'+nf(TG[g],4)+'</td>').join('')+'<td class="R">'+nf(T1,4)+'</td>'+(showLoc?'<td class="R">'+nf(TL,4)+'</td>':'')+'<td></td></tr></table></div>';   // 標題跟表包在一起，頁首折疊程式才不會把標題收進「算法說明」
+      +aTd(o.X)+'<td>'+qc(o.qv,o.unit)+'</td><td>'+(o.kTxt==='—'||o.kTxt==='依列'?o.kTxt:fvA(o.kFid,o.kTxt))+'</td>'+GC.map(g=>'<td class="R">'+(o.tG[g]==null?'—':nf(o.tG[g],4))+'</td>').join('')+'<td class="R"><b>'+nf(o.t,4)+'</b></td>'+(showLoc?'<td class="R">'+(o.loc==null?'—':nf(o.loc,4))+'</td>':'')+'<td class="fmini" style="text-align:left">↓ 下表 '+(i+1)+'</td></tr>';
+    if(op)o.D.forEach(x=>{ const r=x.r; h+='<tr'+hv('b'+i)+'><td class="tl" style="padding-left:40px">'+(r.data_month!=null?r.data_month+' 月':'全年')+(x.miss?' <span class="fmini" style="color:#b8860b" title="'+esc(x.e['清冊沒有這一列'])+'">清冊沒有</span>':'')+'</td>'+aRow(x)+'<td>'+qc(x.qv,x.ru)+'</td><td>'+(x.ok?fvA(lfid,k10(x.kU*1000)):'—')+'</td>'+GC.map(g=>'<td class="R">'+(x.tG[g]==null?'—':nf(x.tG[g],4))+'</td>').join('')+'<td class="R">'+nf(x.t,4)+(x.ok?'':' <span class="fmini" style="color:#b8860b">照存的數</span>')+'</td>'+(showLoc?'<td class="R">'+(x.loc==null?'—':nf(x.loc,4))+'</td>':'')+'<td></td></tr>'; }); });
+  h+='<tr class="fdtot"><td class="tl">合計 ＝ ①</td>'+aTd(B.reduce((a,o)=>a.concat(o.X),[]))+'<td>'+nf(TQ,4)+'</td><td></td>'+GC.map(g=>'<td class="R">'+nf(TG[g],4)+'</td>').join('')+'<td class="R">'+nf(T1,4)+'</td>'+(showLoc?'<td class="R">'+nf(TL,4)+'</td>':'')+'<td></td></tr></table></div>';   // 標題跟表包在一起，頁首折疊程式才不會把標題收進「算法說明」
   // 下表
   h+='<div class="fdwrap"><div class="fdh fddn">下表　② 收割數字怎麼來 <span>清冊收割進來的列，照清冊記錄的係數'+(gOK&&G.hv!=null?'；全集團頁換回當初收割的數字':'')+'</span></div><table class="fdt" id="fd_dn">'+CG
-    +'<tr class="cols fhd" style="background:#fafcfb"><th class="tl">'+(C.elec?'電號':(C.water?'水號':'設備'))+'</th><th>'+qH+'</th><th>'+kH('清冊係數')+'</th>'+GC.map(g=>'<th class="R">'+gn(g)+' 碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span></th>').join('')+'<th class="R">碳排放量'+sm('Emissions')+sm('tCO₂e')+sm('② 存的數')+'</th>'+(showLoc?'<th class="R">位置基礎 t'+sm('存的數')+'</th>':'')+'<th class="R">跟上表差</th></tr>';
+    +'<tr class="cols fhd" style="background:#fafcfb"><th class="tl">'+(C.elec?'電號':(C.water?'水號':'設備'))+'</th>'+(SA?'<th></th><th></th><th></th>':'')+'<th>'+qH+'</th><th>'+kH('清冊係數')+'</th>'+GC.map(g=>'<th class="R">'+gn(g)+' 碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span></th>').join('')+'<th class="R">碳排放量'+sm('Emissions')+sm('tCO₂e')+sm('② 存的數')+'</th>'+(showLoc?'<th class="R">位置基礎 t'+sm('存的數')+'</th>':'')+'<th class="R">跟上表差</th></tr>';
   let T2=0,T2L=0; const RG={}; GC.forEach(g=>RG[g]=0);
   B.forEach((o,i)=>{ const b=o.b; T2+=o.S; T2L+=o.Sl||0; GC.forEach(g=>{ RG[g]+=o.rG[g]||0; }); const dd=o.t-o.S;
-    h+='<tr'+hv('b'+i)+'><td class="tl">'+no(i)+bLabel(b.name)+' <span class="fmini">'+o.n+' 列'+(o.nRec<o.n?'（'+(o.n-o.nRec)+' 列沒記係數）':'')+'</span></td><td>'+qc(o.qs,o.unit)+'</td>'
+    h+='<tr'+hv('b'+i)+'><td class="tl">'+no(i)+bLabel(b.name)+' <span class="fmini">'+o.n+' 列'+(o.nRec<o.n?'（'+(o.n-o.nRec)+' 列沒記係數）':'')+'</span></td>'+aBlank+'<td>'+qc(o.qs,o.unit)+'</td>'
       +'<td'+(o.kDiff&&o.rTxt!=='—'?' class="x"':'')+'>'+(o.rTxt==='—'||o.rTxt==='依列'?o.rTxt:fvA(o.rFid,o.rTxt))+'</td>'
       +GC.map(g=>{ const a=o.rG[g], c=o.tG[g]; return '<td class="R'+(a!=null&&c!=null&&Math.abs(a-c)>=0.00005?' x':'')+'">'+(a==null?'—':nf(a,4))+'</td>'; }).join('')
       +'<td class="R'+(Math.abs(dd)>=0.00005?' x':'')+'"><b>'+nf(o.S,4)+'</b></td>'+(showLoc?'<td class="R">'+(o.Sl==null?'—':nf(o.Sl,4))+'</td>':'')+'<td class="R'+(Math.abs(dd)>=0.00005?' x':'')+'">'+(Math.abs(dd)<0.00005?'0.0000':sg(dd))+'</td></tr>'; });
   const adj=gOK?G.g-T2:0;
-  if(gOK&&Math.abs(adj)>=0.00005)h+='<tr class="fdadj"'+hv('adj')+'><td class="tl" colspan="'+(3+NG)+'">換回當初收割的數字：全集團頁用收割原值 '+nf(G.hv!=null?G.hv:G.g,4)+' t'+(F.note?'（原因看頁首「⚠ 差異說明」）':'')+'</td><td class="R x">'+sg(adj)+'</td>'+(showLoc?'<td></td>':'')+'<td class="R x">'+sg(-adj)+'</td></tr>';
+  if(gOK&&Math.abs(adj)>=0.00005)h+='<tr class="fdadj"'+hv('adj')+'><td class="tl" colspan="'+(3+NG+(SA?3:0))+'">換回當初收割的數字：全集團頁用收割原值 '+nf(G.hv!=null?G.hv:G.g,4)+' t'+(F.note?'（原因看頁首「⚠ 差異說明」）':'')+'</td><td class="R x">'+sg(adj)+'</td>'+(showLoc?'<td></td>':'')+'<td class="R x">'+sg(-adj)+'</td></tr>';
   const rx=v=>+nf(v,4).replace(/,/g,'');
-  h+='<tr class="fdtot"><td class="tl">合計 ＝ ②</td><td>'+nf(B.reduce((a,o)=>a+o.qs,0),4)+'</td><td></td>'+GC.map(g=>'<td class="R">'+nf(RG[g],4)+'</td>').join('')+'<td class="R">'+(gOK?nf(G.g,4):nf(T2,4)+' <span class="fmini">（② 讀不到，這是存的數）</span>')+'</td>'+(showLoc?'<td class="R">'+nf(T2L,4)+'</td>':'')+'<td class="R">'+(gOK?sg(+(rx(T1)-rx(G.g)).toFixed(4)+0):'—')+'</td></tr></table>';
+  h+='<tr class="fdtot"><td class="tl">合計 ＝ ②</td>'+aBlank+'<td>'+nf(B.reduce((a,o)=>a+o.qs,0),4)+'</td><td></td>'+GC.map(g=>'<td class="R">'+nf(RG[g],4)+'</td>').join('')+'<td class="R">'+(gOK?nf(G.g,4):nf(T2,4)+' <span class="fmini">（② 讀不到，這是存的數）</span>')+'</td>'+(showLoc?'<td class="R">'+nf(T2L,4)+'</td>':'')+'<td class="R">'+(gOK?sg(+(rx(T1)-rx(G.g)).toFixed(4)+0):'—')+'</td></tr></table>';
   h+='<div class="fmini" style="margin:3px 0 6px;color:#5f7268">游標移到任一列，上下表同一台設備一起亮；點上表設備列展開各月。橘底＝跟上表不一樣；「跟上表差」＝上表減下表，加起來＝差額。'+(NG?'下表各氣體碳排是用清冊記錄的係數拆出來的，清冊只存每列合計。':'')+'點係數一下看係數代號、點兩下跳到係數庫那一條。</div></div>';
   return h; }
 function wEfT(r){   /* V129-171：這一列自己的係數（extra.gases ef×gwp），換成每 m³ 幾 t；單位認不得回 null */
