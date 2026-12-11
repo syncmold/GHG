@@ -345,7 +345,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-193</b> · 2026/12/11</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-194</b> · 2026/12/11</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -18292,8 +18292,8 @@ const QX_CUR={CNY:'人民幣',TWD:'台幣',THB:'泰銖',VND:'越南盾',USD:'美
 const QX_CTRY={CN:'CNY',TW:'TWD',TH:'THB',VN:'VND',US:'USD',MY:'MYR',SG:'SGD'};   /* 廠區國家 → 預設幣別（跟登錄頁 CUR 同一套；自己帶一份，不靠別段程式） */
 const QX_ALIAS=[['CNY',/^(CNY|RMB|人民幣|人民币)/i],['TWD',/^(TWD|NTD|NT\$|台幣|臺幣|新台幣|新臺幣)/i],['THB',/^(THB|泰銖|泰铢)/i],['VND',/^(VND|越南盾)/i],['USD',/^(USD|US\$|美金|美元)/i],['MYR',/^(MYR|馬幣|令吉)/i],['SGD',/^(SGD|新幣|新加坡幣)/i]];
 const QX_COLS={
-  det:[['site','廠區',1],['year','年',1],['m','月',1],['cat','類別',1],['src','項目',1],['eq','設備／電號',1],['es','電力來源',1],['use','使用設備',1],['q','活動量',1],['u','單位',1],['dens','密度（公噸／公升）',1],['ton','換算後公噸',1],['ef','係數（合成當量）',1],['efu','係數單位',1],['amt','原幣金額',1],['cur','幣別',1],['cv','換算金額',1],['tax','稅別',1],['ast','金額狀態',1],['co','碳排放量 tCO₂e',0],['note','備註',1]],
-  sum:[['site','廠區',1],['year','年度',1],['cat','類別',1],['n','筆數',1],['q','用量合計',1],['u','單位',1],['amt','原幣金額合計',1],['cur','幣別',1],['cv','換算金額',1],['tax','稅別',1],['noAmt','有用量沒填金額筆數',1],['pend','單據待補筆數',1],['co','碳排放量合計 tCO₂e',0],['note','備註',1]],
+  det:[['site','廠區',1],['year','年',1],['m','月',1],['cat','類別',1],['src','項目',1],['eq','設備／電號',1],['es','電力來源',1],['use','使用設備',1],['q','活動量',1],['u','單位',1],['dens','密度（公噸／公升）',1],['ton','換算後公噸',1],['ef','係數（合成當量）',1],['efu','係數單位',1],['amt','原幣金額',1],['cur','幣別',1],['cv','換算金額',1],['tax','稅別',1],['ast','金額狀態',1],['co','碳排放量 tCO₂e',1],['note','備註',1]],   /* V129-194（使用者 261211「預設勾」）：碳排放量欄預設勾 */
+  sum:[['site','廠區',1],['year','年度',1],['cat','類別',1],['n','筆數',1],['q','用量合計',1],['u','單位',1],['amt','原幣金額合計',1],['cur','幣別',1],['cv','換算金額',1],['tax','稅別',1],['noAmt','有用量沒填金額筆數',1],['pend','單據待補筆數',1],['co','碳排放量合計 tCO₂e',1],['note','備註',1]],
   comp:[['site','廠區',1],['year','年',1],['m','月',1],['cat','類別',1],['src','項目',1],['eq','設備／電號',1],['part','組成',1],['q','活動量',1],['u','單位',1],['ef','係數',1],['efu','係數單位',1],['amt','原幣金額',1],['cur','幣別',1],['co','碳排放量 tCO₂e',1]]};   /* V129-193「組成」頁（使用者 261211「要，加這張組成工作表」）：欄位固定 */
 const QX_NUM={n:0,q:4,amt:2,cv:2,noAmt:0,pend:0,co:4,dens:10,ton:7,ef:10};   /* V129-191：密度、係數 10 位（GHG 係數位數）；換算後公噸 7 位（存的值最多 7 位） */   /* 數字欄＝小數位數（活動量 4 位、金額 2 位：V129-169 位數表） */
 let QX=null;
@@ -18385,9 +18385,10 @@ function qxLoad(){ let s=null; try{ s=JSON.parse(localStorage.getItem('ghg_qx_v1
   ['det','sum','comp'].forEach(m=>{ const sv=(s&&s.cols&&Array.isArray(s.cols[m]))?s.cols[m].filter(x=>Array.isArray(x)&&QX_COLS[m].some(c=>c[0]===x[0])).map(x=>[x[0],x[1]?1:0]):[];
     QX_COLS[m].forEach((c,i)=>{ if(sv.some(x=>x[0]===c[0]))return; let at=sv.length; for(let j=i-1;j>=0;j--){ const k=sv.findIndex(x=>x[0]===QX_COLS[m][j][0]); if(k>=0){ at=k+1; break; } } sv.splice(at,0,[c[0],c[2]]); }); d.cols[m]=sv; });   /* V129-191：新欄插在原本前一欄後面（存過欄位設定的人也是），不是排到最後 */
   if(s){ if(s.pg&&typeof s.pg==='object')d.pg={sum:s.pg.sum?1:0,det:s.pg.det?1:0,comp:s.pg.comp?1:0}; else if(s.md==='det'||s.md==='sum')d.pg={sum:s.md==='sum'?1:0,det:s.md==='det'?1:0,comp:0};
-    if(s.sub===0||s.sub===1)d.sub=s.sub; if(s.cur==='USD'||s.cur==='TWD')d.cur=s.cur; if(s.by&&typeof s.by==='object')['site','year','cat'].forEach(k=>{ if(k in s.by)d.by[k]=s.by[k]?1:0; }); }
+    if(s.sub===0||s.sub===1)d.sub=s.sub; if(s.cur==='USD'||s.cur==='TWD')d.cur=s.cur; if(s.by&&typeof s.by==='object')['site','year','cat'].forEach(k=>{ if(k in s.by)d.by[k]=s.by[k]?1:0; });
+    if(!s.co1)['det','sum'].forEach(m=>{ const c=d.cols[m].find(x=>x[0]==='co'); if(c)c[1]=1; }); }   /* V129-194：以前存的設定裡碳排欄「沒勾」是照舊預設帶的，不是自己取消的 → 改勾一次；存檔有 co1 記號之後就照存的 */
   return d; }
-function qxSave(){ try{ localStorage.setItem('ghg_qx_v1',JSON.stringify({pg:QX.pg,sub:QX.sub,cur:QX.cur,by:QX.by,cols:QX.cols})); }catch(e){} }
+function qxSave(){ try{ localStorage.setItem('ghg_qx_v1',JSON.stringify({pg:QX.pg,sub:QX.sub,cur:QX.cur,by:QX.by,cols:QX.cols,co1:1})); }catch(e){} }
 const QX_HBR={cv:1,amt:'原幣金額',noAmt:'有用量沒填',co:'碳排放量',dens:'密度',ef:'係數'};
 const QX_PG=[['sum','彙總'],['det','明細'],['comp','組成']];
 const QX_LABK=new Set(['site','year','m','cat','src','eq','part']);   /* 合計列這幾欄留空，只在第一個文字欄寫「○○ 合計」 */
