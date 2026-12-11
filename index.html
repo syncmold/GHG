@@ -19,6 +19,29 @@ header .s{font-size:11.5px;color:var(--g);margin-top:0;flex:1;min-width:260px}
 .card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 .fld{flex:1;min-width:130px}
+/* V129-192：查詢篩選複選下拉（使用者 261211「可以，照示意做」） */
+.qmf{position:relative}
+.qdd{border:1px solid #d6e0db;border-radius:8px;padding:8px 26px 8px 10px;font-size:14px;background:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;text-align:left;user-select:none}
+.qdd::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--g);font-size:12px}
+.qdd:focus{outline:none;border-color:var(--p)}
+.qdd.on{border-color:var(--p);box-shadow:0 0 0 2px #cfe9dd}
+.qpop{display:none;position:absolute;z-index:60;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #cfd8d3;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px 8px;min-width:100%;width:max-content;max-width:440px;max-height:min(540px,62vh);overflow-y:auto;overflow-x:hidden;text-align:left;box-sizing:border-box}
+.qpop.open{display:block}
+.qpop.rt{left:auto;right:0}
+.qpop .qops{display:flex;gap:6px;margin-bottom:4px}
+.qpop .qops button{flex:1;font-size:12px;font-weight:400;padding:3px 6px;border:1px solid #cfd8d3;background:#f4f7f5;color:var(--d);border-radius:4px}
+.qpop .qops button:hover{background:#e6efe9}
+.qpop label.qit{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:#1f2a24;white-space:normal;padding:2px 0;margin:0;cursor:pointer;line-height:1.45;text-align:left}
+.qpop label.qit input{width:auto;margin:3px 0 0;padding:0;flex:0 0 auto}
+.qpop label.qit.nd{color:#b3bdb7;cursor:default}
+.qpop .qgrp{font-weight:700;color:var(--d);margin-top:5px;cursor:pointer;font-size:13px;text-align:left}
+.qpop .qgrp:hover{text-decoration:underline}
+.qpop .qnote{font-size:12px;color:var(--g);text-align:left}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--g)}
+.qchip{background:#eef6f1;border:1px solid #cfe3d8;border-radius:12px;padding:0 9px;color:#1f2a24}
+button.qpreset{border:1px dashed var(--p);background:#fff;color:var(--d);border-radius:6px;padding:3px 10px;font-size:13px;font-weight:400}
+button.qpreset:hover{background:#eef6f1}
+@media (max-width:768px){ .qpop{max-width:calc(100vw - 24px)} .qpop label.qit{padding:6px 0;min-height:44px;align-items:center;box-sizing:border-box} .qpop label.qit input{margin:0;width:18px;height:18px} .qpop .qops button{padding:8px 6px} .qpop .qgrp{padding:6px 0} button.qpreset{padding:8px 10px} }
 label{display:block;font-size:12px;color:var(--g);margin-bottom:3px}
 select,input{width:100%;padding:8px 10px;border:1px solid #d6e0db;border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
 select:focus,input:focus{outline:none;border-color:var(--p)}
@@ -318,7 +341,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-191</b> · 2026/12/11</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-192</b> · 2026/12/11</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -437,18 +460,20 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
   <div id="query" class="card">
     <div class="row">
       <div class="fld" style="min-width:220px;max-width:300px"><label>🔍 關鍵字（任意字·空白＝同時符合）</label><input id="q_kw" placeholder="排放源 / 代號 / 供應商 / 材質…" onkeydown="if(event.key==='Enter')runQuery()"></div>
-      <div class="fld"><label>廠區</label><select id="q_site" onchange="qCascade()"><option value="">全部</option></select></div>
-      <div class="fld"><label>年度</label><select id="q_year" onchange="qCascade()"><option value="">全部</option></select></div>
-      <div class="fld"><label>月份</label><select id="q_month" onchange="qCascade()"><option value="">全部</option></select></div>
-      <div class="fld"><label>範疇</label><select id="q_scope" onchange="qScopeChg()"><option value="">全部</option><option value="1">範疇一（Scope 1）</option><option value="2">範疇二（Scope 2）</option><option value="3">範疇三（Scope 3）</option></select></div>
-      <div class="fld"><label>類別</label><select id="q_catg" onchange="qCatgChg()"><option value="">全部</option></select></div>
-      <div class="fld"><label>子類別</label><select id="q_cat" onchange="qCascade()"><option value="">全部</option></select></div>
+      <div class="fld qmf" id="qf_site"><label>廠區</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('site',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('site',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
+      <div class="fld qmf" id="qf_year"><label>年度</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('year',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('year',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
+      <div class="fld qmf" id="qf_month"><label>月份</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('month',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('month',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
+      <div class="fld qmf" id="qf_scope"><label>範疇</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('scope',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('scope',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
+      <div class="fld qmf" id="qf_catg"><label>類別</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('catg',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('catg',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
+      <div class="fld qmf" id="qf_cat"><label>子類別</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('cat',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('cat',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
       <div class="fld" style="flex:0"><button onclick="runQuery()">查詢</button></div><div class="fld" style="flex:0;align-self:end;padding-bottom:6px"><label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-weight:700;margin:0" title="勾了查詢結果在「活動量」前面多「原幣金額、幣別」兩欄；記住這台瀏覽器上次的選擇；匯出 Excel 照匯出視窗的欄位勾選，不受這個影響"><input type="checkbox" id="q_amt" onchange="qAmtTog(this)" style="width:auto;margin:0"> 顯示金額欄</label></div><script>try{document.getElementById('q_amt').checked=localStorage.getItem('ghg_q_amt')==='1';}catch(e){}</script>
       <div class="fld" style="flex:0"><button class="sec" onclick="qClear()" title="清除全部篩選條件">✕ 清除</button></div>
       <div class="fld" style="flex:0"><button class="sec" onclick="qxOpen()" title="把目前查詢結果（照上方篩選與關鍵字）匯出 Excel：明細或彙總、勾欄位、排順序、費用換算美金或台幣">📥 匯出查詢結果</button></div>
       <div class="fld" style="flex:0"><button class="sec" onclick="xpOpen()" title="選年度和廠區，下載給查證單位的盤查清冊 Excel（重點、彙總、逐筆明細含公式、係數表、匯率表）">📥 匯出盤查清冊</button></div>
     </div>
+    <div style="font-size:12px;color:var(--g);margin-top:8px;text-align:left">常用組合：<button type="button" class="qpreset" id="q_preset" onclick="qfPreset()">ESG 能源、水、廢棄物 8 個子類別</button><span id="q_prenote" style="margin-left:8px;color:#b7791f"></span></div>
     <div class="mhide" style="font-size:12px;color:var(--g);margin-top:8px">💡 此頁為<b>明細查詢</b>（逐筆活動數據、可看計算過程）。全 16 廠明細已建置；資料量大，<b>建議先選「廠區／年度」再查</b>。上方範疇卡片為符合條件的<b>全部</b>加總。<b>點任一列 📝 可回「資料登錄」看/編該源</b>。</div>
+    <div id="q_chips" class="qchips hide"></div>
     <div id="q_kpis" class="kpis hide"></div>
     <div id="q_result"></div>
   </div>
@@ -825,14 +850,11 @@ async function ensureESRC(){
     ESRC={byCode,byOld,rules,n:data.length};
     if(document.getElementById('srcnav')&&typeof buildNav==='function'&&!curSrc)buildNav();   // 主檔到位→左樹標籤換新碼（尚未選源時才重建,不打斷操作）
     // V69-1:主檔到位→已建好的下拉標籤就地換新碼（只改顯示文字,不動選項值與目前選擇）——類別下拉在主檔載入前就先建好了,不補這步會出現「類別=1.1 固定式…、子類別=A01-01」兩層不一致
-    [['q_cat',o=>ncRow(o.value)?ncText(o.value):null],['f_cat',o=>ncOpt(o.value)],['fs_cat',o=>ncOpt(o.value)]].forEach(([id,fn])=>{
+    [['f_cat',o=>ncOpt(o.value)],['fs_cat',o=>ncOpt(o.value)]].forEach(([id,fn])=>{
       const el=document.getElementById(id); if(!el)return;
       Array.from(el.options).forEach(o=>{ if(!o.value)return; const t=fn(o); if(t)o.textContent=t; });
-      if(id==='q_cat'){   // V69-6:主檔載入前建好的子類別清單是舊碼序 → 依新碼文字重排（保留目前選值；「全部」固定第一）
-        const keep=el.value, opts=Array.from(el.options).filter(o=>o.value).sort((a,b)=>a.textContent<b.textContent?-1:a.textContent>b.textContent?1:0);
-        opts.forEach(o=>el.appendChild(o)); el.value=keep;
-      }
     });
+    try{ if(typeof qfRender==='function')qfRender(); }catch(e){}   /* V129-192：查詢頁子類別改複選，標籤每次現算，主檔到位重畫一次 */
   }catch(e){
     ESRC_ERR=true;   // 失敗不能看起來像成功：右下角明示，畫面退回類別碼
     if(!document.getElementById('esrcwarn'))document.body.insertAdjacentHTML('beforeend','<div id="esrcwarn" style="position:fixed;bottom:8px;right:12px;font-size:11px;color:#c9821e;background:#fff8e1;border:1px solid #f0d9a0;padding:4px 10px;border-radius:6px;z-index:99">排放源新碼主檔未載入，畫面顯示類別碼</div>');
@@ -2502,7 +2524,7 @@ function entryYearNote(){   /* 全站選的年度這一類沒有 → 年度旁�
     else if(t.classList.contains('ehyear')){ window.entryCurSet(null,t.value); } },true);                        /* 捕獲階段：先於各頁自己的 onchange，重畫時就讀得到新值 */
   new MutationObserver(function(){ try{ entryYearNote(); }catch(e){} }).observe(f,{childList:true,subtree:true}); })();
 function trialOptsSync(){   /* V99-2：查詢頁／全集團年度選單依權限頁開關加或移除「2099 試打」 */
-  const on=trialOpen(); ['q_year','g_year'].forEach(id=>{ const sel=document.getElementById(id); if(!sel)return; const o=[...sel.options].find(x=>x.value===String(TRIAL_Y));
+  const on=trialOpen(); ['g_year'].forEach(id=>{ const sel=document.getElementById(id); if(!sel)return;   /* V129-192：查詢頁年度改複選，選項現算；關掉試打時已勾的 2099 由下面 qCascade 收掉 */ const o=[...sel.options].find(x=>x.value===String(TRIAL_Y));
     if(on&&!o)sel.add(new Option(TRIAL_Y+' 試打',String(TRIAL_Y))); else if(!on&&o){ if(sel.value===String(TRIAL_Y))sel.value=sel.options[0].value; o.remove(); } });
   if(typeof qCascade==='function')try{qCascade();}catch(e){} }
 function trialChip(){ const fy=trialFacY(); return '<span title="試打年度：給 ESG 試用登錄畫面。係數、匯率一律用 '+fy+' 年；存下去的資料只在 '+TRIAL_Y+'，不進任何正式年度，試完由 DTO 整批刪除" style="background:#f3ecfb;color:#5e3a8c;border:1px dashed #a98bd0;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;white-space:nowrap">🧪 '+TRIAL_Y+' 試打·係數用 '+fy+'</span>'; }
@@ -2787,11 +2809,7 @@ function lgApply(){
   { const ht=tabOf('home'); if(ht){ if(homeCanSee()){ ht.style.display=''; ht.click(); } else ht.style.display='none'; } }
   if(!lgScopeAll()&&grpScopePlants().length){ const gt2=tabOf('group'); if(gt2){ gt2.click(); groupEnterScoped(); } }   /* V125-2：沒有全部廠區權限的人，一登入先看到「廠區總覽」＝最後年度、自己權限廠區的資料（使用者 261013） */   /* V125：首頁（集團碳排總覽）——跟「全集團」同一條規則；看得到的人一登入就先看到首頁 */
   setTimeout(()=>{   // 等各下拉建好再過濾
-    if(!lgScopeAll()){
-      const qs=document.getElementById('q_site');
-      if(qs){[...qs.options].forEach(o=>{if(o.value&&!lgCanSite(o.value))o.remove();});
-        if((u.scope||[]).length===1){const all=[...qs.options].find(o=>o.value===''); if(all)all.remove(); qs.value=u.scope[0];}}
-    }
+    try{ if(typeof qfSync==='function')qfSync(); }catch(e){}   /* V129-192：查詢頁廠區改複選——選項只列權限內的廠；只有一個廠的人固定勾那一個（原本＝刪掉別廠與「全部」選項） */
     if(u.role!=='admin'){const b=document.getElementById('permbadge'); if(b)b.style.display='none'; const bar=document.getElementById('permalert'); if(bar)bar.style.display='none';}
   },1800);
 }
@@ -6987,35 +7005,113 @@ function facMismatch(r){
 
 // V27:查詢「類別→子類別」連動——類別=導覽樹中層(mid)，子類=該類底下子項(與資料登錄同一套 SRC 定義)
 const QMIDS=(()=>{const o=[],seen={};SRC.forEach(s=>{if(!seen[s.mid]){seen[s.mid]={mid:s.mid,leaves:[]};o.push(seen[s.mid]);}seen[s.mid].leaves.push({c:s.c,name:s.name});});return o.sort((a,b)=>a.mid<b.mid?-1:a.mid>b.mid?1:0);})();   // V30:依 mid 字典序排(1.1..1.5,2.1,2.2,C01..C15),修 1.5 曾排到2.x後
-function qCatgChg(){
-  const sel=document.getElementById('q_cat'); sel.innerHTML='<option value="">全部</option>';
-  const g=QMIDS.find(x=>x.mid===document.getElementById('q_catg').value);
-  const lab=l=>ncRow(l.c)?ncText(l.c):`${l.c} ${l.name.split('(')[0]}`;   // V69:子類別標籤顯新碼(值仍為舊碼)
-  if(g){ if(g.leaves.length>1)g.leaves.forEach(l=>sel.add(new Option(lab(l),l.c))); }   // 單一子項類別不出子類(全部=該類)
-  else{   // V69-4:類別=全部 → 子類別列出所選範疇底下全部排放源（篩選連動通則：選項=目前條件的交集,不留空;使用者實測「類別沒選,子類別就沒有?」）
-    const sc=(document.getElementById('q_scope')||{}).value||'';
-    const ls=[]; QMIDS.forEach(x=>{ if(!sc||midScope(x)===sc) x.leaves.forEach(l=>ls.push(l)); });
-    const key=l=>((ncRow(l.c)||{}).code||l.c);   // V69-6:依新碼 A→B→C 排序(使用者指正:前面沒選時應按 ABC 字母順序)
-    ls.sort((a,b)=>{const ka=key(a),kb=key(b); return ka<kb?-1:ka>kb?1:0;}).forEach(l=>sel.add(new Option(lab(l),l.c)));
-  }   // 單一子項類別不出子類(全部=該類)
-  if(typeof qCascade==='function')qCascade();   // V68-6:任何層級變動→全部下拉交集收斂
-}
-// V30:選定範疇後,類別下拉只顯示該範疇底下的類別(mid 依 leaf 代碼判範疇:S1→1/S2→2/其餘→3)
+// V30:範疇判斷（mid 依 leaf 代碼判範疇:A→1/B→2/其餘→3）
 const midScope=g=>/^A/.test(g.leaves[0].c)?'1':(/^B/.test(g.leaves[0].c)?'2':'3');
-function qScopeChg(){
-  const sc=document.getElementById('q_scope').value;   // ''全部 / '1' / '2' / '3'
-  const catg=document.getElementById('q_catg'); catg.innerHTML='<option value="">全部</option>';
-  QMIDS.forEach(g=>{ if(!sc||midScope(g)===sc) catg.add(new Option(g.mid,g.mid)); });   // V69-2:類別維持 Protocol 中層標籤(1.1 固定式…),碼不上畫面階層
-  qCatgChg();   // 範疇改變時一併重置子類別（尾端跑 qCascade）
-}
-// 供「點回查詢」用:給代碼(父碼 C01..C15 或完整子碼)設定 類別+子類 兩層
+/* ═══ V129-192 查詢篩選複選（使用者 261211「可以，照示意做」「可以，只放這顆」「可以，不記住」；示意 GHG_查詢欄位複選_示意_261210）═══
+   廠區、年度、月份、範疇、類別、子類別都可以勾多個；不勾＝全部。QF＝目前勾的值（只放記憶體，不存瀏覽器，重新整理＝全部）。
+   類別只列勾到的範疇底下的；子類別照類別分組、只列勾到的範疇／類別底下的。照其他條件沒有資料的選項反灰不能勾（QF_ND），已勾的失效就自動取消（篩選連動通則）。
+   查詢時 範疇／類別／子類別 取最細的那一層。 */
+const QF={site:new Set(),year:new Set(),month:new Set(),scope:new Set(),catg:new Set(),cat:new Set()};
+const QF_ND={site:new Set(),year:new Set(),month:new Set(),scope:new Set(),catg:new Set(),cat:new Set()};
+const QF_KEYS=[['site','廠區'],['year','年度'],['month','月份'],['scope','範疇'],['catg','類別'],['cat','子類別']];
+const QF_ESG8=['A01-01','A01-02','A01-03','A02-01','A02-02','B01-01','C01-03','C05'];   /* 常用組合：ESG 能源、水、廢棄物 8 個子類別（決策紀錄 261211） */
+let _qfOpen='';
+function qfLock(){ try{ return (curGhgUser&&!lgScopeAll()&&(curGhgUser.scope||[]).length===1)?String(curGhgUser.scope[0]):''; }catch(e){ return ''; } }   /* 權限只有一個廠的人：固定勾那個廠 */
+function qfCatLab(l){ return ncRow(l.c)?ncText(l.c):(l.c+' '+l.name.split('(')[0]); }
+function qfMids(){ return QMIDS.filter(g=>!QF.scope.size||QF.scope.has(midScope(g))); }
+function qfCatGroups(){ return qfMids().filter(g=>!QF.catg.size||QF.catg.has(g.mid)).map(g=>({mid:g.mid,items:g.leaves.map(l=>({v:l.c,t:qfCatLab(l)})).sort((a,b)=>a.v<b.v?-1:a.v>b.v?1:0)})); }
+function qfOpts(k){
+  if(k==='site'){ let lim=false; try{ lim=!!(curGhgUser&&!lgScopeAll()); }catch(e){} return (SITES||[]).filter(s=>!lim||lgCanSite(s.site_id)).map(s=>({v:String(s.site_id),t:s.site_id+'　'+s.site_name})); }
+  if(k==='year'){ const yNow=Math.max.apply(null,[2025].concat(Object.keys((typeof YLOCKS!=='undefined'&&YLOCKS)||{}).map(Number).filter(v=>v>2000&&v<TRIAL_Y))); const a=[];   /* V129-116：開帳後的年度也要選得到 */
+    for(let y=yNow;y>=2022;y--)a.push({v:String(y),t:String(y)}); if(trialOpen())a.push({v:String(TRIAL_Y),t:TRIAL_Y+' 試打'}); return a; }
+  if(k==='month'){ const a=[]; for(let m=1;m<=12;m++)a.push({v:String(m),t:m+' 月'}); return a; }
+  if(k==='scope')return [['1','範疇一（Scope 1）'],['2','範疇二（Scope 2）'],['3','範疇三（Scope 3）']].map(x=>({v:x[0],t:x[1]}));
+  if(k==='catg')return qfMids().map(g=>({v:g.mid,t:g.mid}));
+  const a=[]; qfCatGroups().forEach(g=>g.items.forEach(o=>a.push(o))); return a; }
+function qfAllText(k,v){   /* 值→畫面文字（不受目前收斂影響） */
+  if(k==='cat'){ for(const g of QMIDS){ const l=g.leaves.find(x=>x.c===v); if(l)return qfCatLab(l); } return String(v); }
+  if(k==='catg')return String(v);
+  const o=qfOpts(k).find(x=>x.v===v); return o?o.t:String(v); }
+function qfOrder(k){ if(k==='cat'){ const a=[]; QMIDS.forEach(g=>g.leaves.map(l=>l.c).sort().forEach(c=>a.push(c))); return a; } if(k==='catg')return QMIDS.map(g=>g.mid); return qfOpts(k).map(o=>o.v); }
+function qfSel(k){ const a=qfOrder(k).filter(v=>QF[k].has(v)); QF[k].forEach(v=>{ if(a.indexOf(v)<0)a.push(v); }); return a; }   /* 已勾的值，照選項順序 */
+function qfSnap(){ const o={}; QF_KEYS.forEach(([k])=>{ o[k]=qfSel(k); }); return o; }
+function qfCatHit(vals,c){ c=String(c||''); for(const v of vals){ if(/^C\d\d$/.test(v)){ if(c.indexOf(v)===0)return true; } else if(c===v)return true; } return false; }   /* 子類別：父碼（C02、C05…）含底下子碼 */
+function qfCatgHit1(mid,c){ c=String(c||''); const m=String(mid).match(/^(C\d\d)/); if(m)return c.indexOf(m[1])===0; const g=QMIDS.find(x=>x.mid===mid); return !!(g&&g.leaves.some(l=>l.c===c)); }
+function qfCatgHit(vals,c){ for(const v of vals){ if(qfCatgHit1(v,c))return true; } return false; }
+function qfPrune(){   /* 把不在選項裡的勾拿掉：權限外的廠、沒開的年度、不在勾到的範疇底下的類別、不在勾到的範疇／類別底下的子類別 */
+  const lock=qfLock(); if(lock){ QF.site.clear(); QF.site.add(lock); }
+  ['site','year','catg','cat'].forEach(k=>{ if(k==='site'&&!(SITES||[]).length)return; const ok=new Set(qfOpts(k).map(o=>o.v)); [...QF[k]].forEach(v=>{ if(!ok.has(v))QF[k].delete(v); }); }); }
+function qfRender(){
+  QF_KEYS.forEach(([k,lab])=>{ const f=document.getElementById('qf_'+k); if(!f)return; const dd=f.querySelector('.qdd'); if(!dd)return; const sel=qfSel(k), n=sel.length;
+    dd.textContent=!n?'全部':(n===1?qfAllText(k,sel[0]):(n+' 個'+lab)); dd.title=n?sel.map(v=>qfAllText(k,v)).join('、'):''; dd.classList.toggle('on',n>0); });
+  const pb=document.getElementById('q_preset'); if(pb)pb.title='按了直接勾好這 8 個子類別：'+QF_ESG8.map(v=>qfAllText('cat',v)).join('、')+'。範疇、類別改回全部；廠區、年度、月份照你勾的不動；勾好後再按「查詢」';
+  if(_qfOpen)qfFill(_qfOpen); }
+function qfFill(k){ const f=document.getElementById('qf_'+k); if(!f)return; const pop=f.querySelector('.qpop'); if(!pop)return; const st=pop.scrollTop, lock=(k==='site')?qfLock():'';
+  const it=o=>{ const nd=QF_ND[k].has(o.v)&&!QF[k].has(o.v), lk=!!lock&&o.v===lock;
+    return '<label class="qit'+(nd?' nd':'')+'"'+(nd?' title="照目前其他條件，這一項沒有資料"':(lk?' title="你的權限只有這個廠"':''))+'><input type="checkbox" value="'+facEsc(o.v)+'"'+(QF[k].has(o.v)?' checked':'')+((nd||lk)?' disabled':'')+' onchange="qfChk(&#39;'+k+'&#39;,this)"><span>'+facEsc(o.t)+'</span></label>'; };
+  let h='<div class="qops"><button type="button" onclick="qfAll(&#39;'+k+'&#39;,1)">全選</button><button type="button" onclick="qfAll(&#39;'+k+'&#39;,0)">清除</button></div>';
+  if(k==='cat'){ const gs=qfCatGroups(); if(gs.length)h+='<div class="qnote">點類別名稱＝整組勾／取消</div>';
+    gs.forEach((g,i)=>{ h+='<div class="qgrp" onclick="qfGrp('+i+')" title="點這裡：這一組全部勾，或全部取消">'+facEsc(g.mid)+'</div>'+g.items.map(it).join(''); });
+    if(!gs.length)h+='<div class="qnote">（沒有選項）</div>'; }
+  else { const os=qfOpts(k); h+=os.length?os.map(it).join(''):'<div class="qnote">（沒有選項）</div>'; }
+  pop.innerHTML=h; pop.scrollTop=st; }
+function qfClose(){ if(!_qfOpen)return; const f=document.getElementById('qf_'+_qfOpen); _qfOpen=''; if(!f)return; const pop=f.querySelector('.qpop'), dd=f.querySelector('.qdd'); if(pop)pop.classList.remove('open'); if(dd)dd.setAttribute('aria-expanded','false'); }
+function qfTog(k,ev){ if(ev&&ev.stopPropagation)ev.stopPropagation(); const was=_qfOpen===k; qfClose(); if(was)return;
+  const f=document.getElementById('qf_'+k); if(!f)return; const pop=f.querySelector('.qpop'), dd=f.querySelector('.qdd'); if(!pop)return;
+  _qfOpen=k; qfFill(k); pop.classList.remove('rt'); pop.classList.add('open'); if(dd)dd.setAttribute('aria-expanded','true');
+  try{ const r=pop.getBoundingClientRect(); if(r.right>document.documentElement.clientWidth-4)pop.classList.add('rt'); }catch(e){} }   /* 右邊放不下就改靠右對齊，不撐出畫面 */
+document.addEventListener('click',()=>qfClose());
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')qfClose(); });
+function qfNote(t){ const n=document.getElementById('q_prenote'); if(n)n.textContent=t||''; }
+function qfSync(){ qCascade(); }   /* 勾選變了：收掉不在選項裡的、標沒資料的、重畫按鈕文字 */
+function qfChk(k,el){ if(el.checked)QF[k].add(String(el.value)); else QF[k].delete(String(el.value)); qfNote(''); qfSync(); }
+function qfAll(k,on){ if(on)qfOpts(k).forEach(o=>{ if(!QF_ND[k].has(o.v))QF[k].add(o.v); }); else QF[k].clear(); qfNote(''); qfSync(); }
+function qfGrp(i){ const g=qfCatGroups()[i]; if(!g)return; const live=g.items.filter(o=>!QF_ND.cat.has(o.v)||QF.cat.has(o.v)); if(!live.length)return;
+  const all=live.every(o=>QF.cat.has(o.v)); live.forEach(o=>{ if(all)QF.cat.delete(o.v); else QF.cat.add(o.v); }); qfNote(''); qfSync(); }
+function qfSet(o){ o=o||{}; QF_KEYS.forEach(([k])=>{ QF[k]=new Set((o[k]||[]).map(String)); }); qfNote(''); qfSync(); }   /* 一次指定全部條件（沒給的＝全部）；首頁／全集團點進來、常用組合用 */
+function qfPreset(){   /* 常用組合：ESG 能源、水、廢棄物 8 個子類別——範疇、類別改回全部，廠區、年度、月份不動 */
+  qfSet({site:qfSel('site'),year:qfSel('year'),month:qfSel('month'),cat:QF_ESG8});
+  const miss=QF_ESG8.filter(v=>!QF.cat.has(v));
+  qfNote(miss.length?('照目前勾的廠區／年度／月份，8 個裡有 '+miss.length+' 個沒有資料、沒勾：'+miss.map(v=>qfAllText('cat',v)).join('、')):''); }
+function qfChips(QC){   /* 查詢結果上方：哪個條件勾了不只一個，就列出勾了哪些（按鈕上只寫「3 個廠區」） */
+  const el=document.getElementById('q_chips'); if(!el)return;
+  const sh=(k,v)=>k==='scope'?({'1':'一','2':'二','3':'三'})[v]:(k==='catg'?String(v).split(' ')[0]:String(v));
+  const ps=QC?QF_KEYS.filter(([k])=>QC[k].length>1).map(([k,lab])=>'<span class="qchip" title="'+facEsc(QC[k].map(v=>qfAllText(k,v)).join('、'))+'">'+lab+'：'+facEsc(QC[k].map(v=>sh(k,v)).join('、'))+(k==='month'?' 月':'')+'</span>'):[];
+  el.innerHTML=ps.length?('<span>下面結果的條件：</span>'+ps.join('')):''; el.classList.toggle('hide',!ps.length); }
+function qfCatFilter(QC){   /* 範疇／類別／子類別取最細的那一層 → {likes:[開頭], ins:[代碼], inOnly} */
+  const likes=[], ins=[];
+  if(QC.cat.length){ QC.cat.forEach(v=>{ if(/^C\d\d$/.test(v))likes.push(v); else ins.push(v); }); return {likes,ins,one:true}; }   // 子類:父碼(C02/C05…)合計含子碼
+  if(QC.catg.length){ QC.catg.forEach(mid=>{ const m=String(mid).match(/^(C\d\d)/), g=QMIDS.find(x=>x.mid===mid);
+      if(m)likes.push(m[1]);                                   // C 類別合計:like 含子碼與未分類(如 C01 裸碼)
+      else if(g)g.leaves.forEach(l=>ins.push(l.c)); });       // S 燃燒組:明列子碼
+    return {likes,ins,one:false}; }
+  if(QC.scope.length){ QC.scope.forEach(sc=>likes.push(sc==='1'?'A':(sc==='2'?'B':'C'))); return {likes,ins,one:false}; }
+  return null; }
+function qfApply(q,QC){   /* 把條件套到明細查詢；只勾一個時送出的條件跟改複選前一樣（eq／like） */
+  const one=(col,a)=>{ if(a.length===1)q=q.eq(col,a[0]); else if(a.length>1)q=q.in(col,a); };
+  one('site_id',QC.site);
+  if(QC.year.length)one('data_year',QC.year); else q=q.neq('data_year',TRIAL_Y);   /* V99：沒選年度不含 2099 試打 */
+  one('data_month',QC.month);
+  const cf=qfCatFilter(QC);
+  if(cf){ if(!cf.likes.length){ if(cf.one)one('category_id',cf.ins); else if(cf.ins.length)q=q.in('category_id',cf.ins); }
+    else if(cf.likes.length===1&&!cf.ins.length)q=q.like('category_id',cf.likes[0]+'%');
+    else q=q.or(cf.likes.map(x=>'category_id.like.'+x+'*').concat(cf.ins.length?['category_id.in.('+cf.ins.join(',')+')']:[]).join(',')); }
+  return q; }
+function qfOff(QC){   /* 官方申報（集團清冊）對到哪幾個代碼：清冊只到 C 類別／範疇這一層。same＝明細跟官方同一個範圍 */
+  let oc=[], same=true;
+  if(QC.cat.length){ QC.cat.forEach(ca=>oc.push(ca[0]==='C'?ca.slice(0,3):(ca[0]==='A'?'範疇一':(ca[0]==='B'?'範疇二':'範疇三')))); same=QC.cat.every(ca=>/^C\d\d$/.test(ca)); }   // C 碼一律歸父(C01-01→C01)
+  else if(QC.catg.length){ QC.catg.forEach(cg=>{ const m=String(cg).match(/^(C\d\d)/); oc.push(m?m[1]:(/^1\./.test(cg)?'範疇一':(/^2\./.test(cg)?'範疇二':'範疇三'))); }); same=QC.catg.every(cg=>/^C\d\d/.test(cg)); }
+  else if(QC.scope.length)oc=QC.scope.map(sc=>sc==='1'?'範疇一':(sc==='2'?'範疇二':'範疇三'));
+  else oc=['範疇一','範疇二','範疇三'];
+  const rk=x=>({'範疇一':'0','範疇二':'1','範疇三':'2'})[x]||('9'+x);
+  oc=[...new Set(oc)].sort((a,b)=>rk(a)<rk(b)?-1:rk(a)>rk(b)?1:0);
+  return {oc,same}; }
+// 供「點回查詢」用:給代碼(父碼 C01..C15 或完整子碼)設定 類別+子類 兩層（V129-192：＝各勾一個；範疇改回全部）
 function setQCat(code){
-  const catg=document.getElementById('q_catg');
-  document.getElementById('q_scope').value=''; qScopeChg();   // V30:點回查詢先重置範疇=全部,確保目標類別在選項內
-  if(!code){catg.value='';qCatgChg();return;}
-  const g=QMIDS.find(x=>x.leaves.some(l=>l.c===code)) || QMIDS.find(x=>x.leaves.some(l=>l.c.slice(0,3)===String(code).slice(0,3)));
-  catg.value=g?g.mid:''; qCatgChg();
-  if(g&&g.leaves.some(l=>l.c===code)&&g.leaves.length>1)document.getElementById('q_cat').value=code;
+  QF.scope=new Set(); QF.catg=new Set(); QF.cat=new Set();
+  if(code){ const g=QMIDS.find(x=>x.leaves.some(l=>l.c===code)) || QMIDS.find(x=>x.leaves.some(l=>l.c.slice(0,3)===String(code).slice(0,3)));
+    if(g){ QF.catg.add(g.mid); if(g.leaves.some(l=>l.c===code)&&g.leaves.length>1)QF.cat.add(String(code)); } }
+  qfSync();
 }
 // V27-4:廠區下拉搜尋——打字過濾選項(代號/廠名皆可),只剩1個相符時自動選取並觸發change
 function filterSel(id,q){
@@ -7046,69 +7142,58 @@ async function qComboLoad(){
   }catch(e){ console.warn('查詢頁篩選連動快取讀取失敗，下次進查詢頁再讀',e); }
   finally{ _qcLoad=false; }
 }
-function qRowMatch(r,skips){   // skips=忽略的條件（該下拉自己與其下游）
+function qRowMatch(r,skips){   // skips=忽略的條件（該下拉自己與其下游）；V129-192：每個條件都是「勾的其中一個」
   const sk=k=>skips.indexOf(k)>=0;
-  if(!sk('site')&&q_site.value&&r.s!==q_site.value)return false;
-  if(!sk('year')&&q_year.value&&r.y!==q_year.value)return false;
-  if(!sk('year')&&!q_year.value&&trialY(r.y))return false;   /* V99-2：沒選年度＝不含 2099 試打 */
-  if(!sk('month')&&q_month.value&&r.m!==q_month.value)return false;
+  if(!sk('site')&&QF.site.size&&!QF.site.has(r.s))return false;
+  if(!sk('year')){ if(QF.year.size){ if(!QF.year.has(r.y))return false; } else if(trialY(r.y))return false; }   /* V99-2：沒選年度＝不含 2099 試打 */
+  if(!sk('month')&&QF.month.size&&!QF.month.has(r.m))return false;
   const scp=/^A/.test(r.c)?'1':(/^B/.test(r.c)?'2':'3');
-  if(!sk('scope')&&q_scope.value&&scp!==q_scope.value)return false;
-  if(!sk('cat')&&q_cat.value){const c=q_cat.value;
-    if(/^C\d\d$/.test(c)){if(r.c.indexOf(c)!==0)return false;}else if(r.c!==c)return false;}
-  else if(!sk('catg')&&q_catg.value){const m=q_catg.value.match(/^(C\d\d)/);
-    if(m){if(r.c.indexOf(m[1])!==0)return false;}
-    else{const g=QMIDS.find(x=>x.mid===q_catg.value);if(g&&!g.leaves.some(l=>l.c===r.c))return false;}}
+  if(!sk('scope')&&QF.scope.size&&!QF.scope.has(scp))return false;
+  if(!sk('cat')&&QF.cat.size){ if(!qfCatHit(QF.cat,r.c))return false; }
+  else if(!sk('catg')&&QF.catg.size){ if(!qfCatgHit(QF.catg,r.c))return false; }
   return true;
 }
-function qMark(sel,valid){   // 標記無資料選項並隱藏；現選項失效→自動清
-  let cleared=false;
-  [...sel.options].forEach(o=>{if(o.value===''){o.dataset.nd='';o.hidden=false;return;}
-    const ok=valid.has(o.value);o.dataset.nd=ok?'':'1';o.hidden=!ok;});
-  if(sel.value&&![...sel.options].some(o=>o.value===sel.value&&o.dataset.nd!=='1')){sel.value='';cleared=true;}
-  return cleared;
-}
-function qCascade(){
-  if(!QCOMBO||_qcBusy)return;
+function qCascade(){   /* V129-192：先收掉不在選項裡的勾；再照快取標出「照其他條件沒有資料」的選項（反灰不能勾），已勾的失效就取消；最後重畫 */
+  if(_qcBusy)return;
   _qcBusy=true;
   try{
-    for(let pass=0;pass<3;pass++){
-      const sites=new Set(),years=new Set(),months=new Set(),scopes=new Set();
-      QCOMBO.forEach(r=>{
-        if(qRowMatch(r,['site']))sites.add(r.s);
-        if(qRowMatch(r,['year']))years.add(r.y);
-        if(qRowMatch(r,['month'])&&r.m!=null)months.add(r.m);
-        if(qRowMatch(r,['scope','catg','cat']))scopes.add(/^A/.test(r.c)?'1':(/^B/.test(r.c)?'2':'3'));
-      });
-      let cleared=qMark(q_site,sites)|qMark(q_year,years)|qMark(q_month,months)|qMark(q_scope,scopes);
-      const cgValid=new Set();
-      [...q_catg.options].forEach(o=>{if(!o.value)return;
-        const m=o.value.match(/^(C\d\d)/),g=QMIDS.find(x=>x.mid===o.value);
-        if(QCOMBO.some(r=>qRowMatch(r,['catg','cat'])&&(m?r.c.indexOf(m[1])===0:(g&&g.leaves.some(l=>l.c===r.c)))))cgValid.add(o.value);});
-      const cgClr=qMark(q_catg,cgValid);
-      if(cgClr)qCatgChg();
-      const ctValid=new Set();
-      [...q_cat.options].forEach(o=>{if(!o.value)return;const c=o.value;
-        if(QCOMBO.some(r=>qRowMatch(r,['cat'])&&(/^C\d\d$/.test(c)?r.c.indexOf(c)===0:r.c===c)))ctValid.add(c);});
-      cleared=cleared|cgClr|qMark(q_cat,ctValid);
-      if(!cleared)break;
-    }
+    qfPrune();
+    if(QCOMBO){ const lock=qfLock();
+      for(let pass=0;pass<4;pass++){
+        const V={site:new Set(),year:new Set(),month:new Set(),scope:new Set()}, cg=new Set(), ct=new Set();
+        QCOMBO.forEach(r=>{
+          if(qRowMatch(r,['site']))V.site.add(r.s);
+          if(qRowMatch(r,['year']))V.year.add(r.y);
+          if(r.m!=null&&qRowMatch(r,['month']))V.month.add(r.m);
+          if(qRowMatch(r,['scope','catg','cat']))V.scope.add(/^A/.test(r.c)?'1':(/^B/.test(r.c)?'2':'3'));
+          if(qRowMatch(r,['catg','cat']))cg.add(r.c);
+          if(qRowMatch(r,['cat']))ct.add(r.c);
+        });
+        ['site','year','month','scope'].forEach(k=>{ QF_ND[k]=new Set(qfOpts(k).map(o=>o.v).filter(v=>!V[k].has(v))); });
+        QF_ND.catg=new Set(qfOpts('catg').map(o=>o.v).filter(mid=>![...cg].some(c=>qfCatgHit1(mid,c))));
+        QF_ND.cat=new Set(qfOpts('cat').map(o=>o.v).filter(v=>![...ct].some(c=>qfCatHit([v],c))));
+        let cleared=false;
+        QF_KEYS.forEach(([k])=>{ [...QF[k]].forEach(v=>{ if(QF_ND[k].has(v)&&!(k==='site'&&v===lock)){ QF[k].delete(v); cleared=true; } }); });
+        if(!cleared)break;
+        qfPrune();
+      }
+    } else QF_KEYS.forEach(([k])=>{ QF_ND[k]=new Set(); });
   }finally{_qcBusy=false;}
+  try{ qfRender(); }catch(e){}
 }
 function qClear(){
   const kw=document.getElementById('q_kw');if(kw)kw.value='';
-  q_site.value='';q_year.value='';q_month.value='';q_scope.value='';
-  qScopeChg();   // 重建類別/子類別（尾端會跑 qCascade 還原全部選項）
+  qfClose(); qfSet({});   // 全部條件清掉（權限只有一個廠的人照樣固定那個廠）
   const qr=document.getElementById('q_result'); if(qr)qr.innerHTML=''; const qk=document.getElementById('q_kpis'); if(qk){qk.innerHTML='';qk.classList.add('hide');}   /* V83-4：清除連下方結果與卡片一起清（使用者 9/17） */
+  qfChips(null); window._qData=null; window._qCond=null; window._qKwHit=null;   /* V129-192：畫面清掉了，匯出也不能再拿清掉前的結果 */
 }
 // 載入下拉選單
 async function loadOptions(){
   if(!sb) return;
   try{ await siteMasterLoad(); }catch(e){}   /* V129-79：全站同一份廠區清單（照 GHG 排序、名稱讀 OMS） */
   SITES = SITEM_OK?SITEM:[];
-  SITES.forEach(s=>document.getElementById('q_site').add(new Option(`${s.site_id}　${s.site_name}`,s.site_id)));   // V27-4:代號前置
   buildNav();
-  qScopeChg();   // V30:依範疇塞類別(初始範疇=全部→全部類別),內含 qCatgChg
+  qfSync();   /* V129-192：查詢頁 6 個篩選改複選，選項現算，不用再塞 option */
   // V34:依 DB 實際類別動態補齊 FCAT_LIST(硬編清單漏 C01/C02/C05/C09 等),再填係數庫分頁下拉
   try{ const {data:fcs}=await sbAll(()=>sb.from('ghg_emission_factors').select('category_id').order('factor_id'));   // V50-3:原limit2000,係數1139條伺服器夾1000有效截斷
     [...new Set((fcs||[]).map(r=>r.category_id))].filter(c=>c&&!FCAT_LIST.includes(c)).sort().forEach(c=>FCAT_LIST.push(c));
@@ -7118,11 +7203,10 @@ async function loadOptions(){
   facYears().forEach(y=>f_year.add(new Option(y,y)));
   [['TW','台灣'],['CN','中國'],['VN','越南'],['TH','泰國']].forEach(([c,n])=>f_ctry.add(new Option(`${c} ${n}`,c)));
   try{ if(typeof ensureYLocks==='function')await ensureYLocks(); }catch(e){}
-  const yNow=Math.max.apply(null,[2025].concat(Object.keys((typeof YLOCKS!=='undefined'&&YLOCKS)||{}).map(Number).filter(v=>v>2000&&v<TRIAL_Y))); const ysel=document.getElementById('q_year');   /* V129-116：原本寫死 2025～2022；開帳後的年度（例 2026）也要選得到 */
-  for(let y=yNow;y>=2022;y--) ysel.add(new Option(y,y));
+  const yNow=Math.max.apply(null,[2025].concat(Object.keys((typeof YLOCKS!=='undefined'&&YLOCKS)||{}).map(Number).filter(v=>v>2000&&v<TRIAL_Y)));   /* V129-116：開帳後的年度（例 2026）也要選得到；V129-192：查詢頁年度選項在 qfOpts 現算 */
   { const gy=document.getElementById('g_year'); if(gy)for(let y=2026;y<=yNow;y++){ if(![...gy.options].some(o=>+o.value===y))gy.insertBefore(new Option(y,y),gy.options[0]); } }   /* 全集團頁年度選單原本寫死在畫面上 */
   ensureYLocks().then(trialOptsSync).catch(()=>{});   /* V99-2：2099 試打開放時查詢頁／全集團可以選 */
-  for(let m=1;m<=12;m++){document.getElementById('q_month').add(new Option(m,m));}
+  qfSync();   /* V129-192：年度鎖讀到後重畫查詢頁年度選項 */
   qComboLoad();   // V68-6:背景載入篩選連動快取（載完自動套用收斂）
 }
 loadOptions();
@@ -7152,19 +7236,12 @@ async function runQuery(){
   const box=document.getElementById('q_result'); const kp=document.getElementById('q_kpis');
   if(!sb){box.innerHTML='<div class="msg err">尚未設定連線</div>';return;}
   box.innerHTML='查詢中…';
+  qfClose(); const QC=qfSnap();   /* V129-192：按查詢當下勾的條件（之後組查詢、官方申報卡、條件小標籤、匯出說明都用這一份） */
   // ★直讀明細層 ghg_activity_data（與全集團同源，符合「匯總全部源自明細」鐵則；不再接會套係數的 view）
   const scopeOf=c=>/^A/.test(c||'')?1:(/^B/.test(c||'')?2:3);
   function build(){
     let q=sb.from('ghg_activity_data').select('site_id,data_year,data_month,category_id,source_name,equipment_name,attr2,quantity,quantity_unit,co2e_draft,co2e_location,extra,status,gas_type,ef_value,ef_unit,ef_source,gwp,tier_code,factor_id');   // V71-6:+equipment_name（查詢頁排放源欄顯示設備）   // V32:加結構化欄(氣體別/係數/GWP/範疇一中層);V34:加 factor_id(係數庫引用)
-    const site=q_site.value, year=q_year.value, month=q_month.value, scope=q_scope.value, cat=q_cat.value, catg=q_catg.value;
-    if(site)q=q.eq('site_id',site); if(year)q=q.eq('data_year',year); else q=q.neq('data_year',TRIAL_Y);   /* V99：沒選年度不含 2099 試打 */
-    if(month)q=q.eq('data_month',month);
-    if(scope==='1')q=q.like('category_id','A%'); else if(scope==='2')q=q.like('category_id','B%'); else if(scope==='3')q=q.like('category_id','C%');
-    if(cat){ if(/^C\d\d$/.test(cat))q=q.like('category_id',cat+'%'); else q=q.eq('category_id',cat); }   // 子類:父碼(C01/C03…)合計含子碼
-    else if(catg){ const g=QMIDS.find(x=>x.mid===catg), m=catg.match(/^(C\d\d)/);
-      if(m)q=q.like('category_id',m[1]+'%');                        // C 類別合計:like 含子碼與未分類(如 C01 裸碼)
-      else if(g)q=q.in('category_id',g.leaves.map(l=>l.c)); }       // S 燃燒組:明列子碼
-    return q;
+    return qfApply(q,QC);   /* V129-192：複選 */
   }
   // ★分頁抓「全部」符合的列（PostgREST 單次最多 1000，故用 range 迴圈累積）
   let data=[], from=0; const PAGE=1000;
@@ -7187,10 +7264,11 @@ async function runQuery(){
     data=data.filter(r=>{const t=hay(r); return kws.every(k=>t.indexOf(k)>=0);});
     window._qKwHit={kw:kwRaw,before:before,after:data.length};
   }
+  window._qCond=QC; qfChips(QC);
   window._qData=data;   /* V129-184：給「📥 匯出查詢結果」用（篩選＋關鍵字後的全部筆數，不受畫面 1,500 筆上限） */
   if(!data.length){
-    const hint = q_month.value   // V27 修既有bug:month 只存在 build() 內,此處原引用未定義變數,查無資料時直接拋錯
-      ? '查無資料 — 此條件下沒有「'+q_month.value+'月」的資料。歷史盤查多為<b>年度資料</b>（月份為空），請把上方「月份」改回 <b>全部</b> 再查。'
+    const hint = QC.month.length   // V27 修既有bug:month 只存在 build() 內,此處原引用未定義變數,查無資料時直接拋錯
+      ? '查無資料 — 此條件下沒有「'+QC.month.join('、')+'月」的資料。歷史盤查多為<b>年度資料</b>（月份為空），請把上方「月份」改回 <b>全部</b> 再查。'
       : (window._qKwHit ? ('查無資料 — 篩選範圍內 '+window._qKwHit.before+' 筆，沒有一筆同時含「'+facEsc(window._qKwHit.kw)+'」。換個字或清空關鍵字再查。') : '查無資料（此廠／年尚未匯入活動數據）。');
     box.innerHTML='<div class="msg">'+hint+'</div>';kp.classList.add('hide');return;}
   // 範疇彙總（依 category_id 前綴判範疇；co2e_draft=明細層逐筆值）
@@ -7198,16 +7276,14 @@ async function runQuery(){
   data.forEach(r=>{ s[scopeOf(r.category_id)]+=Number(r.co2e_draft)||0; });
   // 官方申報對比（依目前篩選抓對應官方數；選了月份則不比對，因官方僅年度）
   let offTot=null, offErr='', offSame=true, offLab='';   /* V129-182：程式檢查 04-3：offErr＝官方數讀取失敗的原因；04-14：offSame＝明細跟官方數範圍一樣才算差異，offLab＝官方數是哪一層 */
-  if(!q_month.value&&!trialY(q_year.value)){ try{   /* V99-2：試打年度沒有清冊，不比官方 */
-    let oc=['範疇一','範疇二','範疇三']; const sc=q_scope.value, ca=q_cat.value, cg=q_catg.value;
-    if(sc==='1')oc=['範疇一']; else if(sc==='2')oc=['範疇二']; else if(sc==='3')oc=['範疇三'];
-    if(ca){ if(ca[0]==='C')oc=[ca.slice(0,3)]; else if(ca.indexOf('A')===0)oc=['範疇一']; else if(ca.indexOf('B')===0)oc=['範疇二']; else oc=['範疇三']; }   // C 碼一律歸父(C01-01→C01)
-    else if(cg){ const m=cg.match(/^(C\d\d)/); if(m)oc=[m[1]]; else if(/^1\./.test(cg))oc=['範疇一']; else if(/^2\./.test(cg))oc=['範疇二']; }   // V27:只選類別→官方對到父碼/範疇
-    offSame=!window._qKwHit&&(!ca||/^C\d\d$/.test(ca))&&(!cg||/^C\d\d/.test(cg)); offLab=oc.join('＋')+(/^C\d\d$/.test(oc[oc.length-1])?' ':'')+'整體';   /* V129-182：程式檢查 04-14：沒打關鍵字，且子類別只選到 C 父碼、類別只選 C 類別（或都不選、只選範疇）＝明細跟官方同一個範圍；選了子類別、範疇一二的小分組或打了關鍵字＝明細比官方小，不算差異 */
-    let oq=sb.from('ghg_inventory_summary').select('co2e_ton').in('category_code',oc);
-    if(q_site.value) oq=oq.eq('site_code',q_site.value);   /* V129-79 */
-    if(q_year.value) oq=oq.eq('data_year',q_year.value);
-    const {data:od,error:oe}=await oq.limit(5000); if(oe)throw oe;   /* V129-182：程式檢查 04-3：讀取失敗不當成官方 0 */
+  if(!QC.month.length&&!QC.year.some(trialY)){ try{   /* V99-2：試打年度沒有清冊，不比官方；V129-192：勾多個廠、多個年度＝把申報數加總再比；有勾月份不比 */
+    const ofc=qfOff(QC), oc=ofc.oc;   // 只選類別→官方對到父碼/範疇；C 碼一律歸父(C01-01→C01)
+    offSame=!window._qKwHit&&ofc.same; offLab=oc.join('＋')+(/^C\d\d$/.test(oc[oc.length-1])?' ':'')+'整體';   /* V129-182：程式檢查 04-14：沒打關鍵字，且子類別只勾 C 父碼、類別只勾 C 類別（或都不勾、只勾範疇）＝明細跟官方同一個範圍；勾了子類別、範疇一二的小分組或打了關鍵字＝明細比官方小，不算差異 */
+    const {data:od,error:oe}=await sbAll(()=>{ let oq=sb.from('ghg_inventory_summary').select('co2e_ton').in('category_code',oc);
+      if(QC.site.length===1)oq=oq.eq('site_code',QC.site[0]); else if(QC.site.length>1)oq=oq.in('site_code',QC.site);   /* V129-79 */
+      if(QC.year.length===1)oq=oq.eq('data_year',QC.year[0]); else if(QC.year.length>1)oq=oq.in('data_year',QC.year);
+      return oq.order('id'); }); if(oe)throw oe;   /* V129-192：勾多個類別×多廠×多年會超過伺服器一次 1000 列，改分頁讀全部（原本 limit(5000) 實際只回 1000 列） */
+    /* V129-182：程式檢查 04-3：讀取失敗不當成官方 0 */
     offTot=(od||[]).reduce((a,r)=>a+(Number(r.co2e_ton)||0),0);
   }catch(e){ offTot=null; offErr=String((e&&e.message)||e||'讀取失敗'); } }
   const md=s[1]+s[2]+s[3];
@@ -7603,11 +7679,8 @@ function drillQuery(plantcode,key,year){
   const oms=PLANT2OMS[plantcode];
   if(!oms){alert('此廠（'+plantcode+'）無明細層（服務據點僅官方彙總）');return;}
   document.querySelector('.tab[data-t="query"]').click();
-  q_site.value=oms; q_year.value=year; q_month.value=''; q_scope.value=''; setQCat('');
-  if(key==='範疇一')q_scope.value='1';
-  else if(key==='範疇二')q_scope.value='2';
-  else if(key==='範疇三')q_scope.value='3';
-  else setQCat(key);   // C01..C15(或完整子碼)→自動帶 類別+子類 兩層
+  qfSet({site:[oms],year:[String(year)],scope:key==='範疇一'?['1']:(key==='範疇二'?['2']:(key==='範疇三'?['3']:[]))});   /* V129-192：帶一個廠、一個年度＝各勾一個；其他條件清掉 */
+  if(!/^範疇[一二三]$/.test(String(key)))setQCat(key);   // C01..C15(或完整子碼)→自動帶 類別+子類 兩層
   runQuery();
 }
 // ★點明細列 → 回「資料登錄」載入該廠/該源的逐筆清單(將來開放登入即可編輯)
@@ -18012,7 +18085,7 @@ function xpSites(){ return (FAC_SITES||[]).map(x=>x.site_id).filter(s=>!curGhgUs
 window.xpOpen=async function(){
   try{ if(typeof ensureFacSites==='function')await ensureFacSites(); if(typeof ensureYLocks==='function')await ensureYLocks(); if(typeof ensureESRC==='function')await ensureESRC(); }catch(e){}
   const ys=[...new Set([2022,2023,2024,2025].concat(entryYears([])))].sort((a,b)=>a-b);
-  const qy=+(document.getElementById('q_year')||{}).value||declMaxY(), qs=(document.getElementById('q_site')||{}).value||'';
+  const qy=(QF.year.size===1?+[...QF.year][0]:0)||declMaxY(), qs=QF.site.size===1?[...QF.site][0]:'';   /* V129-192：查詢頁廠區、年度各只勾一個才帶；勾多個或全部＝不帶（年度退回最後申報年） */
   const sites=xpSites();
   const h='<div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="max-width:140px"><label>年度 *</label><select id="xp_y">'+ys.map(y=>'<option value="'+y+'"'+(y===qy?' selected':'')+'>'+y+(trialY(y)?' 試打':'')+'</option>').join('')+'</select></div>'
     +'<div class="fld" style="max-width:280px"><label>廠區</label><select id="xp_s"><option value="">全部（'+(lgScopeAll()?'':'權限內 ')+sites.length+' 廠）</option>'+(XP_RPT8.every(z=>sites.indexOf(z)>=0)?'<option value="@8">信錦 8 家（報告書主體）</option>':'')+sites.map(s=>'<option value="'+s+'"'+(s===qs?' selected':'')+'>'+xpEsc(fpSiteName(s))+'</option>').join('')+'</select></div></div>'
@@ -18243,10 +18316,10 @@ function qxBuild(m){   /* 一頁的列：本體 →（勾了）每個廠區後�
   return {rows:out,n:base.length,subs:subs}; }
 function qxFmt(k,v){ if(v==null||v==='')return ''; if(k in QX_NUM&&typeof v==='number')return v.toLocaleString('en-US',{minimumFractionDigits:QX_NUM[k],maximumFractionDigits:QX_NUM[k]}); return String(v); }
 function qxCell(r,k,i,li){ if(!r._k)return r[k]; if(i===li)return r._lab; if(QX_LABK.has(k))return ''; return r[k]; }
-function qxScope(){ const t=id=>{ const e=document.getElementById(id); return (e&&e.value&&e.selectedIndex>=0)?e.options[e.selectedIndex].text.trim():''; };
-  const p=[['廠區',t('q_site')],['年度',t('q_year')],['月份',t('q_month')],['範疇',t('q_scope')],['類別',t('q_catg')],['子類別',t('q_cat')]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]);
+function qxScope(){ const QC=window._qCond||qfSnap(), multi=QF_KEYS.some(([k])=>QC[k].length>1);   /* V129-192：用按查詢當下的條件（＝匯出的這批資料）；勾多個的全部列出 */
+  const p=QF_KEYS.filter(([k])=>QC[k].length).map(([k,lab])=>QC[k].length===1?(lab+' '+qfAllText(k,QC[k][0])):('勾 '+QC[k].length+' 個'+lab+'：'+QC[k].map(v=>qfAllText(k,v)).join('、')));
   if(window._qKwHit)p.push('關鍵字「'+window._qKwHit.kw+'」');
-  return (p.length?p.join('、'):'全部（沒有篩選）')+'；共 '+(window._qData||[]).length.toLocaleString('en-US')+' 筆'; }
+  return (p.length?p.join(multi?'；':'、'):'全部（沒有篩選）')+'；共 '+(window._qData||[]).length.toLocaleString('en-US')+' 筆'; }
 window.qxOpen=async function(){
   if(!(window._qData&&window._qData.length)){ alert('請先按「查詢」，查出資料後再匯出。'); return; }
   try{ await ensureFX(); }catch(e){ alert(String((e&&e.message)||e)); return; }
