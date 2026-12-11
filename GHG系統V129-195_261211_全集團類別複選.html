@@ -20242,7 +20242,9 @@ body.ghgfocus #src_form .ehead>.fxfocus{background:#1B8A60;border-color:#1B8A60;
     const L=Q.rows.filter(same);
     box.innerHTML=L.length?'<div class="eqe">❓ 這一格有 '+L.length+' 題問 ESG：'+L.map(r=>esc(r.q_no)+' '+STL[r.status]).join('、')+
       '<a onclick="esgqOpen(\''+esc(L[0].q_id)+'\')">到「審核進度 → 待 ESG 確認」看 →</a></div>':''; }
-  setInterval(entryTick,1500);
+  function entryTickFit(){ const b=document.getElementById('esgqEntry'); const h0=b?b.offsetHeight:0; entryTick(); if(b&&b.offsetHeight!==h0&&typeof window._v12926fit==='function'){ try{ window._v12926fit(); }catch(e){} } }   /* V129-195：小條出現／消失後，下面表格框高度跟著重算（小條在 src_form 外面，表格框原本不知道它變了） */
+  setInterval(entryTickFit,1500);
+  (function(){ const f=document.getElementById('src_form'); if(!f||typeof MutationObserver==='undefined')return; let t=0; new MutationObserver(()=>{ if(t)return; t=setTimeout(()=>{ t=0; entryTickFit(); },0); }).observe(f,{childList:true}); })();   /* V129-195：換類別（src_form 重畫）當下就比對一次，不等 1.5 秒 */
 })();
 </script>
 
