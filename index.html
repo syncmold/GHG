@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-203</b> · 2026/12/14</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-204</b> · 2026/12/14</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -490,7 +490,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
       <div class="fld qmf" id="qf_scope"><label>範疇</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('scope',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('scope',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
       <div class="fld qmf" id="qf_catg"><label>類別</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('catg',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('catg',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
       <div class="fld qmf" id="qf_cat"><label>子類別</label><div class="qdd" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" onclick="qfTog('cat',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qfTog('cat',event);}">全部</div><div class="qpop" onclick="event.stopPropagation()"></div></div>
-      <div class="fld" style="flex:0"><button onclick="runQuery()">查詢</button></div><div class="fld" style="flex:0;align-self:end;padding-bottom:6px"><label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-weight:700;margin:0" title="勾了查詢結果在「活動量」前面多「原幣金額、幣別」兩欄；記住這台瀏覽器上次的選擇；匯出 Excel 照匯出視窗的欄位勾選，不受這個影響"><input type="checkbox" id="q_amt" onchange="qAmtTog(this)" style="width:auto;margin:0"> 顯示金額欄</label></div><script>try{document.getElementById('q_amt').checked=localStorage.getItem('ghg_q_amt')==='1';}catch(e){}</script>
+      <div class="fld" style="flex:0"><button onclick="runQuery()">查詢</button></div><div class="fld" style="flex:0;align-self:end;padding-bottom:6px"><label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-weight:700;margin:0" title="勾了查詢結果在「活動量」前面多「未稅金額、稅額、含稅金額、沒標稅別、幣別」五欄；畫面寬度放不下時會先收起「氣體、係數 EF」兩欄，不勾就回來；記住這台瀏覽器上次的選擇；匯出 Excel 照匯出視窗的欄位勾選，不受這個影響"><input type="checkbox" id="q_amt" onchange="qAmtTog(this)" style="width:auto;margin:0"> 顯示金額欄</label></div><style>table.qslim>colgroup>col:nth-child(6),table.qslim>colgroup>col:nth-child(14),table.qslim>thead>tr>th:nth-child(6),table.qslim>thead>tr>th:nth-child(14),table.qslim>tbody>tr>td:nth-child(6),table.qslim>tbody>tr>td:nth-child(14){display:none}</style><script>try{document.getElementById('q_amt').checked=localStorage.getItem('ghg_q_amt')==='1';}catch(e){}</script>
       <div class="fld" style="flex:0"><button class="sec" onclick="qClear()" title="清除全部篩選條件">✕ 清除</button></div>
       <div class="fld" style="flex:0"><button class="sec" onclick="qxOpen()" title="把目前查詢結果（照上方篩選與關鍵字）匯出 Excel：明細或彙總、勾欄位、排順序、費用換算美金或台幣">📥 匯出查詢結果</button></div>
       <div class="fld" style="flex:0"><button class="sec" onclick="xpOpen()" title="選年度和廠區，下載給查證單位的盤查清冊 Excel（重點、彙總、逐筆明細含公式、係數表、匯率表）">📥 匯出盤查清冊</button></div>
@@ -7271,13 +7271,14 @@ loadOptions();
 /* V129-190：查詢畫面「顯示金額欄」（使用者 261210「我希望查詢時就能有要不要金額欄位的選項」「查詢也一樣將金額放前面」） */
 function qAmtOn(){ const cb=document.getElementById('q_amt'); return !!(cb&&cb.checked); }
 function qAmtTog(cb){ try{ localStorage.setItem('ghg_q_amt',cb.checked?'1':'0'); }catch(e){} if(window._qData)runQuery(); }
-function qAmtSum(g){ g=[].concat(...g.map(x=>x._pair||[x]));   /* V129-193：營運廢棄物併成一列＝處置費＋運輸費 */ const fs=g.map(x=>(typeof qxFee==='function')?qxFee(x):null).filter(f=>f&&f.amt!=null); if(!fs.length)return null;
+function qAmtSum(g){ const fs=g.map(x=>(typeof qxFeeI==='function')?qxFeeI(x):null).filter(f=>f&&f.amt!=null); if(!fs.length)return null;   /* V129-193：營運廢棄物併成一列＝處置費＋運輸費 */
   if(new Set(fs.map(f=>f.curTxt||'')).size>1)return {amt:null,mix:1,notes:['各月幣別不同，展開看各月']};
-  return {amt:fs.reduce((a,f)=>a+f.amt,0),curTxt:fs[0].curTxt||'',notes:fs.length<g.length?[(g.length-fs.length)+' 筆沒有金額']:[]}; }
-function qAmtCells(r){ const S=r._fa!==undefined, f=S?r._fa:((typeof qxFee==='function')?qxFee(r):null);
-  if(!f||f.amt==null){ const t=(f&&f.notes&&f.notes.length)?' title="'+facEsc(f.notes.join('；'))+'"':''; return '<td style="text-align:left"'+t+'>'+(f&&f.mix?'依月':'')+'</td><td style="text-align:left"></td>'; }
-  const mb=S?'':String((r.extra||{})['金額備註']||'').trim(), tip=(f.notes||[]).concat(mb?[mb]:[]).join('；');
-  return '<td style="text-align:right;white-space:nowrap"'+(tip?' title="'+facEsc(tip)+'"':'')+'>'+Number(f.amt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td style="text-align:left;white-space:nowrap">'+facEsc(f.curTxt||'')+'</td>'; }
+  const s=fs.reduce((a,f)=>qxSAdd(a,f),qxS0());
+  return Object.assign({amt:fs.reduce((a,f)=>a+f.amt,0),curTxt:fs[0].curTxt||'',notes:(fs.length<g.length?[(g.length-fs.length)+' 筆沒有金額']:[]).concat(qxSNote(s))},qxSOut(s)); }
+function qAmtCells(r){ const S=r._fa!==undefined, f=S?r._fa:((typeof qxFee==='function')?qxFee(r):null), E='<td></td>';   /* V129-204：未稅、稅額、含稅、沒標稅別、幣別 */
+  if(!f||f.amt==null){ const t=(f&&f.notes&&f.notes.length)?' title="'+facEsc(f.notes.join('；'))+'"':''; return '<td style="text-align:left"'+t+'>'+(f&&f.mix?'依月':'')+'</td>'+E+E+E+'<td style="text-align:left"></td>'; }
+  const mb=S?'':String((r.extra||{})['金額備註']||'').trim(), tip=(f.notes||[]).concat(mb?[mb]:[]).join('；'), ta=tip?' title="'+facEsc(tip)+'"':'';
+  return QX_M4.map(k=>'<td style="text-align:right;white-space:nowrap"'+ta+'>'+(f[k]==null?'':Number(f[k]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td>').join('')+'<td style="text-align:left;white-space:nowrap">'+facEsc(f.curTxt||'')+'</td>'; }
 /* V129-190：「係數代號」「GWP」兩欄拿掉後，原本欄位上的說明收進「係數 EF」格的滑鼠提示（使用者 261210「先把三種說明補進滑鼠提示」）：
    代號＋怎麼判定的（同舊欄位提示，含內部編號）；沒有代號＝「無」＋原因；不計入／零排放／逐趟直填＋原因；ESG 尚未維護該年條目的 ⚠；GWP */
 function qEfTip(tr0,fid,r){ let s='係數代號 ';
@@ -7438,7 +7439,9 @@ async function runQuery(){
   const rows=(items.length>CAP&&!all)?items.slice(0,CAP):items; window._qci=0; window._qcH={}; qCapMsg(items,rows.length,all);
   let h='';
   if(window._qKwHit) h+='<div class="msg" style="background:#fffbe6;border-left:4px solid #b7791f">🔍 關鍵字「<b>'+facEsc(window._qKwHit.kw)+'</b>」：篩選範圍 '+window._qKwHit.before+' 筆中命中 <b>'+window._qKwHit.after+'</b> 筆（範疇卡片＝命中筆加總）</div>';
-  h+='<table class="qfixed" style="font-size:13px;table-layout:fixed;width:100%'+(AM?';min-width:1098px':'')+'"><colgroup><col style="width:120px"><col style="width:50px"><col style="width:78px"><col style="width:132px"><col><col style="width:56px">'+(AM?'<col style="width:108px"><col style="width:58px">':'')+'<col style="width:112px"><col style="width:70px"><col style="width:190px"><col style="width:96px"></colgroup><thead><tr><th style="text-align:left">廠區</th><th style="text-align:left">年</th><th style="text-align:left">月</th><th style="text-align:left">類別</th><th style="text-align:left">項目</th><th style="text-align:left">氣體</th>'+(AM?'<th>原幣金額</th><th style="text-align:left">幣別</th>':'')+'<th>活動量</th><th style="text-align:left">單位</th><th>係數 EF</th><th>碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th></tr></thead><tbody>';
+  const SL=AM&&box.clientWidth<1540;   /* V129-204：金額欄多了三欄；畫面放不下時收起「氣體、係數 EF」兩欄（不勾金額欄就看得到），不讓「項目」被擠掉 */
+  const qW=SL?[114,50,78,132,0,56,98,84,98,98,58,122,74,190,100]:(AM?[120,50,78,132,0,56,104,88,104,104,56,112,70,190,96]:[120,50,78,132,0,56,112,70,190,96]);
+  h+='<table class="qfixed'+(SL?' qslim':'')+'" style="font-size:13px;table-layout:fixed;width:100%'+(SL?';min-width:1220px':(AM?';min-width:1500px':''))+'"><colgroup>'+qW.map(w=>'<col'+(w?' style="width:'+w+'px"':'')+'>').join('')+'</colgroup><thead><tr><th style="text-align:left">廠區</th><th style="text-align:left">年</th><th style="text-align:left">月</th><th style="text-align:left">類別</th><th style="text-align:left">項目</th><th style="text-align:left">氣體</th>'+(AM?'<th>未稅金額</th><th>稅額</th><th>含稅金額</th><th>沒標稅別</th><th style="text-align:left">幣別</th>':'')+'<th>活動量</th><th style="text-align:left">單位</th><th>係數 EF</th><th>碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th></tr></thead><tbody>';
   const q2=v=>(v==null||v==='')?'':Number(v).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4});   // V65-16:ESG Randy 8/25 定案 活動量4位
   // V32:係數欄——優先用結構化欄 ef_value/ef_unit(tooltip=係數來源);無結構化才 fallback V27-3 換算字串解析
   const facOf=r=>{
@@ -7463,7 +7466,7 @@ async function runQuery(){
       return `${mk}<div style="font-size:10px;color:var(--m)" title="位置基礎(僅揭露,不計統計);市場基礎(綠電/光伏PPA=0)計統計">位置 ${fmt2(loc)}</div>`;
     return mk;};
   /* V129-193：組成小列（跟月明細一樣 class 以 mrow- 開頭：排序時跟著上面那一列走、點表頭會先收合） */
-  const qcRows=(ps,cid,gid)=>ps.map(p=>'<tr class="mrow-c'+cid+'"'+(gid!=null?' data-g="'+gid+'"':'')+' style="display:none;background:#fbfdfc;color:#33443b"><td></td><td></td><td></td><td></td><td style="text-align:left">　└ '+facEsc(p.nm)+'</td><td></td>'+(AM?(p.row?qAmtCells(p.row):'<td></td><td></td>'):'')
+  const qcRows=(ps,cid,gid)=>ps.map(p=>'<tr class="mrow-c'+cid+'"'+(gid!=null?' data-g="'+gid+'"':'')+' style="display:none;background:#fbfdfc;color:#33443b"><td></td><td></td><td></td><td></td><td style="text-align:left">　└ '+facEsc(p.nm)+'</td><td></td>'+(AM?(p.row?qAmtCells(p.row):'<td></td><td></td><td></td><td></td><td></td>'):'')
     +'<td style="text-align:right;white-space:nowrap">'+(p.q!=null?q2(p.q):'')+'</td><td style="text-align:left">'+((p.q!=null)?facEsc(p.u||''):'')+'</td><td style="text-align:right">'+(p.ef!=null?(Number(p.ef).toLocaleString('en-US',{minimumFractionDigits:10,maximumFractionDigits:10})+(p.efu?' <span style="color:var(--g);font-size:10px">'+facEsc(p.efu)+'</span>':'')):'')+'</td><td style="text-align:right">'+fmt2(p.co)+'</td></tr>').join('');
   // V65-17:月份列收合——同 廠×年×代號×排放源 且帶月份(≥2筆)收成年度彙總列(加總),點▸展開月明細;係數各月同值才顯示否則「逐月」
   const rowHtml=(r,mode,gid)=>{
@@ -8663,24 +8666,75 @@ function rqCls(k){ return (F.rq&&F.rq[k])?' rqbad':''; }
 function feeRatio(r){ const C=cfg(), e=r.extra||{};
   if(C.elec||C.water){ const b=(e['帳單度數']!=null&&e['帳單度數']!=='')?num(e['帳單度數']):null; if(b==null||!(b>0))return null; const q=+r.quantity||0; if(Math.abs(q-b)<1e-9)return null; return {k:q/b,txt:'本年度數 '+nf(q,4)+' ÷ 帳單度數 '+nf(b,4)}; }
   return GHQ.ratio(e['費用涵蓋期間'],F.year,r.data_month); }
+/* V129-204：金額分「未稅、稅額、含稅」三個數（使用者 261214 看過示意後同意）。
+   原幣金額＋稅別＝統計用的那個數（有未稅用未稅；單據只有含稅就用含稅；表頭沒寫的不猜、照原本標「表頭沒寫」）；稅額、含稅金額另外存。
+   帳單金額／帳單稅額＝跨年攤之前整張帳單的數。填任兩個，第三個系統算。 */
+const GHT={ N:['單據只有未稅金額','收集表只有未稅金額'], G:['單據只有含稅總額','收集表只有含稅金額','多種費用開在一起，稅額分不開','其他（寫在金額備註）'] };
+window.GHGT=GHT;   /* 廢棄物登錄頁也用 */
+function amtNz(v){ return (v==null||v==='')?null:num(v); }
+function amtR2(v){ return Math.round((v+Number.EPSILON)*100)/100; }
+function amtGet(e){ const A=amtNz(e['帳單金額'])!=null?amtNz(e['帳單金額']):amtNz(e['原幣金額']), T=amtNz(e['帳單稅額'])!=null?amtNz(e['帳單稅額']):amtNz(e['稅額']), t=e['稅別']||'';
+  if(A==null)return {n:null,x:T,g:null,u:null};
+  if(t==='含稅')return {n:null,x:null,g:A,u:null};
+  if(t!=='未稅')return {n:null,x:null,g:null,u:A};
+  return {n:A,x:T,g:T==null?null:amtR2(A+T),u:null}; }
+function amtYr(e){ const A=amtNz(e['原幣金額']), T=amtNz(e['稅額']), t=e['稅別']||'';   /* 計入本年的數 */
+  if(A==null)return {n:null,x:null,g:null,u:null}; if(t==='含稅')return {n:null,x:null,g:A,u:null}; if(t!=='未稅')return {n:null,x:null,g:null,u:A};
+  return {n:A,x:T,g:T==null?null:amtR2(A+T),u:null}; }
+function amtPut(e,a){   /* a＝{n 未稅,x 稅額,g 含稅,u 沒寫含不含稅} → 寫回 extra（整張帳單的數；跨年由 feeSync 攤） */
+  if(e['金額系統攤']){ delete e['金額系統攤']; delete e['金額備註']; }
+  ['原幣金額','帳單金額','稅額','帳單稅額','含稅金額','稅別'].forEach(k=>delete e[k]);
+  if(a.n!=null){ e['稅別']='未稅'; e['帳單金額']=a.n; e['原幣金額']=a.n; if(a.x!=null){ e['帳單稅額']=a.x; e['稅額']=a.x; e['含稅金額']=amtR2(a.n+a.x); delete e['金額不齊原因']; } else if(GHT.G.indexOf(e['金額不齊原因'])>=0)delete e['金額不齊原因']; }
+  else if(a.g!=null){ e['稅別']='含稅'; e['帳單金額']=a.g; e['原幣金額']=a.g; if(GHT.N.indexOf(e['金額不齊原因'])>=0)delete e['金額不齊原因']; }
+  else if(a.u!=null){ e['稅別']='表頭沒寫'; e['帳單金額']=a.u; e['原幣金額']=a.u; delete e['金額不齊原因']; }
+  else { if(a.x!=null){ e['帳單稅額']=a.x; e['稅額']=a.x; } delete e['金額不齊原因']; }
+  if(e['原幣金額']!=null){ delete e['沒有金額原因']; delete e['沒有金額說明']; } }
+function amtSet(e,f,v){   /* 登錄格改了一格：c 未稅、vt 稅額、vg 含稅 */
+  const a=amtGet(e), same=(p,q)=>(p>=0&&q>=0)||(p<=0&&q<=0);
+  if(f==='c'){ if(v==null){ a.n=null; a.x=null; } else { if(a.x==null&&a.n==null&&a.g!=null&&same(a.g-v,a.g))a.x=amtR2(a.g-v); a.n=v; a.u=null; } }
+  else if(f==='vt'){ a.x=v; if(v!=null&&a.n==null&&a.g!=null&&same(a.g-v,a.g))a.n=amtR2(a.g-v); }
+  else if(f==='vg'){ if(v!=null){ if(a.n!=null&&same(v-a.n,v))a.x=amtR2(v-a.n); else if(a.x!=null&&a.n==null&&same(v-a.x,v))a.n=amtR2(v-a.x); a.u=null; } a.g=v; }
+  amtPut(e,a); }
+function amtImp(e,it){   /* 匯入：照收集表費用欄的表頭決定是未稅還是含稅；表頭沒寫＝不猜 */
+  if(it.c==null){ return; } const t=it.tx; e['金額不齊原因']='';
+  amtPut(e,t==='含稅'?{n:null,x:null,g:it.c,u:null}:(t==='未稅'?{n:it.c,x:it.xt==null?null:it.xt,g:null,u:null}:{n:null,x:null,g:null,u:it.c}));
+  if(t==='含稅')e['金額不齊原因']='收集表只有含稅金額'; else if(t==='未稅'&&it.xt==null)e['金額不齊原因']='收集表只有未稅金額'; else delete e['金額不齊原因']; }
+function amtTx(h){ h=String(h==null?'':h).replace(/\s+/g,''); return /未[稅税]|不含[稅税]/.test(h)?'未稅':(/含[稅税]/.test(h)?'含稅':null); }   /* 表頭文字 → 未稅／含稅／沒寫 */
+function amtImpNote(items){ const c={}; (items||[]).forEach(it=>{ if(it.c==null)return; const k=it.tx||'沒寫'; c[k]=(c[k]||0)+1; }); const ks=Object.keys(c); if(!ks.length||!isEsg())return '';
+  return '<div style="font-size:12px;'+(c['沒寫']?'background:#fff3cd;color:#856404;':'background:#eef4f0;color:#3f544a;')+'padding:4px 8px;border-radius:6px;margin-bottom:6px;white-space:normal">金額照收集表費用欄的表頭帶入：'+ks.map(k=>(k==='沒寫'?'表頭沒寫含不含稅':k)+' '+c[k]+' 列').join('、')+(c['沒寫']?'。沒寫的帶入後要對單據，把金額填到「未稅」或「含稅」那一格才能儲存。':'')+'</div>'; }
+function feeTds(r,canEdit,chg,wide){   /* 一列的四格：未稅、稅額、含稅、金額說明。wide＝這一頁還有三個氣體欄、放不下：不出「金額說明」欄，有內容才在下面多一列（feeSub） */
+  const e=r.extra||{}, b=amtGet(e), y=amtYr(e), id=r.record_id, bill=amtNz(e['帳單金額'])!=null, pt=(p,q)=>(bill&&p!=null&&q!=null&&Math.abs(p-q)>0.004)?'<div class="fmini" style="color:#b8860b;text-align:right;white-space:nowrap" title="'+esc(e['金額備註']||'')+'">計入本年 '+nf(q,2)+'</div>':'';
+  const v2=v=>v==null?'':nf(v,2);
+  if(!canEdit)return '<td>'+v2(y.n)+'</td><td>'+v2(y.x)+'</td><td>'+v2(y.g)+'</td>'+(wide?'':'<td class="tl" style="white-space:normal">'+feeWhy(r,false)+'</td>');
+  const inp=(f,v,y0,ph,tip)=>'<td class="edit'+(chg(f)?' chgd':'')+rqCls(id+'|'+f)+'"><input data-rid="'+id+'" data-f="'+f+'" value="'+v2(v)+'" placeholder="'+ph+'" title="'+tip+'">'+pt(v,y0)+'</td>';
+  return inp('c',b.n,y.n,'未稅','照單據填未稅金額；帳單跨年時填整張帳單，系統照比例算本年')+inp('vt',b.x,y.x,'稅額','照單據填稅額；免稅、不征稅填 0')
+    +tdAdd(((b.n!=null&&b.x!=null)?'<td class="ro" title="未稅＋稅額（系統加）">'+v2(b.g)+pt(b.g,y.g)+'</td>':inp('vg',b.g,y.g,'含稅','單據只有含稅總額時填這裡；未稅、稅額、含稅填兩個，第三個系統算')),(wide&&!feeWhy(r,true,1))?'<div style="text-align:right">'+feeLink(r)+'</div>':'')
+    +(wide?'':'<td class="tl'+((F.rq&&F.rq[id+'|vw'])?' rqbad':'')+'" style="white-space:normal;min-width:8em">'+feeWhy(r,true)+'</td>'); }
+function feeSub(r,canEdit,NC){ const h=feeWhy(r,canEdit,1); return h?'<tr class="feesub"><td class="tl'+((F.rq&&F.rq[r.record_id+'|vw'])?' rqbad':'')+'" colspan="'+NC+'" style="text-align:left;white-space:normal;padding:2px 10px 5px 72px;background:#fbfdfc"><span style="display:inline-flex;gap:6px 14px;align-items:center;flex-wrap:wrap"><span class="fmini">'+(r.data_month!=null?r.data_month+' 月':'全年')+'金額說明</span>'+h+'</span></td></tr>':''; }
+function feeLink(r){ return '<a href="javascript:void(0)" class="fmini" style="color:var(--p);white-space:nowrap" onclick="event.stopPropagation();feeMore('+r.record_id+')" title="沒有金額時選原因；或寫金額備註">沒有金額／備註</a>'; }
+function feeWhy(r,canEdit,sub){ const e=r.extra||{}, a=amtGet(e), L=[], t=(x,c)=>'<div class="fmini" style="color:'+(c||'#5d7268')+';text-align:left;white-space:normal">'+x+'</div>';
+  const only=a.n!=null&&a.x==null?GHT.N:(a.n==null&&a.g!=null?GHT.G:null);
+  if(a.u!=null)L.push(t('沒標稅別，金額 '+nf(a.u,2)+(canEdit?'：請對單據，填到「未稅」或「含稅」那一格':''),canEdit?'#c0392b':'#7a5a00'));
+  if(only){ const v=e['金額不齊原因']||''; if(canEdit)L.push('<select data-rid="'+r.record_id+'" data-f="vw" style="width:'+(sub?'auto':'100%')+';padding:2px 4px;font:inherit" title="'+(only===GHT.N?'單據有稅額就填稅額；沒有才選原因':'單據拆得出未稅就填未稅；拆不出才選原因')+'"><option value="">（'+(only===GHT.N?'沒有稅額':'拆不出未稅')+'的原因）</option>'+only.concat((v&&only.indexOf(v)<0)?[v]:[]).map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'); else if(v)L.push(t(esc(v))); }
+  if(e['沒有金額原因'])L.push(t('沒有金額：'+esc(e['沒有金額原因'])+(e['沒有金額說明']?'（'+esc(e['沒有金額說明'])+'）':''),'#7a5a00'));
+  else if(e['金額備註']&&!e['金額系統攤'])L.push(t('備註：'+esc(e['金額備註'])));
+  if(canEdit&&(!sub||L.length))L.push(feeLink(r));
+  return L.join(''); }
+function feeSumTds(rs,wide){   /* 小計、合計：四格。有的列沒有稅額時，稅額與含稅不加（加了會少算），說明寫幾筆 */
+  const S={n:0,x:0,g:0,u:0,o:0}, c={n:0,x:0,g:0,u:0}; (rs||[]).forEach(r=>{ const y=amtYr(r.extra||{}); ['n','x','u'].forEach(k=>{ if(y[k]!=null){ S[k]+=y[k]; c[k]++; } }); if(y.g!=null){ S.g+=y.g; c.g++; if(y.n==null)S.o+=y.g; } });
+  const all=c.n>0&&c.x===c.n, gOk=c.g>0&&c.x===c.n, only=c.g-c.x, N=[];
+  if(c.n&&only>0)N.push('其中 '+only+' 筆只有含稅（'+nf(S.o,2)+'），沒加進未稅'); if(c.x&&c.x<c.n)N.push((c.n-c.x)+' 筆沒有稅額，稅額、含稅不加'); if(c.u)N.push('沒標稅別 '+c.u+' 筆，合計 '+nf(S.u,2));
+  return '<td>'+(c.n?nf(S.n,2):'')+'</td><td>'+(all?nf(S.x,2):'')+'</td><td>'+(gOk?nf(S.g,2):'')+'</td>'+(wide===2?N.join('；'):wide?'':'<td class="tl" style="white-space:normal;font-weight:400"><span class="fmini">'+N.join('；')+'</span></td>'); }
+function feeSumSub(rs,NC){ const t=feeSumTds(rs,2).split('</td>').pop(); return t?'<tr class="feesub"><td class="tl" colspan="'+NC+'" style="text-align:left;white-space:normal;padding:2px 10px 5px 72px;background:#fbfdfc"><span class="fmini">金額說明　'+t+'</span></td></tr>':''; }
+function feeHdr(R,whole,wide){ const cu=R?R.cur:'', sm=t=>'<br><span class="fmini" style="font-weight:400">'+t+'</span>'; const w=' style="min-width:7.8em"'; return '<th'+w+'>未稅金額'+REQM()+sm((whole?'整張帳單 ':'')+cu)+'</th><th style="min-width:'+(wide?'6em':'7.8em')+'">稅額'+sm('免稅填 0')+'</th><th'+w+'>含稅金額'+sm('系統加')+'</th>'+(wide?'':'<th class="tl">金額說明</th>'); }
 function feeSync(r){ const e=r.extra=r.extra||{}; let a=(e['帳單金額']!=null&&e['帳單金額']!=='')?num(e['帳單金額']):null;
   if(a==null&&!e['金額系統攤']&&e['原幣金額']!=null&&e['原幣金額']!=='')a=num(e['原幣金額']); if(a==null)return;
   const R0=feeRatio(r);
-  if(!R0){ if(e['帳單金額']!=null&&e['帳單金額']!=='')e['原幣金額']=a; if(e['金額系統攤']){ delete e['金額系統攤']; delete e['金額備註']; } return; }
-  e['帳單金額']=a; const v=Math.round(a*R0.k*100)/100; e['原幣金額']=v;
+  const T=amtNz(e['帳單稅額'])!=null?amtNz(e['帳單稅額']):(e['金額系統攤']?null:amtNz(e['稅額'])), isN=e['稅別']==='未稅';   /* V129-204：稅額跟金額同一個比例攤；含稅＝攤後未稅＋攤後稅額 */
+  if(!R0){ if(e['帳單金額']!=null&&e['帳單金額']!=='')e['原幣金額']=a; if(isN&&T!=null){ e['稅額']=T; e['含稅金額']=amtR2(a+T); } if(e['金額系統攤']){ delete e['金額系統攤']; delete e['金額備註']; } return; }
+  e['帳單金額']=a; const v=Math.round(a*R0.k*100)/100; e['原幣金額']=v; if(isN&&T!=null){ e['帳單稅額']=T; e['稅額']=amtR2(T*R0.k); e['含稅金額']=amtR2(v+e['稅額']); }
   if(!e['金額備註']||e['金額系統攤']){ e['金額備註']='推算（系統按比例攤）：帳單金額 '+nf(a,2)+' × '+R0.txt+' ＝ '+nf(v,2); e['金額系統攤']=true; } }
-function feeShown(r,cv){ const e=r.extra||{}; return (e['帳單金額']!=null&&e['帳單金額']!=='')?nf(num(e['帳單金額']),2):(cv===''?'':nf(cv,2)); }
-function feeExtra(r,cv,canEdit){ if(!isEsg())return ''; const e=r.extra||{}; let x='';
-  const bill=(e['帳單金額']!=null&&e['帳單金額']!=='')?num(e['帳單金額']):null;
-  if(bill!=null&&cv!==''&&Math.abs(bill-cv)>0.004)x+='<div class="fmini" style="color:#b8860b;text-align:right;white-space:nowrap" title="'+esc(e['金額備註']||'')+'">計入本年 '+nf(cv,2)+'</div>';
-  if(e['沒有金額原因'])x+='<div class="fmini" style="color:#7a5a00;text-align:left;white-space:normal;min-width:9em">沒有金額：'+esc(e['沒有金額原因'])+(e['沒有金額說明']?'（'+esc(e['沒有金額說明'])+'）':'')+'</div>';
-  else if(e['金額備註']&&!e['金額系統攤'])x+='<div class="fmini" style="color:#5d7268;text-align:left;white-space:normal;min-width:9em">備註：'+esc(e['金額備註'])+'</div>';
-  if(canEdit)x+='<div style="text-align:right"><a href="javascript:void(0)" class="fmini" style="color:var(--p);white-space:nowrap" onclick="event.stopPropagation();feeMore('+r.record_id+')" title="沒有金額時選原因；或寫金額備註">沒有金額／備註</a></div>';
-  return x; }
 function tdAdd(td,x){ if(!x)return td; const i=td.lastIndexOf('</td>'); return i<0?td:td.slice(0,i)+x+td.slice(i); }
-function taxTd(r,canEdit){ const e=r.extra||{}; if(!canEdit)return '<td class="tl">'+esc(e['稅別']||'')+'</td>'; const t=e['稅別']||'未稅';
-  const op=['未稅','含稅'].concat((e['稅別']&&['未稅','含稅'].indexOf(e['稅別'])<0)?[e['稅別']]:[]);
-  return '<td class="tl edit'+rqCls(r.record_id+'|tx')+'"><select data-rid="'+r.record_id+'" data-f="tx" style="width:auto;padding:2px 4px;font:inherit" title="預設未稅；手上只有含稅金額時改含稅">'+op.map(o=>'<option'+(o===t?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></td>'; }
 function fpTd(r,canEdit,chg){ const e=r.extra||{}, v=e['費用涵蓋期間']||''; const ph=r.data_month!=null?'同用量月份':'全年';
   if(!canEdit)return '<td class="tl">'+esc(v)+'</td>';
   return '<td class="tl edit'+(chg('fp')?' chgd':'')+rqCls(r.record_id+'|fp')+'"><input class="tl" data-rid="'+r.record_id+'" data-f="fp" value="'+esc(v)+'" placeholder="'+ph+'" title="發票或合約涵蓋的期間；跟用量月份一樣就空白。跨年的寫起訖（例 2025/11/1-2026/1/31），系統只算落在本年的部分"></td>'; }
@@ -8692,7 +8746,7 @@ window.feeMore=function(id){ const r=F.recs.find(x=>x.record_id===id); if(!r)ret
   dlg('沒有金額／金額備註','<div class="item" style="display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center"><b>沒有金額的原因</b><select id="fm_na" style="padding:4px 6px">'+op+'</select><b>說明</b><input id="fm_ns" value="'+esc(e['沒有金額說明']||'')+'" placeholder="「費用含在另一筆」寫含在哪一張；「其他」一定要寫"><b>金額備註</b><input id="fm_mb" value="'+esc(e['金額系統攤']?'':(e['金額備註']||''))+'" placeholder="選填：推算或特殊情況"></div><div class="item fmini" style="color:var(--g);white-space:normal">有金額時，原因選「（有金額）」。選了原因，金額就可以空著；轉出給 ESG 時會帶這個原因。「單據還沒拿到，之後補」在查詢匯出另外算筆數。</div>','<button class="sec" onclick="fuelClose()">取消</button><button onclick="feeMoreGo('+id+')">確定</button>'); };
 window.feeMoreGo=function(id){ const r=F.recs.find(x=>x.record_id===id); if(!r)return; r.extra=r.extra||{}; const e=r.extra;
   const na=document.getElementById('fm_na').value, ns=document.getElementById('fm_ns').value.trim(), mb=document.getElementById('fm_mb').value.trim();
-  if(na&&((e['原幣金額']!=null&&e['原幣金額']!=='')||(e['帳單金額']!=null&&e['帳單金額']!==''))){ alert('這一列已經有金額，不能選「沒有金額」。要選請先把金額清空。'); return; }
+  if(na&&((e['原幣金額']!=null&&e['原幣金額']!=='')||(e['帳單金額']!=null&&e['帳單金額']!=='')||amtNz(e['稅額'])!=null)){ alert('這一列已經有金額，不能選「沒有金額」。要選請先把金額清空。'); return; }
   if(na&&GHQ.NEED.has(na)&&!ns){ alert('「'+na+'」要寫說明。'); return; }
   if(na){ e['沒有金額原因']=na; if(ns)e['沒有金額說明']=ns; else delete e['沒有金額說明']; } else { delete e['沒有金額原因']; delete e['沒有金額說明']; }
   if(mb){ e['金額備註']=mb; delete e['金額系統攤']; } else if(!e['金額系統攤'])delete e['金額備註'];
@@ -8924,7 +8978,7 @@ async function fuelLoad(){
   F.wOther=null; if(cfg()&&cfg().water){ try{ const {data:o}=await sb.from('ghg_activity_data').select('record_id,source_name,quantity,quantity_unit,co2e_draft').eq('site_id',F.site).eq('data_year',F.year).eq('category_id','C01-02').in('quantity_unit',['m3','m³','度','度(m3)']); F.wOther=o||[]; }catch(e){ F.wOther=null; } }   /* V91：清冊把自來水記在 C01-02 的年度 */
   fuelRender();
 }
-function pick(r){const e=r.extra||{}; const cv=(cfg()||{}).conv; return{sw:(e['汙水處理費']===true?1:0),i1:((cfg()||{}).info&&e[cfg().info.key]!=null)?e[cfg().info.key]:'',es:r.attr2||'',uc:e['換算產品']||'',dn:e['密度']==null?'':e['密度'],L:e['公升']==null?'':e['公升'],ca:cv?(e[cv.a]==null?'':e[cv.a]):'',cb:cv?(e[cv.b]==null?'':e[cv.b]):'',p:e['期間原文']||'',q:+r.quantity||0,u:r.quantity_unit||'',c:e['原幣金額']==null?'':e['原幣金額'],d:e['負責部門']||'',s:r.data_source_note||'',eq:r.equipment_name||'',n:e['設備備註']||'',pvk:e['光伏種類']||'',md:e['填報方式']||'',ci:e['換算記錄項目']||'',cv:e['換算記錄值']==null?'':e['換算記錄值'],cr:e['換算率']==null?'':e['換算率'],cu:e['換算率單位']||'',wb:e['帳單度數']==null?'':e['帳單度數'],pk:e['盤查區間']||'',lc:e['地點']||'',tx:e['稅別']||'',fp:e['費用涵蓋期間']||'',bc:e['帳單金額']==null?'':e['帳單金額'],na:e['沒有金額原因']||'',ns:e['沒有金額說明']||'',mb:e['金額備註']||'',use:e['使用設備']||'',yr:e['全年一筆原因']||'',pu:e['計價單位']||'',up:e['推算單價']==null?'':e['推算單價'],pb:e['推算依據']||''};}
+function pick(r){const e=r.extra||{}; const cv=(cfg()||{}).conv; return{sw:(e['汙水處理費']===true?1:0),i1:((cfg()||{}).info&&e[cfg().info.key]!=null)?e[cfg().info.key]:'',es:r.attr2||'',uc:e['換算產品']||'',dn:e['密度']==null?'':e['密度'],L:e['公升']==null?'':e['公升'],ca:cv?(e[cv.a]==null?'':e[cv.a]):'',cb:cv?(e[cv.b]==null?'':e[cv.b]):'',p:e['期間原文']||'',q:+r.quantity||0,u:r.quantity_unit||'',c:e['原幣金額']==null?'':e['原幣金額'],d:e['負責部門']||'',s:r.data_source_note||'',eq:r.equipment_name||'',n:e['設備備註']||'',pvk:e['光伏種類']||'',md:e['填報方式']||'',ci:e['換算記錄項目']||'',cv:e['換算記錄值']==null?'':e['換算記錄值'],cr:e['換算率']==null?'':e['換算率'],cu:e['換算率單位']||'',wb:e['帳單度數']==null?'':e['帳單度數'],pk:e['盤查區間']||'',lc:e['地點']||'',tx:e['稅別']||'',fp:e['費用涵蓋期間']||'',bc:e['帳單金額']==null?'':e['帳單金額'],vt:e['稅額']==null?'':e['稅額'],vb:e['帳單稅額']==null?'':e['帳單稅額'],vg:e['含稅金額']==null?'':e['含稅金額'],vw:e['金額不齊原因']||'',na:e['沒有金額原因']||'',ns:e['沒有金額說明']||'',mb:e['金額備註']||'',use:e['使用設備']||'',yr:e['全年一筆原因']||'',pu:e['計價單位']||'',up:e['推算單價']==null?'':e['推算單價'],pb:e['推算依據']||''};}
 /* V129-191（261211 GHG-100；決策紀錄 261210、261211）：汽柴油（A01-02、A02-01、A02-02）計價單位、單價、推算、單價黃框 */
 function puOn(){ return isEsg()&&GHQ.USE_CATS.has(F.cat); }
 function puM(r){ return ((r&&r.extra)||{})['計價單位']||''; }
@@ -8938,7 +8992,7 @@ function puTd(r,b,canEdit){ const e=r.extra||{}, m=puM(b.r0), od=puOdd(r);
   const tt=od?('單價 '+nf(od.p,4)+'，平常 '+nf(od.ref,4)+'（'+od.why+'），是平常的 '+nf(od.k,2)+' 倍：請再對一次單據的公升數和金額；確認沒錯可以照樣存'):'';
   if(m==='推算')return canEdit?('<td class="edit'+rqCls(r.record_id+'|up')+'" style="'+ys+'"><input data-rid="'+r.record_id+'" data-f="up" value="'+(e['推算單價']==null?'':nf(e['推算單價'],4))+'" placeholder="每公升單價" title="'+esc(tt||'推算用的每公升單價（依據寫在上面設定列）')+'"></td>'):('<td style="'+ys+'"'+(tt?' title="'+esc(tt)+'"':'')+'>'+(e['推算單價']==null?'':nf(e['推算單價'],4))+'</td>');
   const p=puP(r); return '<td class="ro" style="'+ys+'" title="'+esc(tt||'金額 ÷ 公升（系統算）')+'">'+(p==null?'<span class="dash">—</span>':nf(p,4))+'</td>'; }
-function puLtd(r,qv){ return '<td class="ro" title="推算：金額 ÷ 每公升單價（單據沒有公升數）">'+(qv?nf(qv,4):'<span class="dash">—</span>')+' <span class="fmini" style="color:#b8860b">推算</span></td>'; }
+function puLtd(r,qv){ return '<td class="ro" title="推算：金額 ÷ 每公升單價（單據沒有公升數；有含稅金額就用含稅）">'+(qv?nf(qv,4):'<span class="dash">—</span>')+' <span class="fmini" style="color:#b8860b">推算</span></td>'; }
 function puFld(b,gi,canEdit){ const e0=(b.r0&&b.r0.extra)||{}, m=e0['計價單位']||'', bad=k=>(F.rq&&F.rq['b:'+b.name+'|'+k])?';outline:2px solid #c0392b;background:#fff6f5':'';
   const lab=(t,h)=>'<span style="white-space:nowrap"><span class="fmini">'+t+'</span> '+h+'</span>';
   const sel=canEdit?('<select data-eqg="'+gi+'" data-f="pu" style="width:auto;padding:2px 6px;font:inherit'+bad('pu')+'" title="照加油單據上的計價單位選；單據只有金額、沒有公升數，選「單據沒有公升數（用單價推算）」"><option value="">（請選）</option><option value="公升"'+(m==='公升'?' selected':'')+'>公升</option><option value="推算"'+(m==='推算'?' selected':'')+'>單據沒有公升數（用單價推算）</option></select>'):('<b>'+esc(m==='推算'?'單據沒有公升數（用單價推算）':m)+'</b>');
@@ -9042,12 +9096,12 @@ function fuelRender0(){
     +(RD?'<div style="margin:8px 12px 4px;padding:8px 12px;border:2px solid #e0a800;background:#fff3cd;color:#7a4b00;border-radius:8px;font-size:13px;line-height:1.5"><b>⚠ 本廠 '+F.year+' 原登錄係數與係數庫現值不同</b>（'+RD.n+' 列）：原登錄 <b>'+RD.sig+'</b> → 碳排 <b>'+nf(RD.rec,4)+' t</b>（＝查詢頁存值）；係數庫現值 → <b>'+nf(RD.live,4)+' t</b>（本頁）；差 <b>'+nf(RD.live-RD.rec,4)+' t</b>（'+(RD.rec?(((RD.live-RD.rec)/RD.rec*100).toFixed(1)+'%'):'—')+'）。係數庫補上本廠 '+F.year+' 條目、或 ESG 統一係數後兩邊就一致；本頁只顯示，不改存值。</div>':'');   /* V83-3 */
   if(C.water){ h+=wTable(BL,gs,gmap,R,canEdit,lk); } else if(DECL){ h+=fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg); } else {   /* V91：自來水用自己的表格（水號 × 帳單） */
   if(!BL.length)h+='<div class="msg" style="margin:10px 12px">此廠此年尚無資料。'+(canEdit?'按「＋ 新增設備」開始登錄，或「⬆ 匯入」ESG 收集表。':'')+'</div>';
-  const FEE=!C.septic;   /* V129-1：化糞池不放費用欄 */ const ESG=isEsg(), TAXC=FEE&&ESG, FPC=ESG&&!C.period, PUC=FEE&&ESG&&GHQ.USE_CATS.has(F.cat);   /* V129-189-1：天然氣、電、水本來就有帳單期間（一張帳單一個期間），不另開費用涵蓋期間 */   /* V129-189：稅別、費用涵蓋期間欄 */ const NC=(TAXC?1:0)+(FPC?1:0)+(PUC?1:0)+(FEE?4:2)+(C.period?1:0)+(C.conv?2:0)+(C.info?1:0)+(needDens?1:0)+GC.length+1+(showLoc?1:0);   // V77：conv 類別（製程）多兩欄   // V73：帳單期間欄
+  const FEE=!C.septic;   /* V129-1：化糞池不放費用欄 */ const ESG=isEsg(), TAXC=FEE&&ESG, FPC=ESG&&!C.period, PUC=FEE&&ESG&&GHQ.USE_CATS.has(F.cat);   /* V129-189-1：天然氣、電、水本來就有帳單期間（一張帳單一個期間），不另開費用涵蓋期間 */   /* V129-189：稅別、費用涵蓋期間欄 */ const FW=TAXC&&GC.length>1, NC=(TAXC?(FW?2:3):0)+(FPC?1:0)+(PUC?1:0)+(FEE?4:2)+(C.period?1:0)+(C.conv?2:0)+(C.info?1:0)+(needDens?1:0)+GC.length+1+(showLoc?1:0);   // V77：conv 類別（製程）多兩欄   // V73：帳單期間欄
   let GT=0,GQ={},GB=0,GB2=0,GLOC=0,GTON=0,GL=0,nm={m:0,y:0,c:0},GG={}; gs.forEach(g=>GG[g.gas]=0);
-  let GFEE=0,GINF={s:0,n:0};   /* V125-4：合計列要顯示的 費用總計、資訊欄（月平均人數）的平均與加總 */
+  let GFEE=0,GINF={s:0,n:0}; const GROW=[];   /* V125-4：合計列要顯示的 費用總計、資訊欄（月平均人數）的平均與加總 */
   if(BL.length){
     h+='<style>#s101wrap tr.fsub td{border-top:1px solid #cfdcd5;background:#fbfdfc;font-weight:700}#s101wrap tr.fsub td.fsl{font-weight:400;font-size:12px;color:#4a5f55;text-align:right;white-space:normal}#s101wrap td.rqbad input,#s101wrap td.rqbad select{outline:2px solid #c0392b;background:#fff6f5}</style><table style="width:100%;table-layout:auto"><tbody>';   /* V129-1：表頭不放最上面，改放每一塊設定列正下方（HDR） */
-    const HDR='<tr class="cols fhd" style="background:#fafcfb"><th class="tl">設備 ／ 月</th>'+(C.conv?'<th>'+esc(C.conv.a)+'</th><th>'+esc(C.conv.b)+'</th>':'')+(needDens?'<th>公升'+REQM()+'<br><span class="fmini" style="font-weight:400">輸入（採購單位）</span></th>':'<th>'+esc(C.qLabel||'使用量')+REQM()+'</th>')+(C.info?'<th>'+esc(C.info.label)+'<span class="fmini">·資訊</span></th>':'')+(C.period?'<th class="tl">'+esc(C.periodLabel||'帳單期間')+'<span class="fmini">·選填</span></th>':'')+(FEE?(ESG?'<th>金額'+REQM()+'<br><span class="fmini" style="font-weight:400">請填未稅 '+(R?R.cur:'')+'</span></th><th class="tl">稅別</th>'+(FPC?'<th class="tl">費用涵蓋期間<br><span class="fmini" style="font-weight:400">跟用量月份不同才填</span></th>':'')+(PUC?'<th>單價<br><span class="fmini" style="font-weight:400">每公升·金額÷公升</span></th>':''):'<th>費用(未稅)<span class="fmini"> '+(R?R.cur:'')+'·選填</span></th>'):'')+(needDens?'<th>公噸＊<br><span class="fmini" style="font-weight:400">公升×密度·系統算</span></th>':'')+(FEE?'<th>費用(美金)＊</th>':'')
+    const HDR='<tr class="cols fhd" style="background:#fafcfb"><th class="tl">設備 ／ 月</th>'+(C.conv?'<th>'+esc(C.conv.a)+'</th><th>'+esc(C.conv.b)+'</th>':'')+(needDens?'<th>公升'+REQM()+'<br><span class="fmini" style="font-weight:400">輸入（採購單位）</span></th>':'<th>'+esc(C.qLabel||'使用量')+REQM()+'</th>')+(C.info?'<th>'+esc(C.info.label)+'<span class="fmini">·資訊</span></th>':'')+(C.period?'<th class="tl" style="min-width:13em">'+esc(C.periodLabel||'帳單期間')+'<span class="fmini">·選填</span></th>':'')+(FEE?(ESG?feeHdr(R,!!C.elec,FW)+(FPC?'<th class="tl">費用涵蓋期間<br><span class="fmini" style="font-weight:400">跨月才填</span></th>':'')+(PUC?'<th>單價<br><span class="fmini" style="font-weight:400">金額÷公升</span></th>':''):'<th>費用(未稅)<span class="fmini"> '+(R?R.cur:'')+'·選填</span></th>'):'')+(needDens?'<th>公噸＊<br><span class="fmini" style="font-weight:400">公升×密度·系統算</span></th>':'')+(FEE?'<th>費用(美金)＊</th>':'')
       +GC.map((gas,i)=>gmap[gas]?('<th class="R'+(i===0?' sep':'')+'">'+gas+' 碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span></th>'):('<th class="R'+(i===0?' sep':'')+'" style="color:#9aa;font-weight:400">'+gas+' 碳排放量＊<br><span class="fmini">該區未採用</span></th>')).join('')+'<th class="R'+SEPE+'">碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e'+(showLoc?' · 市場基礎':'')+'</span></th>'+(showLoc?'<th class="R">位置基礎碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span><br><span class="fmini" style="font-weight:400">用電量×電網係數</span></th>':'')+'</tr>';
     BL.forEach((b,gi)=>{
       const r0=b.r0,e0=r0.extra||{}; const unit=r0.quantity_unit||C.defUnit[rg]||C.def; nm[b.mode]++; const open=!!F.open[b.name]; const bsrc=C.srcOpts?(r0.attr2||C.attr2||'市電'):null; const green=!!(bsrc&&bsrc!=='市電'); let tloc=0;   /* V80：這塊的電力來源；非市電＝市場基礎 0 */
@@ -9056,13 +9110,13 @@ function fuelRender0(){
       const gasCells=(qv,ru,rgm)=>{let cells='',rt=0,bad=false,loc=0; GASES.forEach((gas,k)=>{const g=(rgm&&rgm[gas])||(rgm?null:gmap[gas]);   /* V79：鎖定年度用該列記錄的係數；有記錄但沒這個氣體＝該列未採用 */ if(!g){cells+='<td class="ro'+(k===0?' sep':'')+'" style="color:#bbb" title="該區未採用此氣體">—</td>';return;} const kf=unitFactor(ru||unit,g.unit,dens); if(kf==null){bad=true;cells+='<td class="ro'+(k===0?' sep':'')+'" title="活動量單位 '+esc(ru||unit)+' 與係數單位 '+esc(g.unit)+' 不相容"><span style="color:#c0392b">單位不符</span></td>';return;} const cl=qv*g.ef*g.gwp*kf; const c=green?0:cl; loc+=cl; rt+=c; tg[g.gas]+=c; cells+='<td class="ro'+(k===0?' sep':'')+'" title="'+(green?(esc(bsrc)+'：市場基礎 0（位置基礎 '+nf(cl,4)+'＝'+nf(qv,4)+' × '+nf(g.ef,10)+'）'):(nf(qv,4)+' × '+nf(g.ef,10)+' × '+g.gwp))+'">'+nf(c,4)+'</td>';}); return {cells:GC.length?cells:'',rt,bad,loc};};   /* V94-8：單一氣體不列氣體欄（照樣算） */   /* V80：loc＝位置基礎（不分來源）；green 塊市場基礎 0 */
       const rowsD=b.mode==='m'?b.mon:b.ann;
       const D=rowsD.map(r=>{const e=r.extra||{}; if(C.conv&&e[C.conv.a]!=null)tb+=num(e[C.conv.a]); if(C.conv&&e[C.conv.b]!=null)tb2+=num(e[C.conv.b]); if(C.info&&e[C.info.key]!=null&&e[C.info.key]!==''){ti.s+=num(e[C.info.key]);ti.n++;} let qv=+r.quantity||0; if(b.mode==='c'){qv=+(num(e['換算記錄值'])*num(e['換算率'])).toFixed(6); r.quantity=qv;} const cv=e['原幣金額']==null?'':+e['原幣金額']; const ru=r.quantity_unit||unit; const L=needDens?((ru==='公升')?qv:(e['公升']!=null?num(e['公升']):(e['源檔公升']!=null?num(e['源檔公升']):null))):null; const ton=needDens?((ru==='公升')?(dens?qv*dens:null):qv):null; const rgm=(lk&&needRec)?rowGases(r):null; const gc=gasCells(qv,ru,rgm); tq+=qv; if(L!=null){tL+=L;nL++;} if(ton!=null)tton+=ton; if(cv!=='')tc+=cv; tt+=gc.rt; tloc+=gc.loc; if((r.extra||{})['清冊沒有這一列']){ MISSN++; MISST+=gc.rt; } return {r,qv,cv,gc,L,ton,ru};});
-      GT+=tt; GLOC+=tloc; GB2+=tb2; GFEE+=tc; GINF.s+=ti.s; GINF.n+=ti.n; const uK=normU(unit); GQ[uK]=(GQ[uK]||0)+tq; GB+=tb; GTON+=tton; GL+=tL; gs.forEach(g=>GG[g.gas]+=tg[g.gas]);
+      GT+=tt; GLOC+=tloc; GB2+=tb2; GFEE+=tc; D.forEach(x=>GROW.push(x.r)); GINF.s+=ti.s; GINF.n+=ti.n; const uK=normU(unit); GQ[uK]=(GQ[uK]||0)+tq; GB+=tb; GTON+=tton; GL+=tL; gs.forEach(g=>GG[g.gas]+=tg[g.gas]);
       const isNew=b.rows.some(r=>r._new);
       // 摘要列（收合時只看這列：設備、方式、使用量、費用、各氣體、當量）
       if(!open&&(gi===0||F.open[BL[gi-1].name]))h+=HDR;   /* V129-1：收合的塊，表頭放摘要列上方（連續收合只放一次） */
       if(!open)h+='<tr style="background:#eef4f0;cursor:pointer;font-weight:700" title="點一下展開／收合" onclick="fuelTg('+gi+')"><td class="tl" style="white-space:normal"><span style="display:inline-block;width:14px">'+(open?'▾':'▸')+'</span>'+bLabel(b.name)+' <span class="fmini" style="font-weight:400">'+MODE_NAME[b.mode]+(e0['設備備註']?' · '+esc(e0['設備備註']):'')+'</span>'+(isNew?' <span style="color:#b8860b;font-size:10px">新</span>':'')+((!isNew&&tq===0)?' <span class="fmini" style="background:#ececec;color:#666;padding:0 6px;border-radius:8px" title="清冊列了這台設備但當年用量 0，照源檔揭露">零活動</span>':'')+pvPrevNote(b)+'</td><td colspan="'+(NC-1)+'"></td></tr>';   /* V106-2：摘要列只留標題，小計移到這一塊最後 */
-      const sumCells=(C.conv?'<td>'+(tb?nf(tb,4):'')+'</td><td>'+((cvOp==='+'&&tb2)?nf(tb2,4):'')+'</td>':'')+'<td>'+(needDens?(nL?(nf(tL,4)+' <span class="fmini" style="font-weight:400">公升</span>'):'<span class="fmini" style="color:#9aa">（無公升）</span>'):(nf(tq,4)+' <span class="fmini" style="font-weight:400">'+esc(normU(unit))+'</span>'))+'</td>'+(C.info?'<td class="ro">'+(ti.n?nf(ti.s/ti.n,2)+' <span class="fmini" style="font-weight:400">平均</span>':'')+'</td>':'')+(C.period?'<td class="tl"><span class="fmini" style="font-weight:400">'+(b.mode==='m'&&b.mon.length!==12?b.mon.length+' 筆帳單':'')+'</span></td>':'')+(FEE?'<td>'+(tc?nf(tc,2):'')+'</td>':'')+(TAXC?'<td></td>':'')+(FPC?'<td></td>':'')+(PUC?'<td></td>':'')+(needDens?'<td class="ro">'+nf(tton,4)+'</td>':'')+(FEE?'<td class="ro">'+((tc&&R)?nf(tc/R.rate,2):'')+'</td>':'')+GC.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'"'+(gmap[gas]?'':' style="color:#bbb"')+'>'+(gmap[gas]?nf(tg[gas],4):'—')+'</td>').join('')+'<td class="ro'+SEPE+'">'+nf(tt,4)+'</td>'+(showLoc?'<td class="ro">'+nf(tloc,4)+'</td>':'');
-      const subRow=(BL.length>1&&!(open&&rowsD.length===1))?'<tr class="fsub"><td class="tl fsl">小計　'+bLabel(b.name)+'</td>'+sumCells+'</tr>':'';   /* V129-65-1：展開且只有 1 筆不出小計 */   /* V106-2：小計放在這一塊最後（比照 V104-2；只有一塊時看最下面合計） */
+      const sumCells=(C.conv?'<td>'+(tb?nf(tb,4):'')+'</td><td>'+((cvOp==='+'&&tb2)?nf(tb2,4):'')+'</td>':'')+'<td>'+(needDens?(nL?(nf(tL,4)+' <span class="fmini" style="font-weight:400">公升</span>'):'<span class="fmini" style="color:#9aa">（無公升）</span>'):(nf(tq,4)+' <span class="fmini" style="font-weight:400">'+esc(normU(unit))+'</span>'))+'</td>'+(C.info?'<td class="ro">'+(ti.n?nf(ti.s/ti.n,2)+' <span class="fmini" style="font-weight:400">平均</span>':'')+'</td>':'')+(C.period?'<td class="tl"><span class="fmini" style="font-weight:400">'+(b.mode==='m'&&b.mon.length!==12?b.mon.length+' 筆帳單':'')+'</span></td>':'')+(FEE?(TAXC?feeSumTds(rowsD,FW):'<td>'+(tc?nf(tc,2):'')+'</td>'):'')+(FPC?'<td></td>':'')+(PUC?'<td></td>':'')+(needDens?'<td class="ro">'+nf(tton,4)+'</td>':'')+(FEE?'<td class="ro">'+((tc&&R)?nf(tc/R.rate,2):'')+'</td>':'')+GC.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'"'+(gmap[gas]?'':' style="color:#bbb"')+'>'+(gmap[gas]?nf(tg[gas],4):'—')+'</td>').join('')+'<td class="ro'+SEPE+'">'+nf(tt,4)+'</td>'+(showLoc?'<td class="ro">'+nf(tloc,4)+'</td>':'');
+      const subRow=(BL.length>1&&!(open&&rowsD.length===1))?'<tr class="fsub"><td class="tl fsl">小計　'+bLabel(b.name)+'</td>'+sumCells+'</tr>'+(FW?feeSumSub(rowsD,NC):''):'';   /* V129-65-1：展開且只有 1 筆不出小計 */   /* V106-2：小計放在這一塊最後（比照 V104-2；只有一塊時看最下面合計） */
       if(!open){ h+=subRow; return; }
       // 設定列（可換行，不撐寬）
       const modeBtn=(canEdit?['m','y','c'].map(k=>'<button class="sec" style="padding:1px 9px;font-size:11px;border-radius:999px'+(b.mode===k?';background:var(--p);color:#fff;border-color:var(--p)':'')+'" onclick="event.stopPropagation();fuelMode('+gi+',&#39;'+k+'&#39;)">'+MODE_NAME[k]+'</button>').join(''):('<b>'+MODE_NAME[b.mode]+'</b>'))+(canEdit&&entryCanDel(F.site,F.year)?' <button class="sec" onclick="event.stopPropagation();fuelDropBlk('+gi+')" title="這一年還沒正式：刪掉這個設備（電號）這一年的全部資料；按「💾 儲存」才真的刪，儲存前可在上方「↩ 取消」" style="color:#a33;border-color:#e3b5b0;padding:1px 9px;font-size:11px;white-space:nowrap">🗑 刪除這個設備</button>':'');   /* V129-22 */
@@ -9084,28 +9138,28 @@ function fuelRender0(){
       h+=HDR;   /* V129-1：設定列下面就是表頭＋月份 */
       { const pw=pvPrevNote(b); if(pw)h+='<tr class="pvrow"><td class="tl" colspan="'+NC+'" style="text-align:left;white-space:normal;background:#fffdf5;padding:4px 10px 4px 38px">'+pw+'</td></tr>'; }   /* V129-143：黃字自成一列放表頭下面——設定列平常收在表頭的「⚙ 設定」裡（V129-26／27），放那裡會看不到 */
       const chgOf=r=>{const o0=F.orig[r.record_id]?JSON.parse(F.orig[r.record_id]):null,n0=pick(r); return f=>r._new||(!!o0&&String(o0[f])!==String(n0[f]));};
-      const IPH={q:C.qLabel||('使用量（'+unit+'）'),L:'公升',i1:C.info?(C.info.label||C.info.key):'',ca:C.conv?C.conv.a:'',cb:C.conv?C.conv.b:'',c:(isEsg()?'金額（未稅）':'費用'+(R?'（'+R.cur+'）':'')+'·選填')};   /* V99-3：輸入格提示字＝表頭名稱 */
+      const IPH={q:C.qLabel||('使用量（'+unit+'）'),L:'公升',i1:C.info?(C.info.label||C.info.key):'',ca:C.conv?C.conv.a:'',cb:C.conv?C.conv.b:'',c:('費用'+(R?'（'+R.cur+'）':'')+'·選填')};   /* V99-3：輸入格提示字＝表頭名稱 */
       const ip=(r,f,val,chg)=>canEdit?'<td class="edit'+(chg(f)?' chgd':'')+rqCls(r.record_id+'|'+f)+'"><input data-rid="'+r.record_id+'" data-f="'+f+'" value="'+(val==null?'':val)+'"'+(IPH[f]?' placeholder="'+esc(IPH[f])+'" title="'+esc(IPH[f])+'"':'')+'></td>':'<td>'+(val||'')+'</td>';
       const ipt=(r,f,val,chg)=>canEdit?'<td class="edit'+(chg(f)?' chgd':'')+'"><input class="tl" data-rid="'+r.record_id+'" data-f="'+f+'" value="'+esc(val==null?'':val)+'" placeholder="例 1/1-1/31" title="帳單起訖（整月可空白）；非整月的帳單填這裡，同一個月可多筆"></td>':'<td class="tl">'+esc(val==null?'':val)+'</td>';   // V73：帳單期間
       D.forEach(({r,qv,cv,gc,L,ton,ru})=>{ const chg=chgOf(r); const e=r.extra||{};
         if(b.mode==='c'){
           const tin=(f,val,w,ph)=>canEdit?'<input data-rid="'+r.record_id+'" data-f="'+f+'" value="'+esc(val==null?'':val)+'" placeholder="'+ph+'" style="width:'+w+'px;padding:2px 6px;font:inherit'+(chg(f)?';background:#fff3cd':'')+'">':'<b>'+esc(val==null?'':val)+'</b>';
           h+='<tr><td colspan="'+NC+'" style="white-space:normal;padding:4px 10px 4px 38px;text-align:left;font-size:12px;background:#fff">換算：'+fld('記錄項目',tin('ci',e['換算記錄項目']||'',110,'運轉時數 hr'))+' '+fld('記錄值',tin('cv',e['換算記錄值']==null?'':e['換算記錄值'],80,''))+' × '+fld('換算率',tin('cr',e['換算率']==null?'':e['換算率'],80,''))+' '+fld('單位',tin('cu',e['換算率單位']||'',90,'L/hr'))+' ＝ 使用量 <b>'+nf(qv,4)+' '+esc(unit)+'</b></td></tr>';
-          h+='<tr><td class="tl" style="padding-left:38px">'+'全年'+(r._new?' <span style="color:#b8860b;font-size:10px">新</span>':'')+fuelRowX(b,r,canEdit)+'</td>'+(C.conv?'<td></td><td></td>':'')+'<td class="ro">'+nf(qv,4)+'</td>'+(C.info?ip(r,'i1',e[C.info.key]==null?'':e[C.info.key],chg):'')+(C.period?'<td></td>':'')+(FEE?(ESG?tdAdd(ip(r,'c',feeShown(r,cv),chg),feeExtra(r,cv,canEdit))+taxTd(r,canEdit)+(FPC?fpTd(r,canEdit,chg):'')+(PUC?puTd(r,b,canEdit):''):ip(r,'c',cv===''?'':nf(cv,2),chg)):'')+(needDens?'<td class="ro">'+(ton!=null?nf(ton,4):'—')+'</td>':'')+(FEE?'<td class="ro">'+((cv!==''&&R)?nf(cv/R.rate,2):'<span class="dash">—</span>')+'</td>':'')+gc.cells+'<td class="ro'+SEPE+'"><b>'+(gs.length&&!gc.bad?nf(gc.rt,4):((gc.bad&&!GC.length)?'<span style="color:#c0392b" title="活動量單位與係數單位不相容">單位不符</span>':'—'))+'</b>'+((r.extra||{})['清冊沒有這一列']?'<div class="fmini" style="color:#b8860b;font-weight:400" title="'+esc((r.extra||{})['清冊沒有這一列'])+'">清冊 0</div>':'')+'</td>'+(showLoc?'<td class="ro">'+(gs.length&&!gc.bad?nf(gc.loc,4):'—')+'</td>':'')+'</tr>';
+          h+='<tr><td class="tl" style="padding-left:38px">'+'全年'+(r._new?' <span style="color:#b8860b;font-size:10px">新</span>':'')+fuelRowX(b,r,canEdit)+'</td>'+(C.conv?'<td></td><td></td>':'')+'<td class="ro">'+nf(qv,4)+'</td>'+(C.info?ip(r,'i1',e[C.info.key]==null?'':e[C.info.key],chg):'')+(C.period?'<td></td>':'')+(FEE?(ESG?feeTds(r,canEdit,chg,FW)+(FPC?fpTd(r,canEdit,chg):'')+(PUC?puTd(r,b,canEdit):''):ip(r,'c',cv===''?'':nf(cv,2),chg)):'')+(needDens?'<td class="ro">'+(ton!=null?nf(ton,4):'—')+'</td>':'')+(FEE?'<td class="ro">'+((cv!==''&&R)?nf(cv/R.rate,2):'<span class="dash">—</span>')+'</td>':'')+gc.cells+'<td class="ro'+SEPE+'"><b>'+(gs.length&&!gc.bad?nf(gc.rt,4):((gc.bad&&!GC.length)?'<span style="color:#c0392b" title="活動量單位與係數單位不相容">單位不符</span>':'—'))+'</b>'+((r.extra||{})['清冊沒有這一列']?'<div class="fmini" style="color:#b8860b;font-weight:400" title="'+esc((r.extra||{})['清冊沒有這一列'])+'">清冊 0</div>':'')+'</td>'+(showLoc?'<td class="ro">'+(gs.length&&!gc.bad?nf(gc.loc,4):'—')+'</td>':'')+'</tr>'+(FW?feeSub(r,canEdit,NC):'');
         }else{
           h+='<tr><td class="tl" style="padding-left:38px"><span style="display:inline-block;min-width:34px;text-align:right">'+(b.mode==='m'?r.data_month+'月':'全年')+'</span>'+(r._new?' <span style="color:#b8860b;font-size:10px">新</span>':'')+(e['_月份推定']?' <span style="color:#b8860b;font-size:10px" title="月份為系統依帳單期間推定（按天數多數歸月），可修改">推</span>':'')+(e['清冊沒有這一列']?' <span style="color:#b8860b;font-size:10px" title="'+esc(e['清冊沒有這一列'])+'">清冊沒有</span>':'')
             +(C.period&&canEdit&&b.mode==='m'?' <a href="javascript:void(0)" onclick="event.stopPropagation();fuelAddBill('+gi+','+r.data_month+')" title="這個月再加一筆帳單（同月多筆分筆輸入，保留原始帳單筆數）" style="color:var(--p);text-decoration:none;font-weight:700;font-size:12px">＋</a>':'')
             +fuelRowX(b,r,canEdit)   /* V129-49：每列 ✕ 刪除／⌫ 清空（原本只有同月新列有 ✕） */
-            +'</td>'+(C.conv?(ip(r,'ca',e[C.conv.a]==null?'':(cvOp==='+'?nf(e[C.conv.a],4):e[C.conv.a]),chg)+ip(r,'cb',e[C.conv.b]==null?'':(cvOp==='+'?nf(e[C.conv.b],4):e[C.conv.b]),chg)):'')+((C.conv&&cvHas(e))?'<td class="ro" title="＝'+esc(C.conv.a)+' '+cvOp+' '+esc(C.conv.b)+'（系統算；要直接填'+esc(C.qLabel||'使用量')+'請先清掉這兩格）">'+nf(qv,4)+'</td>':((PUC&&puM(b.r0)==='推算')?puLtd(r,qv):needDens?ip(r,'L',L==null?'':nf(L,4),chg):(C.elec?elecQnote(ip(r,'q',r._qset===false?'':((qv||r._qset||(!r._new&&r.quantity!=null)||e['帳單度數']!=null)?nf(e['帳單度數']!=null&&e['帳單度數']!==''?num(e['帳單度數']):qv,4):''),chg),e,qv):ip(r,'q',r._qset===false?'':((qv||r._qset||(!r._new&&r.quantity!=null))?nf(qv,4):''),chg))))+(C.info?ip(r,'i1',e[C.info.key]==null?'':e[C.info.key],chg):'')+(C.period?(b.mode==='m'?ipt(r,'p',e['期間原文']||'',chg):'<td></td>'):'')+(FEE?(ESG?tdAdd(ip(r,'c',feeShown(r,cv),chg),feeExtra(r,cv,canEdit))+taxTd(r,canEdit)+(FPC?fpTd(r,canEdit,chg):'')+(PUC?puTd(r,b,canEdit):''):ip(r,'c',cv===''?'':nf(cv,2),chg)):'')
-            +(needDens?'<td class="ro" title="'+(ru==='公升'?('公升 ÷ 1000 × 密度 '+(dens?(dens*1000).toFixed(4):'—')+' t/公秉（系統算）'):'這列資料庫存的是公噸；在公升格填入後即改以公升為準')+'">'+(ton!=null?nf(ton,4):'<span style="color:#c0392b">無密度</span>')+'</td>':'')+(FEE?'<td class="ro">'+((cv!==''&&R)?nf(cv/R.rate,2):'<span class="dash">—</span>')+'</td>':'')+gc.cells+'<td class="ro'+SEPE+'"><b>'+(gs.length&&!gc.bad?nf(gc.rt,4):((gc.bad&&!GC.length)?'<span style="color:#c0392b" title="活動量單位與係數單位不相容">單位不符</span>':'—'))+'</b>'+((r.extra||{})['清冊沒有這一列']?'<div class="fmini" style="color:#b8860b;font-weight:400" title="'+esc((r.extra||{})['清冊沒有這一列'])+'">清冊 0</div>':'')+'</td>'+(showLoc?'<td class="ro">'+(gs.length&&!gc.bad?nf(gc.loc,4):'—')+'</td>':'')+'</tr>';
+            +'</td>'+(C.conv?(ip(r,'ca',e[C.conv.a]==null?'':(cvOp==='+'?nf(e[C.conv.a],4):e[C.conv.a]),chg)+ip(r,'cb',e[C.conv.b]==null?'':(cvOp==='+'?nf(e[C.conv.b],4):e[C.conv.b]),chg)):'')+((C.conv&&cvHas(e))?'<td class="ro" title="＝'+esc(C.conv.a)+' '+cvOp+' '+esc(C.conv.b)+'（系統算；要直接填'+esc(C.qLabel||'使用量')+'請先清掉這兩格）">'+nf(qv,4)+'</td>':((PUC&&puM(b.r0)==='推算')?puLtd(r,qv):needDens?ip(r,'L',L==null?'':nf(L,4),chg):(C.elec?elecQnote(ip(r,'q',r._qset===false?'':((qv||r._qset||(!r._new&&r.quantity!=null)||e['帳單度數']!=null)?nf(e['帳單度數']!=null&&e['帳單度數']!==''?num(e['帳單度數']):qv,4):''),chg),e,qv):ip(r,'q',r._qset===false?'':((qv||r._qset||(!r._new&&r.quantity!=null))?nf(qv,4):''),chg))))+(C.info?ip(r,'i1',e[C.info.key]==null?'':e[C.info.key],chg):'')+(C.period?(b.mode==='m'?ipt(r,'p',e['期間原文']||'',chg):'<td></td>'):'')+(FEE?(ESG?feeTds(r,canEdit,chg,FW)+(FPC?fpTd(r,canEdit,chg):'')+(PUC?puTd(r,b,canEdit):''):ip(r,'c',cv===''?'':nf(cv,2),chg)):'')
+            +(needDens?'<td class="ro" title="'+(ru==='公升'?('公升 ÷ 1000 × 密度 '+(dens?(dens*1000).toFixed(4):'—')+' t/公秉（系統算）'):'這列資料庫存的是公噸；在公升格填入後即改以公升為準')+'">'+(ton!=null?nf(ton,4):'<span style="color:#c0392b">無密度</span>')+'</td>':'')+(FEE?'<td class="ro">'+((cv!==''&&R)?nf(cv/R.rate,2):'<span class="dash">—</span>')+'</td>':'')+gc.cells+'<td class="ro'+SEPE+'"><b>'+(gs.length&&!gc.bad?nf(gc.rt,4):((gc.bad&&!GC.length)?'<span style="color:#c0392b" title="活動量單位與係數單位不相容">單位不符</span>':'—'))+'</b>'+((r.extra||{})['清冊沒有這一列']?'<div class="fmini" style="color:#b8860b;font-weight:400" title="'+esc((r.extra||{})['清冊沒有這一列'])+'">清冊 0</div>':'')+'</td>'+(showLoc?'<td class="ro">'+(gs.length&&!gc.bad?nf(gc.loc,4):'—')+'</td>':'')+'</tr>'+(FW?feeSub(r,canEdit,NC):'');
         }
       });
       h+=subRow;
     });
-    h+='<tr class="tot"><td class="tl">合計　<span class="fmini" style="font-weight:400">'+BL.length+' 塊（逐月 '+nm.m+'、年量 '+nm.y+'、換算 '+nm.c+'）</span></td>'+(C.conv?'<td>'+(GB?nf(GB,4):'')+'</td><td>'+((cvOp==='+'&&GB2)?nf(GB2,4):'')+'</td>':'')+'<td>'+(needDens?(nf(GL,4)+' 公升'):Object.keys(GQ).map(u=>nf(GQ[u],4)+' '+u).join('＋'))+'</td>'+(C.info?'<td class="ro" id="fu_tot_info" title="'+esc('各月「'+(C.info.label||C.info.key)+'」的平均（有填的 '+GINF.n+' 筆）；加總 '+nf(GINF.s,2))+'">'+(GINF.n?(nf(GINF.s/GINF.n,2)+' <span class="fmini" style="font-weight:400">平均</span>　<span class="fmini" style="font-weight:400">加總 '+nf(GINF.s,2)+'</span>'):'')+'</td>':'')+(C.period?'<td></td>':'')+(FEE?'<td id="fu_tot_fee">'+(GFEE?nf(GFEE,2):'')+'</td>':'')+(TAXC?'<td></td>':'')+(FPC?'<td></td>':'')+(PUC?'<td></td>':'')+(needDens?'<td class="ro">'+nf(GTON,4)+'</td>':'')+(FEE?'<td class="ro" id="fu_tot_usd">'+((GFEE&&R)?nf(GFEE/R.rate,2):'')+'</td>':'')+GC.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'"'+(gmap[gas]?'':' style="color:#bbb"')+'>'+(gmap[gas]?nf(GG[gas],4):'—')+'</td>').join('')+'<td class="ro'+SEPE+'">'+nf(GT,4)+'</td>'+(showLoc?'<td class="ro">'+nf(GLOC,4)+'</td>':'')+'</tr></tbody></table>';
+    h+='<tr class="tot"><td class="tl">合計　<span class="fmini" style="font-weight:400">'+BL.length+' 塊（逐月 '+nm.m+'、年量 '+nm.y+'、換算 '+nm.c+'）</span></td>'+(C.conv?'<td>'+(GB?nf(GB,4):'')+'</td><td>'+((cvOp==='+'&&GB2)?nf(GB2,4):'')+'</td>':'')+'<td>'+(needDens?(nf(GL,4)+' 公升'):Object.keys(GQ).map(u=>nf(GQ[u],4)+' '+u).join('＋'))+'</td>'+(C.info?'<td class="ro" id="fu_tot_info" title="'+esc('各月「'+(C.info.label||C.info.key)+'」的平均（有填的 '+GINF.n+' 筆）；加總 '+nf(GINF.s,2))+'">'+(GINF.n?(nf(GINF.s/GINF.n,2)+' <span class="fmini" style="font-weight:400">平均</span>　<span class="fmini" style="font-weight:400">加總 '+nf(GINF.s,2)+'</span>'):'')+'</td>':'')+(C.period?'<td></td>':'')+(FEE?(TAXC?feeSumTds(GROW,FW):'<td id="fu_tot_fee">'+(GFEE?nf(GFEE,2):'')+'</td>'):'')+(FPC?'<td></td>':'')+(PUC?'<td></td>':'')+(needDens?'<td class="ro">'+nf(GTON,4)+'</td>':'')+(FEE?'<td class="ro" id="fu_tot_usd">'+((GFEE&&R)?nf(GFEE/R.rate,2):'')+'</td>':'')+GC.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'"'+(gmap[gas]?'':' style="color:#bbb"')+'>'+(gmap[gas]?nf(GG[gas],4):'—')+'</td>').join('')+'<td class="ro'+SEPE+'">'+nf(GT,4)+'</td>'+(showLoc?'<td class="ro">'+nf(GLOC,4)+'</td>':'')+'</tr>'+(FW?feeSumSub(GROW,NC):'')+'</tbody></table>';
   }
   if(MISSN)h+='<div class="msg" style="background:#fffbe6;border:1px solid #f0d9a0;color:#7a5a00;margin:6px 0">⚠ 有 '+MISSN+' 列「清冊沒有這一列」：系統算 '+nf(MISST,4)+' t，清冊記 0（查詢頁、全集團用清冊的數字）。游標移到月份旁「清冊沒有」看原因。</div>';   /* V99-8 */
-  h+='<div class="s101legend">'+(C.elec&&elecCutOn()?'<b>跨年帳單</b>（例 12/2-1/2）：用電量填整張帳單度數，系統照天數只算落在本年的部分（格子下方標「計入本年」）；去年 12 月跨到今年的帳單填在 1 月（按「＋」同月多一筆），今年 12 月跨到明年的填在 12 月　｜　':'')+'點設備列展開／收合月份；使用量×係數×GWP＝碳排（tCO₂e；kg 係數÷1000）'+(C.period?'　｜　＋＝同月再加一筆帳單（分筆輸入）　｜　推＝月份是系統依帳單期間推定的（跨月時按天數多數歸月），可自行改':'')+(C.blankName?'　｜　灰字 '+esc(C.blankName)+'＝設備名稱空白時的系統預設（不寫庫，填了以填的為準）':'')+(FEE?'；美金＝原幣÷盤查年匯率':'')+'　｜　＊灰底＝系統算　｜　黃底＝未存變更　｜　零活動＝這台設備當年有列但用量 0（清冊照實揭露，與「沒有這筆」不同）　｜　年量＝只填全年一格，不拆月　｜　換算＝記錄值×換算率'+(showLoc?'　｜　位置基礎＝用電量×電網係數；太陽能／綠電塊市場基礎 0（雙軌揭露，位置基礎存 co2e_location）':'')+(ESG?'　｜　<b style="color:#c0392b">必填</b>＝'+(reqNow()?'這一年':'2026 起')+'存檔時檢查；金額請填未稅，只有含稅金額時把「稅別」改含稅；沒有金額按「沒有金額／備註」選原因；費用涵蓋期間跨年時系統只算本年':'')+'　｜　係數代號 '+esc(code())+'</div></div></div>';
+  h+='<div class="s101legend">'+(C.elec&&elecCutOn()?'<b>跨年帳單</b>（例 12/2-1/2）：用電量填整張帳單度數，系統照天數只算落在本年的部分（格子下方標「計入本年」）；去年 12 月跨到今年的帳單填在 1 月（按「＋」同月多一筆），今年 12 月跨到明年的填在 12 月　｜　':'')+'點設備列展開／收合月份；使用量×係數×GWP＝碳排（tCO₂e；kg 係數÷1000）'+(C.period?'　｜　＋＝同月再加一筆帳單（分筆輸入）　｜　推＝月份是系統依帳單期間推定的（跨月時按天數多數歸月），可自行改':'')+(C.blankName?'　｜　灰字 '+esc(C.blankName)+'＝設備名稱空白時的系統預設（不寫庫，填了以填的為準）':'')+(FEE?'；美金＝原幣÷盤查年匯率':'')+'　｜　＊灰底＝系統算　｜　黃底＝未存變更　｜　零活動＝這台設備當年有列但用量 0（清冊照實揭露，與「沒有這筆」不同）　｜　年量＝只填全年一格，不拆月　｜　換算＝記錄值×換算率'+(showLoc?'　｜　位置基礎＝用電量×電網係數；太陽能／綠電塊市場基礎 0（雙軌揭露，位置基礎存 co2e_location）':'')+(ESG?'　｜　<b style="color:#c0392b">必填</b>＝'+(reqNow()?'這一年':'2026 起')+'存檔時檢查；金額照單據填「未稅」和「稅額」（免稅填 0），含稅由系統加；單據只有含稅總額就填「含稅」並選原因；美金照未稅換算，只有含稅時照含稅；沒有金額按「沒有金額／備註」選原因；費用涵蓋期間跨年時系統只算本年':'')+'　｜　係數代號 '+esc(code())+'</div></div></div>';
   }
   { const bar=fuelDelBar(); if(bar){ const k=h.indexOf('<table'); h=k>=0?(h.slice(0,k)+bar+h.slice(k)):(bar+h); } }   /* V129-49 */
   box.innerHTML=h; if(typeof c03PvHintFill==='function')c03PvHintFill();   /* V89-2：光伏種類旁的 C03 係數 */
@@ -9123,16 +9177,17 @@ function fuelRender0(){
     if(f==='wb'){ if(v==='')delete r.extra['帳單度數']; else r.extra['帳單度數']=num(v); }   /* V91：自來水帳單度數／盤查區間 → 盤查年度數由系統算 */
     if(f==='pk'){ if(v)r.extra['盤查區間']=v; else delete r.extra['盤查區間']; }
     if(C.water&&(f==='wb'||f==='p'||f==='pk')){ r.quantity=+wCalc(r).q.toFixed(6); r.quantity_unit='m3'; }
-    if(f==='c'){ if(isEsg()){ if(v===''){ delete r.extra['原幣金額']; delete r.extra['帳單金額']; if(r.extra['金額系統攤']){ delete r.extra['金額系統攤']; delete r.extra['金額備註']; } } else { r.extra['帳單金額']=num(v); r.extra['原幣金額']=num(v); delete r.extra['沒有金額原因']; delete r.extra['沒有金額說明']; } } else { if(v==='')delete r.extra['原幣金額']; else r.extra['原幣金額']=num(v);} }   /* V129-189：填整張帳單金額（帳單金額），系統照比例算本年（原幣金額） */
-    if(f==='tx'){ if(v)r.extra['稅別']=v; else delete r.extra['稅別']; }
+    if((f==='c'||f==='vt'||f==='vg')&&isEsg()){ amtSet(r.extra,f,v===''?null:num(v)); feeSync(r); }   /* V129-204：未稅、稅額、含稅；跨年帳單馬上照比例算本年 */
+    else if(f==='c'){ if(v==='')delete r.extra['原幣金額']; else r.extra['原幣金額']=num(v); }
+    if(f==='vw'){ if(v)r.extra['金額不齊原因']=v; else delete r.extra['金額不齊原因']; }
     if(f==='up'){ if(v==='')delete r.extra['推算單價']; else r.extra['推算單價']=num(v); }   /* V129-191：推算單價 */
-    if((f==='up'||f==='c')&&puM(r)==='推算'){ const hasA=r.extra['原幣金額']!=null&&r.extra['原幣金額']!=='', a=num(r.extra['原幣金額']), u=num(r.extra['推算單價']); if(hasA&&a===0){ r.quantity=0; r._qset=true; r.quantity_unit='公升'; if(needDens)r.extra['公升']=0; } else if(a>0&&u>0){ const Lq=+(a/u).toFixed(6); r.quantity=Lq; r._qset=true; r.quantity_unit='公升'; if(needDens)r.extra['公升']=Lq; } }   /* 金額 0＝這個月沒加油 */   /* 推算：金額 ÷ 每公升單價＝公升 */
+    if((f==='up'||f==='c'||f==='vt'||f==='vg')&&puM(r)==='推算'){ const hasA=r.extra['原幣金額']!=null&&r.extra['原幣金額']!=='', a=num(r.extra['含稅金額']!=null?r.extra['含稅金額']:r.extra['原幣金額']),   /* V129-204：有含稅就用含稅算（加油站牌價是含稅價） */ u=num(r.extra['推算單價']); if(hasA&&a===0){ r.quantity=0; r._qset=true; r.quantity_unit='公升'; if(needDens)r.extra['公升']=0; } else if(a>0&&u>0){ const Lq=+(a/u).toFixed(6); r.quantity=Lq; r._qset=true; r.quantity_unit='公升'; if(needDens)r.extra['公升']=Lq; } }   /* 金額 0＝這個月沒加油 */   /* 推算：金額 ÷ 每公升單價＝公升 */
     if(f==='fp'){ if(v)r.extra['費用涵蓋期間']=v; else delete r.extra['費用涵蓋期間']; }
     if(f==='ci')r.extra['換算記錄項目']=v; if(f==='cu')r.extra['換算率單位']=v;
     if(f==='cv'){ if(v==='')delete r.extra['換算記錄值']; else r.extra['換算記錄值']=num(v);}
     if(f==='cr'){ if(v==='')delete r.extra['換算率']; else r.extra['換算率']=num(v);}
     if(f==='cv'||f==='cr')r.quantity=+(num(r.extra['換算記錄值'])*num(r.extra['換算率'])).toFixed(6);
-    if(F.rq){ delete F.rq[id+'|'+f]; if(f==='c'||f==='q'||f==='L'||f==='wb'){ delete F.rq[id+'|q']; delete F.rq[id+'|L']; delete F.rq[id+'|wb']; } }   /* V129-189 */
+    if(F.rq){ delete F.rq[id+'|'+f]; if(f==='c'||f==='vt'||f==='vg')['c','vt','vg','vw'].forEach(k=>delete F.rq[id+'|'+k]); if(f==='c'||f==='q'||f==='L'||f==='wb'){ delete F.rq[id+'|q']; delete F.rq[id+'|L']; delete F.rq[id+'|wb']; } }   /* V129-189 */
     if(isEsg())feeSync(r);
     fuelRender();};});
   box.querySelectorAll('#s101wrap [data-eqg]').forEach(el=>{el.onclick=e=>e.stopPropagation(); el.onchange=e=>{const gi=+e.target.dataset.eqg,f=e.target.dataset.f,v=e.target.value.trim(); const b=blocks()[gi]; if(!b)return;
@@ -9168,7 +9223,7 @@ window.fuelRowDel=function(id){ if(!editable()||fuelEsLock())return; const r=F.r
   fuelRender(); };
 window.fuelRowClr=function(id){ if(!editable()||!entryCanDel(F.site,F.year)||fuelEsLock())return; const r=F.recs.find(x=>x.record_id===id); if(!r)return; const C=cfg(); r.extra=r.extra||{};
   r.quantity=0; r._qset=false;
-  ['原幣金額','期間原文','帳單度數','盤查區間','公升','換算記錄值','換算率','_月份推定','帳單金額','費用涵蓋期間','沒有金額原因','沒有金額說明'].forEach(k=>delete r.extra[k]); if(r.extra['金額系統攤']){ delete r.extra['金額系統攤']; delete r.extra['金額備註']; }   /* V129-189 */
+  ['原幣金額','期間原文','帳單度數','盤查區間','公升','換算記錄值','換算率','_月份推定','帳單金額','稅額','帳單稅額','含稅金額','金額不齊原因','費用涵蓋期間','沒有金額原因','沒有金額說明'].forEach(k=>delete r.extra[k]); if(r.extra['金額系統攤']){ delete r.extra['金額系統攤']; delete r.extra['金額備註']; }   /* V129-189 */
   if(C.conv){ delete r.extra[C.conv.a]; delete r.extra[C.conv.b]; } if(C.info)delete r.extra[C.info.key]; if(C.split){ delete r.extra[C.split[0]]; delete r.extra[C.split[1]]; }
   fuelRender(); };
 window.fuelUnret=function(k){ F.recs.forEach(r=>{ if(F.retire[r.record_id]==='手動刪除'&&bkeyOf(r)===k)delete F.retire[r.record_id]; }); fuelRender(); };
@@ -9242,21 +9297,24 @@ window.fuelClose=function(){const d=document.getElementById('s101dlg'); if(d)d.s
 window._fuelX={F:()=>F,cfg:FUEL_CFG,editable:()=>editable(),isVoid:r=>isVoid(r),bkeyOf:r=>bkeyOf(r),render:()=>fuelRender()};   /* V119-2：給「跟去年比」提醒讀（只讀） */
 
 /* ── 樣板下載（系統平表；逐月 12 行、年量 1 行「全年」） ── */
+function amtTpl(e){ const a=amtGet(e), z=v=>v==null?'':v; return [z(a.n),z(a.x),a.n!=null&&a.x!=null?z(a.g):(a.g!=null?a.g:'')]; }   /* V129-204：樣板的未稅、稅額、含稅三欄（整張帳單的數；沒標稅別的留空） */
 window.fuelTpl=function(){ if((cfg()||{}).water)return wTpl();   /* V91 */
   const C=cfg(); const R=rate(); const st=siteInfo(); const P=!!C.period;   // V73：period 類別（天然氣）多「帳單期間」欄
+  const A3=isEsg(), AH=A3?['未稅金額(原幣)','稅額(原幣)','含稅金額(原幣)']:['費用(未稅·原幣)'];   /* V129-204 */
   const aoa=[['範疇一填報樣板（GHG 系統產生）'+F.cat,null,null,null,null,null,null,null,null],
     ['廠區:'+F.site+'（'+(st.site_name||'')+'）','年度:'+F.year,'排放源:'+ncText(F.cat),'幣別:'+(R?R.cur:'—'),'月份填 1~12＝逐月；填「全年」＝年量一列。設備名稱要與畫面一致，新設備直接寫新名稱'+(P?'；帳單非整月時填起訖（例 1/26-2/23），同一個月可多列':'')],
-    P?['設備名稱','燃料','月份','帳單期間','使用量','單位','費用(未稅·原幣)','負責部門','資料來源','設備備註']:['設備名稱','燃料','月份','使用量','單位','費用(未稅·原幣)','負責部門','資料來源','設備備註']];
+    P?['設備名稱','燃料','月份','帳單期間','使用量','單位',...AH,'負責部門','資料來源','設備備註']:['設備名稱','燃料','月份','使用量','單位',...AH,'負責部門','資料來源','設備備註']];
   const EL=!!C.elec;   /* V129-24：電力樣板＝電號｜電力來源｜月份｜帳單期間｜用電量｜單位｜費用｜負責部門｜資料來源｜備註 */
-  if(EL){ aoa[2]=['電號','電力來源','月份','帳單期間','用電量','單位','費用(未稅·原幣)','負責部門','資料來源','備註']; aoa[1][4]='月份填 1~12＝逐月；填「全年」＝年量一列。電號要與畫面一致（太陽能／綠電填名稱），新電號直接寫；電力來源填 市電／太陽能／綠電（空白＝市電）；廠區、宿舍不用分開；用電量填整張帳單度數，帳單期間填起訖（例 1/26-2/23），同一個月可多列；跨年帳單（例 12/2-1/2）系統照天數只算本年：去年 12 月跨到今年的填 1 月、今年 12 月跨到明年的填 12 月'; }
+  if(EL){ aoa[2]=['電號','電力來源','月份','帳單期間','用電量','單位',...AH,'負責部門','資料來源','備註']; aoa[1][4]='月份填 1~12＝逐月；填「全年」＝年量一列。電號要與畫面一致（太陽能／綠電填名稱），新電號直接寫；電力來源填 市電／太陽能／綠電（空白＝市電）；廠區、宿舍不用分開；用電量填整張帳單度數，帳單期間填起訖（例 1/26-2/23），同一個月可多列；跨年帳單（例 12/2-1/2）系統照天數只算本年：去年 12 月跨到今年的填 1 月、今年 12 月跨到明年的填 12 月'; }
   const SP=!!C.septic;   /* V129-2：化糞池樣板＝設備名稱｜月份｜總工時數（人時）｜月平均人數｜單位｜負責部門｜資料來源｜設備備註（不放燃料、費用） */
   if(SP){ aoa[2]=['設備名稱','月份','總工時數（人時）','月平均人數','單位','負責部門','資料來源','設備備註']; }
   const BL=blocks();
-  const row=(name,m,p,q,u,c,d,src,n,i1,es)=>SP?[name,m,q,(i1==null?'':i1),u,d,src,n]:(EL?[name,es||C.attr2,m,p,q,u,c,d,src,n]:(P?[name,C.src,m,p,q,u,c,d,src,n]:[name,C.src,m,q,u,c,d,src,n]));
+  const AC=c=>A3?(Array.isArray(c)?c:['','','']):[c];
+  const row=(name,m,p,q,u,c,d,src,n,i1,es)=>SP?[name,m,q,(i1==null?'':i1),u,d,src,n]:(EL?[name,es||C.attr2,m,p,q,u,...AC(c),d,src,n]:(P?[name,C.src,m,p,q,u,...AC(c),d,src,n]:[name,C.src,m,q,u,...AC(c),d,src,n]));
   const nmOut=b=>{ if(!EL)return b.name==='（未填設備）'?'':b.name; const x=elecBase(b.name.split(' ·')[0]); return x==='（未填設備）'?'':x; };   /* V129-24：電力寫電號本身，不帶「 ·市電」 */
-  if(BL.length)BL.forEach(b=>{const rows=b.mode==='m'?b.mon:b.ann; rows.forEach(r=>{const e=r.extra||{};aoa.push(row(nmOut(b),r.data_month==null?'全年':r.data_month,r.data_month==null?'':(e['期間原文']||''),(EL&&e['帳單度數']!=null&&e['帳單度數']!=='')?num(e['帳單度數']):(+r.quantity||0),r.quantity_unit||'',e['原幣金額']==null?'':+e['原幣金額'],e['負責部門']||'',r.data_source_note||'',e['設備備註']||'',(SP&&C.info&&e[C.info.key]!=null&&e[C.info.key]!=='')?+e[C.info.key]:null,EL?(r.attr2||b.r0.attr2||C.attr2):null));});});
+  if(BL.length)BL.forEach(b=>{const rows=b.mode==='m'?b.mon:b.ann; rows.forEach(r=>{const e=r.extra||{};aoa.push(row(nmOut(b),r.data_month==null?'全年':r.data_month,r.data_month==null?'':(e['期間原文']||''),(EL&&e['帳單度數']!=null&&e['帳單度數']!=='')?num(e['帳單度數']):(+r.quantity||0),r.quantity_unit||'',A3?amtTpl(e):(e['原幣金額']==null?'':+e['原幣金額']),e['負責部門']||'',r.data_source_note||'',e['設備備註']||'',(SP&&C.info&&e[C.info.key]!=null&&e[C.info.key]!=='')?+e[C.info.key]:null,EL?(r.attr2||b.r0.attr2||C.attr2):null));});});
   else for(let m=1;m<=12;m++)aoa.push(row('',m,'','',C.defUnit[region()]||C.def,'','','','',null,EL?C.attr2:null));
-  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=SP?[{wch:18},{wch:6},{wch:16},{wch:12},{wch:8},{wch:12},{wch:20},{wch:18}]:P?[{wch:18},{wch:8},{wch:6},{wch:16},{wch:14},{wch:8},{wch:16},{wch:12},{wch:20},{wch:18}]:[{wch:18},{wch:8},{wch:6},{wch:14},{wch:8},{wch:16},{wch:12},{wch:20},{wch:18}];
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=SP?[{wch:18},{wch:6},{wch:16},{wch:12},{wch:8},{wch:12},{wch:20},{wch:18}]:P?[{wch:18},{wch:8},{wch:6},{wch:16},{wch:14},{wch:8},...AH.map(()=>({wch:16})),{wch:12},{wch:20},{wch:18}]:[{wch:18},{wch:8},{wch:6},{wch:14},{wch:8},...AH.map(()=>({wch:16})),{wch:12},{wch:20},{wch:18}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,F.cat+'填報'); XLSX.writeFile(wb,ncText(F.cat).split(' ')[0]+'樣板_'+F.site+'_'+F.year+'.xlsx');
 };
 /* ── 匯入：系統樣板 或 ESG 收集表 S1固定1 的該燃料區塊（柴油／天然氣…依 FUEL_CFG.fuelKeys） ── */
@@ -9279,11 +9337,11 @@ function fuelImpDetect(wb){
 function readTemplate(aa,aw){
   let hr=-1; for(let r=0;r<Math.min(8,aa.length);r++){const c=(aw[r]||[]).map(x=>String(x||'').replace(/\s/g,'')); if(c.some(x=>x==='月份')&&c.some(x=>x.indexOf('使用量')>=0||x.indexOf('用電量')>=0||x.indexOf('總工時')>=0)){hr=r;break;}   /* V129-24：電力樣板「用電量」 */   /* V129-2：化糞池樣板「總工時數（人時）」 */}
   if(hr<0)return null; const H=(aw[hr]||[]).map(x=>String(x||'').replace(/\s/g,''));
-  const ci=k=>H.findIndex(x=>x.indexOf(k)>=0); const cE=ci('設備名稱')>=0?ci('設備名稱'):(ci('水號')>=0?ci('水號'):ci('電號')),cES=ci('電力來源'),cM=ci('月份'),cQ=ci('使用量')>=0?ci('使用量'):(ci('用電量')>=0?ci('用電量'):ci('總工時')),cI=ci('平均人數'),cU=ci('單位'),cC=ci('費用'),cD=ci('負責'),cS=ci('資料來源'),cN=ci('設備備註')>=0?ci('設備備註'):ci('備註'),cP=ci('帳單期間')>=0?ci('帳單期間'):ci('計費期間'),cK=ci('盤查區間'),cL=ci('地點');   // V73：cP；V91：自來水 水號／計費期間／盤查區間／地點
+  const ci=k=>H.findIndex(x=>x.indexOf(k)>=0); const cE=ci('設備名稱')>=0?ci('設備名稱'):(ci('水號')>=0?ci('水號'):ci('電號')),cES=ci('電力來源'),cM=ci('月份'),cQ=ci('使用量')>=0?ci('使用量'):(ci('用電量')>=0?ci('用電量'):ci('總工時')),cI=ci('平均人數'),cU=ci('單位'),cC=ci('費用'),cTN=ci('未稅金額'),cTX=ci('稅額'),cTG=ci('含稅金額'),cD=ci('負責'),cS=ci('資料來源'),cN=ci('設備備註')>=0?ci('設備備註'):ci('備註'),cP=ci('帳單期間')>=0?ci('帳單期間'):ci('計費期間'),cK=ci('盤查區間'),cL=ci('地點');   // V73：cP；V91：自來水 水號／計費期間／盤查區間／地點
   let site=null,year=null; for(let r=0;r<hr;r++)(aw[r]||[]).forEach(x=>{const s=String(x||''); let m=s.match(/廠區[:：]\s*([A-Za-z]{2,3})/); if(m)site=m[1]; m=s.match(/年度[:：]\s*(20\d\d)/); if(m)year=+m[1];});
   const out=[];
   for(let r=hr+1;r<aa.length;r++){const row=aa[r]||[],roww=aw[r]||[]; let mo=row[cM]; const ms=String(mo==null?'':mo).trim(); if(/全年|年量|年度/.test(ms))mo=0; else if(typeof mo==='string')mo=parseInt(mo); const q=row[cQ]; if(mo==null||isNaN(mo)||mo<0||mo>12)continue; if(q!=null&&typeof q!=='number')continue;
-    const _it={eq:String(roww[cE]||'').trim(),m:mo,q:q==null?0:q,u:cU>=0?String(roww[cU]||'').trim():'',c:cC>=0?(typeof row[cC]==='number'?row[cC]:null):null,d:cD>=0?String(roww[cD]||'').trim():'',s:cS>=0?String(roww[cS]||'').trim():'',n:cN>=0?String(roww[cN]||'').trim():'',p:cP>=0?String(roww[cP]||'').trim():'',pk:cK>=0?String(roww[cK]||'').trim():'',loc:cL>=0?String(roww[cL]||'').trim():'',note:cN>=0?String(roww[cN]||'').trim():'',i1:(cI>=0&&typeof row[cI]==='number')?row[cI]:null,fmt:'S'};
+    const _it={eq:String(roww[cE]||'').trim(),m:mo,q:q==null?0:q,u:cU>=0?String(roww[cU]||'').trim():'',...(cTN>=0||cTG>=0?(()=>{ const nv=k=>(k>=0&&typeof row[k]==='number')?row[k]:null, n=nv(cTN), g=nv(cTG); let x=nv(cTX); if(n!=null&&x==null&&g!=null)x=amtR2(g-n); if(n==null&&g!=null&&x!=null)return {c:amtR2(g-x),tx:'未稅',xt:x}; return n!=null?{c:n,tx:'未稅',xt:x}:{c:g,tx:g!=null?'含稅':null}; })():{c:cC>=0?(typeof row[cC]==='number'?row[cC]:null):null,tx:cC>=0?amtTx(H[cC]):null}),d:cD>=0?String(roww[cD]||'').trim():'',s:cS>=0?String(roww[cS]||'').trim():'',n:cN>=0?String(roww[cN]||'').trim():'',p:cP>=0?String(roww[cP]||'').trim():'',pk:cK>=0?String(roww[cK]||'').trim():'',loc:cL>=0?String(roww[cL]||'').trim():'',note:cN>=0?String(roww[cN]||'').trim():'',i1:(cI>=0&&typeof row[cI]==='number')?row[cI]:null,fmt:'S'};
     if(cfg()&&cfg().elec){ const es=elecSrcNorm(cES>=0?roww[cES]:'')||elecSrcOf(_it.eq); _it.eq=elecBase(_it.eq); if(es)_it.es=es; }   /* V129-24：電號去掉「 ·市電」後綴；電力來源欄優先 */
     out.push(_it);}
   return out.length?{items:out,site:site,year:year}:null;
@@ -9318,7 +9376,7 @@ function readElecBlocks(aa,aw){   /* V80：S2外購電力 兩種版型 → 逐�
         const ds=cS>=0?xlDate(row[cS]):null, de=cE>=0?xlDate(row[cE]):null; let p=''; const pt=cP>=0?String(roww[cP]||'').trim():''; if(/\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}/.test(pt))p=pt.replace(/\s+/g,''); else if(ds&&de)p=ds.m+'/'+ds.d+'-'+de.m+'/'+de.d;
         const c=cCs.length?row[cCs[0]]:null, usd=cCs.length>1?row[cCs[1]]:null; const chk=cChk>=0?row[cChk]:null;
         if(typeof q==='number')sumQ+=q; n++;
-        out.push({eq:eq,m:mo,q:(typeof q==='number')?q:0,u:'kWh',c:(typeof c==='number')?c:null,usd:(typeof usd==='number')?usd:null,d:'',s:src,p:p,a:(typeof a==='number')?a:null,b:(typeof b==='number')?b:null,es:es,sup:sup,chk:(typeof chk==='number')?chk:null}); }
+        out.push({eq:eq,m:mo,q:(typeof q==='number')?q:0,u:'kWh',c:(typeof c==='number')?c:null,tx:cCs.length?amtTx(txt(r,cCs[0])):null,usd:(typeof usd==='number')?usd:null,d:'',s:src,p:p,a:(typeof a==='number')?a:null,b:(typeof b==='number')?b:null,es:es,sup:sup,chk:(typeof chk==='number')?chk:null}); }
       if(n&&sumQ===0){ for(let k=0;k<n;k++)out.pop(); }   // 全年 0 的區塊（「無光伏」）不帶入
     });
   }
@@ -9327,7 +9385,7 @@ function readElecBlocks(aa,aw){   /* V80：S2外購電力 兩種版型 → 逐�
   for(let r=0;r<Math.min(12,aa.length);r++){ const H=(aw[r]||[]).map(x=>String(x||'').replace(/\s+/g,'')); const cM=H.findIndex(x=>/^月份/.test(x)); if(cM<0)continue; const cQ=H.findIndex(x=>/月[总總]用[電电]量|^總用電量|^总用电量/.test(x)); const cMs=[]; H.forEach((x,c)=>{ if(/用[電电]量/.test(x)&&c!==cQ)cMs.push(c); }); if(cQ<0&&!cMs.length)continue;
     const cC=H.findIndex(x=>/費用|费用/.test(x)&&!/美金|USD/i.test(x)), cU=H.findIndex(x=>/費用|费用/.test(x)&&/美金|USD/i.test(x)), cSup=H.findIndex(x=>/電力來源|电力来源/.test(x)), cSrc=H.findIndex(x=>/資料來源|资料来源/.test(x)); let sup='',src='';
     for(let i=1;i<=16;i++){ const row=aa[r+i]||[],roww=aw[r+i]||[]; const ds=String(roww[cM]||'').trim(); const mm=ds.match(/^(\d{1,2})月?$/); if(!mm)continue; const mo=+mm[1]; if(mo<1||mo>12)continue; let q=cQ>=0?row[cQ]:null; const sub={}; cMs.forEach(c=>{ if(typeof row[c]==='number')sub[H[c]]=row[c]; }); if(typeof q!=='number'&&cMs.length)q=Object.values(sub).reduce((s,v)=>s+v,0); if(cSup>=0&&roww[cSup])sup=String(roww[cSup]).trim(); if(cSrc>=0&&roww[cSrc])src=String(roww[cSrc]).trim();
-      out.push({eq:'',m:mo,q:(typeof q==='number')?q:0,u:'kWh',c:(cC>=0&&typeof row[cC]==='number')?row[cC]:null,usd:(cU>=0&&typeof row[cU]==='number')?row[cU]:null,d:'',s:src,p:'',a:null,b:null,es:'市電',sup:sup,sub:Object.keys(sub).length?sub:null}); }
+      out.push({eq:'',m:mo,q:(typeof q==='number')?q:0,u:'kWh',c:(cC>=0&&typeof row[cC]==='number')?row[cC]:null,tx:cC>=0?amtTx(H[cC]):null,usd:(cU>=0&&typeof row[cU]==='number')?row[cU]:null,d:'',s:src,p:'',a:null,b:null,es:'市電',sup:sup,sub:Object.keys(sub).length?sub:null}); }
     if(out.length)return out;
   }
   // 版型 B（2022–24）：表頭「日期｜廠區用電量｜(宿舍用電量｜總用電量)｜單位｜電力來源｜資料來源」，欄位依表頭認；區塊標題在上一列（外購電力／外購光伏）
@@ -9394,7 +9452,7 @@ function wDecl(y){ return !!(typeof YLOCKS!=='undefined'&&YLOCKS&&YLOCKS._declMa
 function wNoLbl(b){ const nm=String((b&&b.name)||''); if(nm==='（未填設備）')return '<span style="color:#7a8f84;font-style:italic" title="水號空白：系統預設視為全廠共用水表（不寫入資料庫）；填了以填的為準">'+esc(cfg().blankName)+'</span>';
   const isNo=(nm.match(/\d/g)||[]).length>=4&&!/[\u4e00-\u9fff]/.test(nm); return (isNo?'<span style="color:#7a8f84;font-weight:400">水號</span> ':'')+esc(nm); }
 const wSg=v=>(v>0?'+':'')+nf(v,4);
-function wLegend(){ return '<div class="s101legend">一列＝一張帳單　｜　帳單度數＝帳單上的用水度數（m³＝度）　｜　計費期間＝帳單起訖（例 1/17-2/19；跨年帳單寫 12/20-1/16 或 2024/12/20-2025/1/16）　｜　盤查區間空白＝系統自動取計費期間落在'+(trialY(F.year)?'帳單所在年度':' '+F.year+' 年')+'的天數，要自己指定才填（例 同一張帳單拆兩個月、扣掉跟上一張帳單重疊的天數）　｜　盤查年度數＝帳單度數 × 盤查天數 ÷ 計費天數（天數含頭尾，同 ESG 收集表；×16/28＝這張帳單只算 16 天）　｜　＋＝同月再加一張帳單　｜　碳排＝盤查年度數 × 係數（kg 係數 ÷ 1000）　｜　美金＝原幣 ÷ 盤查年匯率　｜　＊灰底＝系統算　｜　黃底＝未存變更　｜　係數代號 '+esc(code())+'</div></div></div>'; }
+function wLegend(){ return '<div class="s101legend">一列＝一張帳單　｜　帳單度數＝帳單上的用水度數（m³＝度）　｜　計費期間＝帳單起訖（例 1/17-2/19；跨年帳單寫 12/20-1/16 或 2024/12/20-2025/1/16）　｜　盤查區間空白＝系統自動取計費期間落在'+(trialY(F.year)?'帳單所在年度':' '+F.year+' 年')+'的天數，要自己指定才填（例 同一張帳單拆兩個月、扣掉跟上一張帳單重疊的天數）　｜　盤查年度數＝帳單度數 × 盤查天數 ÷ 計費天數（天數含頭尾，同 ESG 收集表；×16/28＝這張帳單只算 16 天）　｜　＋＝同月再加一張帳單　｜　碳排＝盤查年度數 × 係數（kg 係數 ÷ 1000）　｜　金額照單據填「未稅」和「稅額」（免稅、不征稅填 0），含稅由系統加；單據只有含稅總額就填「含稅」並選原因；跨年帳單三個數照同一個天數比例算本年　｜　美金＝原幣 ÷ 盤查年匯率（有未稅用未稅，只有含稅用含稅）　｜　＊灰底＝系統算　｜　黃底＝未存變更　｜　係數代號 '+esc(code())+'</div></div></div>'; }
 function wEfSrc(rows){ const r=rows.find(x=>x.ef_source||(x.extra||{})['係數來源']); return r?'（'+esc(r.ef_source||r.extra['係數來源'])+'）':''; }
 function wPat(x){   // 清冊這張帳單的天數算法（少算 1 天＝用「迄日−起日」）
   const w=x.w; if(!w||!w.P||!(w.bd>1))return ''; const b=w.bill, q=x.qs, ok=v=>Math.abs(v-q)<=0.001;
@@ -9542,20 +9600,20 @@ function wTable(BL,gs,gmap,R,canEdit,lk){   /* 自來水表格：水號塊（摘
   const oth=F.wOther||[]; if(oth.length)h+='<div style="margin:6px 12px;padding:6px 12px;border-radius:8px;background:#fff3cd;color:#7a4b00;font-size:12.5px">★這一年清冊另外把自來水記在 C01-02 非直接物料與服務（金額法）：'+oth.map(o=>esc(o.source_name||'')+' '+nf(+o.quantity||0,4)+' '+esc(o.quantity_unit||'')+' → '+nf(+o.co2e_draft||0,4)+' t').join('；')+'。過去年度照清冊不搬動，這裡只標示。</div>';
   if(!BL.length)return h+'<div class="msg" style="margin:10px 12px">此廠此年尚無自來水資料。'+(canEdit?'按「＋ 新增水號」開始登錄，或「⬆ 匯入」ESG 收集表「C1上自來水」分頁。':'')+'</div>'+wLegend();
   const tOf=q=>{ if(!gs.length)return null; let t=0,bad=false; gs.forEach(g=>{ const k=unitFactor('m3',g.unit,null); if(k==null){bad=true;return;} t+=q*g.ef*g.gwp*k; }); return bad?null:t; };
-  const NC=9+GASES.length;   /* V129-189：多稅別欄 */
+  const NC=11+GASES.length;   /* V129-189：多稅別欄 */
   h+='<style>#s101wrap tr.fsub td{border-top:1px solid #cfdcd5;background:#fbfdfc;font-weight:700}#s101wrap tr.fsub td.fsl{font-weight:400;font-size:12px;color:#4a5f55;text-align:right;white-space:normal}#s101wrap table.wtbl thead th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.wtbl td,#s101wrap table.wtbl th{padding-left:6px;padding-right:6px}#s101wrap td.rqbad input,#s101wrap td.rqbad select{outline:2px solid #c0392b;background:#fff6f5}</style><table class="wtbl" style="width:100%;table-layout:auto"><tbody>';   /* V129-1：表頭改放每一塊設定列正下方（HDR） */
-  const HDR='<tr class="cols fhd" style="background:#fafcfb"><th class="tl" style="width:10em">水號 ／ 月</th><th>帳單度數'+REQM()+'<br><span class="fmini" style="font-weight:400">m³（度）</span></th><th class="tl">計費期間<br><span class="fmini" style="font-weight:400">起訖</span></th><th class="tl">盤查區間<br><span class="fmini" style="font-weight:400">空白＝自動</span></th><th>盤查年度數＊<br><span class="fmini" style="font-weight:400">m³·跨年按天數</span></th><th>金額'+REQM()+'<br><span class="fmini" style="font-weight:400">整張帳單·未稅 '+(R?R.cur:'')+'</span></th><th class="tl">稅別</th><th>費用<br>(美金)＊</th>'
+  const HDR='<tr class="cols fhd" style="background:#fafcfb"><th class="tl" style="width:10em">水號 ／ 月</th><th>帳單度數'+REQM()+'<br><span class="fmini" style="font-weight:400">m³（度）</span></th><th class="tl" style="min-width:13.5em">計費期間<br><span class="fmini" style="font-weight:400">起訖</span></th><th class="tl" style="min-width:8em">盤查區間<br><span class="fmini" style="font-weight:400">空白＝自動</span></th><th>盤查年度數＊<br><span class="fmini" style="font-weight:400">m³·跨年按天數</span></th>'+feeHdr(R,true)+'<th>費用<br>(美金)＊</th>'
     +GASES.map((gas,i)=>(gmap[gas]||decl)?('<th class="R'+(i===0?' sep':'')+'">'+gas+' 碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span></th>'):('<th class="R'+(i===0?' sep':'')+'" style="color:#9aa;font-weight:400">'+gas+' 碳排放量＊<br><span class="fmini">該區未採用</span></th>')).join('')+'<th class="R'+SEP+'">碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th></tr>';
-  let GA=0,GQ=0,GC=0,GT=0,GU=0,GBad=false; const nm={m:0,y:0};
+  let GA=0,GQ=0,GC=0,GT=0,GU=0,GBad=false; const GROW=[]; const nm={m:0,y:0};
   BL.forEach((b,gi)=>{ const r0=b.r0,e0=r0.extra||{}; const open=!!F.open[b.name]; nm[b.mode==='m'?'m':'y']++;
     const rowsD=b.mode==='m'?b.mon:b.ann;
     const DC=wDecl(F.year);   /* V129-70：已申報年度每列＝系統算（帳單算的盤查年度數 × 係數庫；沒有條目＝照存的數）；鎖定但未申報的年度照舊 */
     const D=rowsD.map(r=>{ const e=r.extra||{}; const w=wCalc(r); const qs=+r.quantity||0; const qv=(decl&&!DC)?qs:w.q; const t0=tOf(qv); const t=DC?(t0!=null?t0:(+r.co2e_draft||0)):(decl?(+r.co2e_draft||0):t0); const cv=e['原幣金額']==null?'':+e['原幣金額']; return {r:r,e:e,w:w,qv:qv,qs:qs,t:t,cv:cv,fb:DC&&t0==null}; });
     let tA=0,tq=0,tc=0,tt=0,nb=0,tBad=false; D.forEach(x=>{ if(x.w.bill!=null){tA+=x.w.bill;nb++;} tq+=x.qv; if(x.cv!=='')tc+=x.cv; if(x.t==null)tBad=true; else tt+=x.t; });
-    GA+=tA; GQ+=tq; GC+=tc; GT+=tt; if(tBad)GBad=true; if(tc&&R)GU+=tc/R.rate;
+    rowsD.forEach(r=>GROW.push(r)); GA+=tA; GQ+=tq; GC+=tc; GT+=tt; if(tBad)GBad=true; if(tc&&R)GU+=tc/R.rate;
     const isNew=b.rows.some(r=>r._new);
     if(!open&&(gi===0||F.open[BL[gi-1].name]))h+=HDR;   /* V129-1 */ if(!open)h+='<tr style="background:#eef4f0;cursor:pointer;font-weight:700" title="點一下展開／收合" onclick="fuelTg('+gi+')"><td class="tl" style="white-space:normal"><span style="display:inline-block;width:14px">'+(open?'▾':'▸')+'</span>'+wNoLbl(b)+(e0['地點']?' <span class="fmini" style="font-weight:400">'+esc(e0['地點'])+'</span>':'')+' <span class="fmini" style="font-weight:400">'+(b.mode==='m'?(rowsD.length+' 張帳單'):'年量')+(e0['設備備註']?' · '+esc(e0['設備備註']):'')+'</span>'+(isNew?' <span style="color:#b8860b;font-size:10px">新</span>':'')+((!isNew&&tq===0)?' <span class="fmini" style="background:#ececec;color:#666;padding:0 6px;border-radius:8px" title="有列但用量 0">零活動</span>':'')+'</td><td colspan="'+(NC-1)+'"></td></tr>';   /* V106-2：摘要列只留標題，小計移到這一塊最後 */
-    const sumCells='<td>'+(nb?nf(tA,4):'')+'</td><td></td><td></td><td class="ro">'+nf(tq,4)+'</td><td>'+(tc?nf(tc,2):'')+'</td><td></td><td class="ro">'+((tc&&R)?nf(tc/R.rate,2):'')+'</td>'
+    const sumCells='<td>'+(nb?nf(tA,4):'')+'</td><td></td><td></td><td class="ro">'+nf(tq,4)+'</td>'+feeSumTds(rowsD)+'<td class="ro">'+((tc&&R)?nf(tc/R.rate,2):'')+'</td>'
       +GASES.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'">'+(tBad?'—':nf(tt,4))+'</td>').join('')+'<td class="ro'+SEP+'">'+(tBad?'—':nf(tt,4))+'</td>';
     const subRow=(BL.length>1&&!(open&&D.length===1))?'<tr class="fsub"><td class="tl fsl">小計　'+wNoLbl(b)+'</td>'+sumCells+'</tr>':'';   /* V129-65-1 */   /* V106-2 */
     if(!open){ h+=subRow; return; }
@@ -9582,12 +9640,12 @@ function wTable(BL,gs,gmap,R,canEdit,lk){   /* 自來水表格：水號塊（摘
         +ti('p',e['期間原文']||'','tl'+(bad?' wbad':''),canEdit?'例 1/17-2/19':'',pTip)
         +ti('pk',e['盤查區間']||'','tl',kAuto||(canEdit?'空白＝系統自動':''),'空白＝系統自動取計費期間落在'+(trialY(F.year)?'帳單所在年度':' '+F.year+' 年')+'的天數；要自己指定才填（例 同一張帳單拆兩個月、扣掉跟上一張帳單重疊的天數）')
         +'<td class="ro" title="'+esc(qTip)+'">'+nf(qv,4)+(w.part?'<div class="fmini" style="color:#1d7a4a;line-height:1.1">×'+w.kd+'/'+w.bd+'</div>':'')+((decl&&w.bill!=null&&Math.abs(w.q-qs)>0.005)?' <span class="fmini" style="color:#b8860b" title="'+(DC?'系統依帳單算；清冊存 '+nf(qs,4)+'（見上方差異原因）':'系統依帳單算 '+nf(w.q,4)+'（見上方差異原因）')+'">≠</span>':'')+'</td>'
-        +tdAdd(canEdit?'<td class="edit'+(chg('c')?' chgd':'')+rqCls(r.record_id+'|c')+'"><input data-rid="'+r.record_id+'" data-f="c" value="'+feeShown(r,cv)+'" placeholder="整張帳單金額（未稅）" title="填整張帳單的金額；帳單跨年時系統照度數同比例只算本年"></td>':'<td>'+(cv===''?'':nf(cv,2))+'</td>',feeExtra(r,cv,canEdit))+taxTd(r,canEdit)   /* V129-189 */
+        +feeTds(r,canEdit,chg)   /* V129-204 */
         +'<td class="ro">'+((cv!==''&&R)?nf(cv/R.rate,2):'<span class="dash">—</span>')+'</td>'
         +GASES.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'">'+(t==null?'—':nf(t,4))+'</td>').join('')+'<td class="ro'+SEP+'"><b>'+(t==null?'—':nf(t,4))+'</b>'+(fb?'<div class="fmini" style="color:#7a8f84;font-weight:400" title="係數庫沒有這一年的條目，系統算不出，照資料庫存的數">照存的數</div>':'')+'</td></tr>'; });
     h+=subRow;
   });
-  h+='<tr class="tot"><td class="tl">合計　<span class="fmini" style="font-weight:400">'+BL.length+' 個水號（逐月 '+nm.m+'、年量 '+nm.y+'）</span></td><td>'+(GA?nf(GA,4):'')+'</td><td></td><td></td><td class="ro">'+nf(GQ,4)+' m³</td><td>'+(GC?nf(GC,2):'')+'</td><td></td><td class="ro">'+(GU?nf(GU,2):'')+'</td>'
+  h+='<tr class="tot"><td class="tl">合計　<span class="fmini" style="font-weight:400">'+BL.length+' 個水號（逐月 '+nm.m+'、年量 '+nm.y+'）</span></td><td>'+(GA?nf(GA,4):'')+'</td><td></td><td></td><td class="ro">'+nf(GQ,4)+' m³</td>'+feeSumTds(GROW)+'<td class="ro">'+(GU?nf(GU,2):'')+'</td>'
     +GASES.map((gas,k)=>'<td class="ro'+(k===0?' sep':'')+'">'+(GBad?'—':nf(GT,4))+'</td>').join('')+'<td class="ro'+SEP+'">'+(GBad?'—':nf(GT,4))+'</td></tr></tbody></table>';
   return h+wLegend(); }
 function readWaterBlocks(aa,aw){   /* V91：自來水——①2025 起 ESG 樣板「C1上自來水」（地點／水號在表頭上一列；項次／帳單周期／計費期間起迄／用水度數／實際統計區間／盤查區間用水度數／費用），可多個水號上下堆疊 ②舊版清單（地點｜水號｜繳費年月｜計費區間｜用水度數） */
@@ -9609,7 +9667,7 @@ function readWaterBlocks(aa,aw){   /* V91：自來水——①2025 起 ESG 樣�
       if(mo==null){ if(!ds&&!ks)continue; mo=(ks&&ks.y===Y)?ks.m:((de&&de.y===Y)?(ds&&ds.y===Y?ds.m:1):((ds&&ds.y===Y)?ds.m:1)); }
       const P=(ds&&de)?{a:ds,b:de}:null, K=(ks&&ke)?{a:ks,b:ke}:null;
       const cy=cCy>=0?String(roww[cCy]||'').trim():''; const chk=cChk>=0?row[cChk]:null; const c=cCs.length?row[cCs[0]]:null, usd=cCs.length>1?row[cCs[1]]:null;
-      out.push({fmt:'T',_sh:_impSheet,eq:eq,loc:loc2,note:note,m:mo,q:q,P:P,K:K,p:P?wPtxt(P,mo):'',pk:'',cy:/需填|跨年/.test(cy)?'':cy,chk:(typeof chk==='number')?chk:null,c:(typeof c==='number')?c:null,usd:(typeof usd==='number')?usd:null,s:cSrc>=0?String(roww[cSrc]||'').trim():'',u:'m3',d:''}); }
+      out.push({fmt:'T',_sh:_impSheet,eq:eq,loc:loc2,note:note,m:mo,q:q,P:P,K:K,p:P?wPtxt(P,mo):'',pk:'',cy:/需填|跨年/.test(cy)?'':cy,chk:(typeof chk==='number')?chk:null,c:(typeof c==='number')?c:null,tx:cCs.length?amtTx(txt(r,cCs[0])):null,usd:(typeof usd==='number')?usd:null,s:cSrc>=0?String(roww[cSrc]||'').trim():'',u:'m3',d:''}); }
   }
   if(out.length)return out;
   for(let r=0;r<Math.min(15,aa.length);r++){ const H=(aw[r]||[]).map(x=>String(x||'').replace(/\s+/g,'')); const cQ=H.findIndex(x=>/^用水度[數数]|^用水量/.test(x)), cM=H.findIndex(x=>/繳費年月|缴费年月|^月份/.test(x)); if(cQ<0||cM<0)continue;   // ② 舊版清單（冠華 2025；2022–24 多數廠）
@@ -9617,7 +9675,7 @@ function readWaterBlocks(aa,aw){   /* V91：自來水——①2025 起 ESG 樣�
     for(let i=1;i<=40;i++){ const row=aa[r+i]||[],roww=aw[r+i]||[]; const q=row[cQ]; if(typeof q!=='number')continue; const dm=xlDate(row[cM]); const mt=String(roww[cM]||'').trim(); const mm=mt.match(/^(\d{1,2})月?$/); const mo=dm?dm.m:(mm?+mm[1]:null); if(!(mo>=1&&mo<=12))continue;
       const no=cN>=0?String(roww[cN]||'').replace(/\s+/g,' ').trim():'', loc=cL>=0?String(roww[cL]||'').replace(/\s+/g,' ').trim():''; const isNo=(no.match(/\d/g)||[]).length>=4;
       const pt=cP>=0?String(roww[cP]||'').trim():''; const P=pt?wParse(pt,Y,mo):null;
-      out.push({fmt:'O',_sh:_impSheet,eq:isNo?no:(loc||sfx||''),loc:isNo?loc:'',note:'',m:mo,q:q,P:P,K:null,p:P?wPtxt(P,mo):pt,pk:'',cy:'',chk:null,c:(cC>=0&&typeof row[cC]==='number')?row[cC]:null,usd:null,s:cSrc>=0?String(roww[cSrc]||'').trim():'',u:'m3',d:''}); }
+      out.push({fmt:'O',_sh:_impSheet,eq:isNo?no:(loc||sfx||''),loc:isNo?loc:'',note:'',m:mo,q:q,P:P,K:null,p:P?wPtxt(P,mo):pt,pk:'',cy:'',chk:null,c:(cC>=0&&typeof row[cC]==='number')?row[cC]:null,tx:cC>=0?amtTx(H[cC]):null,usd:null,s:cSrc>=0?String(roww[cSrc]||'').trim():'',u:'m3',d:''}); }
     if(out.length)return out; }
   return out; }
 function wImpPlan(items){   /* 匯入前整理：①同一張帳單在檔案拆成兩列（重慶老廠）→ 合併 ②每個水號決定盤查區間照檔案或系統自動：哪個跟檔案「盤查區間用水度數」合計對得上用哪個；都對不上＝系統自動並標出 */
@@ -9626,7 +9684,7 @@ function wImpPlan(items){   /* 匯入前整理：①同一張帳單在檔案拆�
   const near=(x,y)=>Math.abs(x-y)<=Math.max(0.01,Math.abs(y)*1e-7);
   return seq.map(k=>{ const its=[]; const idx={};
     byB[k].forEach(it=>{ const key=it.P?(wFmt(it.P.a,true)+'|'+wFmt(it.P.b,true)+'|'+it.q):null;
-      if(key&&idx[key]!=null){ const m=its[idx[key]]; m.chk=(m.chk==null&&it.chk==null)?null:((m.chk||0)+(it.chk||0)); if(it.c!=null)m.c=(m.c||0)+it.c; if(it.usd!=null)m.usd=(m.usd||0)+it.usd; m._merged=(m._merged||1)+1; m.K=null; return; }
+      if(key&&idx[key]!=null){ const m=its[idx[key]]; m.chk=(m.chk==null&&it.chk==null)?null:((m.chk||0)+(it.chk||0)); if(it.c!=null)m.c=(m.c||0)+it.c; if(it.xt!=null)m.xt=(m.xt||0)+it.xt; if(it.usd!=null)m.usd=(m.usd||0)+it.usd; m._merged=(m._merged||1)+1; m.K=null; return; }
       if(key)idx[key]=its.length; its.push(Object.assign({},it)); });
     const autoK=it=>{ const w=wQ(it.q,wPtxt(it.P,it.m),'',Y,it.m); return w&&w.K?wPtxt(w.K):''; };
     const diffK=it=>!!(it.K&&it.P&&wPtxt(it.K)!==autoK(it));
@@ -9648,7 +9706,7 @@ function wImpPreview(res,fname){
   const cur={}; blocks().forEach(b=>cur[b.name]=b);
   let h='<div style="font-size:12.5px;color:#3f544a;padding:2px 0 6px">檔案：<b>'+esc(fname)+'</b>　｜　判定：<b>'+esc(res.kind)+'</b>　｜　水號 '+plan.length+' 個、帳單 '+nI+' 張、盤查年度數合計 <b>'+nf(S,4)+'</b> m³</div>'
     +(res.site?'':'<div style="font-size:12px;color:#b8860b;padding:0 0 6px">★ESG 收集表沒有廠區標記，請自行確認檔案屬於 '+F.site+' '+F.year+'</div>');
-  h+=wNote;   /* V129-203 */
+  h+=wNote+amtImpNote(res.items);   /* V129-203；V129-204 */
   const fxBad=R?[].concat.apply([],plan.map(B=>B.its)).filter(it=>it.usd!=null&&it.c!=null&&it.usd>0&&Math.abs(it.c/R.rate-it.usd)/it.usd>0.005):[];
   if(fxBad.length)h+='<div style="font-size:12px;background:#fff3cd;color:#856404;padding:4px 8px;border-radius:6px;margin-bottom:6px">★檔案美金欄與系統匯率（'+facY(F.year)+' '+R.cur+' '+nf(R.rate,4)+'）換算差超過 0.5%：'+fxBad.length+' 張帳單。系統以匯率表為準，美金不存檔案值；頁面幣別與檔案幣別不同時也會出現——先確認檔案是不是本廠的。</div>';
   const WR=[]; plan.forEach(B=>{ const nm=B.k||'（未填設備）'; const parts=B.its.filter(it=>{ const w=it.P?wQ(it.q,wPtxt(it.P,it.m),it.pk,F.year,it.m):null; return w&&w.part; }).length; const nk=B.its.filter(it=>it.pk).length; const tags=[];
@@ -9674,7 +9732,7 @@ function wImpApply(){
       used.add(r); const e=r.extra=Object.assign({},r.extra||{});
       e['帳單度數']=+it.q||0; if(it.P)e['期間原文']=wPtxt(it.P,m); else if(it.p)e['期間原文']=it.p; else delete e['期間原文'];
       if(it.pk)e['盤查區間']=it.pk; else delete e['盤查區間'];
-      if(it.c!=null)e['原幣金額']=it.c; else delete e['原幣金額'];
+      if(it.c!=null)amtImp(e,it); else amtPut(e,{n:null,x:null,g:null,u:null});   /* V129-204 */
       if(it.loc)e['地點']=it.loc; if(it.note)e['設備備註']=it.note; if(it.cy)e['帳單周期']=it.cy; else delete e['帳單周期'];
       if(it._merged)e['檔案合併列']=it._merged; else delete e['檔案合併列'];
       if(it.s)r.data_source_note=it.s; r.quantity_unit='m3'; r.quantity=+wCalc(r).q.toFixed(6); n++; });
@@ -9685,11 +9743,11 @@ function wImpApply(){
 function wTpl(){   /* 系統樣板（自來水）：一列一張帳單 */
   const C=cfg(); const R=rate(); const st=siteInfo();
   const aoa=[['範疇三填報樣板（GHG 系統產生）'+F.cat],['廠區:'+F.site+'（'+(st.site_name||'')+'）','年度:'+F.year,'排放源:'+ncText(F.cat),'幣別:'+(R?R.cur:'—'),'一列一張帳單；月份填 1~12（跨年帳單填落在盤查年那一段的月份，例 12/20-1/16 填 1）；計費期間填帳單起訖；盤查區間空白＝系統自動取落在盤查年的天數；只有全年總量就月份填「全年」'],
-    ['水號','地點','月份','帳單度數(使用量)','計費期間','盤查區間','單位','費用(未稅·原幣)','資料來源','設備備註']];
+    ['水號','地點','月份','帳單度數(使用量)','計費期間','盤查區間','單位','未稅金額(原幣)','稅額(原幣)','含稅金額(原幣)','資料來源','設備備註']];
   const BL=blocks();
-  if(BL.length)BL.forEach(b=>{ const rows=b.mode==='m'?b.mon:b.ann; rows.forEach(r=>{ const e=r.extra||{}; const w=wCalc(r); aoa.push([b.name==='（未填設備）'?'':b.name,e['地點']||'',r.data_month==null?'全年':r.data_month,w.bill!=null?w.bill:(+r.quantity||0),e['期間原文']||'',e['盤查區間']||'','m3',e['原幣金額']==null?'':+e['原幣金額'],r.data_source_note||'',e['設備備註']||'']); }); });
-  else for(let m=1;m<=12;m++)aoa.push(['','',m,'','','','m3','','','']);
-  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:16},{wch:14},{wch:6},{wch:16},{wch:22},{wch:16},{wch:6},{wch:16},{wch:18},{wch:18}];
+  if(BL.length)BL.forEach(b=>{ const rows=b.mode==='m'?b.mon:b.ann; rows.forEach(r=>{ const e=r.extra||{}; const w=wCalc(r); aoa.push([b.name==='（未填設備）'?'':b.name,e['地點']||'',r.data_month==null?'全年':r.data_month,w.bill!=null?w.bill:(+r.quantity||0),e['期間原文']||'',e['盤查區間']||'','m3',...amtTpl(e),r.data_source_note||'',e['設備備註']||'']); }); });
+  else for(let m=1;m<=12;m++)aoa.push(['','',m,'','','','m3','','','','','']);
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:16},{wch:14},{wch:6},{wch:16},{wch:22},{wch:16},{wch:6},{wch:16},{wch:16},{wch:16},{wch:18},{wch:18}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,F.cat+'填報'); XLSX.writeFile(wb,ncText(F.cat).split(' ')[0]+'樣板_'+F.site+'_'+F.year+'.xlsx'); }
 window.wTestRecs=function(site,year,rows){ F.site=site; F.year=+year; F.recs=rows.map((r,i)=>Object.assign({record_id:-9000-i,_new:false},JSON.parse(JSON.stringify(r)))); F.orig={}; F.retire={}; F.open={}; F.wOther=null; F.recs.forEach(r=>F.orig[r.record_id]=JSON.stringify(pick(r))); fuelRender(); };   /* 測試用：模擬資料庫內容（例：批145 跑完的樣子） */
 window.wTestLoad=async function(site,year){ F.site=site; F.year=+year; F.orig={}; F.open={}; await fuelLoad(); return {site:F.site,year:F.year}; };   /* 測試用：切到指定廠區年度並等載入完 */
@@ -9718,10 +9776,11 @@ function readEsgBlocks(aa,aw){   // S1固定1：找每個「日期」表頭，�
         out.push({eq:eqN,m:mo,q:(typeof q==='number')?q:0,u:'',c:null,usd:null,d:dept2,s:src2,p:'',a:(typeof a==='number')?a:null,b:(typeof bq==='number')?bq:null}); }   /* V82：eqN */
       continue;
     }
-    let dept='',src='';
+    let dept='',src=''; const hd=k=>String(((aw[r]||[])[c+k])||'').replace(/\s/g,''); let kF=-1,kU=-1,kD=-1,kS=-1; for(let k=1;k<=9&&hd(k)!=='日期'&&(k<2||hd(k));k++){ const x=hd(k); if(/費用|费用|金額|金额/.test(x)){ if(/美金|美元|USD/i.test(x)){ if(kU<0)kU=c+k; } else if(kF<0)kF=c+k; } else if(kD<0&&/負責|负责/.test(x))kD=c+k; else if(kS<0&&/資料來源|资料来源/.test(x))kS=c+k; }
+    if(kF<0&&kU<0&&kD<0&&!/使用量|公噸/.test(hd(2))){ kF=c+2; kU=c+3; kD=c+4; kS=c+5; }   /* V129-204：費用、美金、部門、來源照表頭找；表頭都沒寫才照原本的固定位置 */
     for(let i=1;i<=14;i++){ const row=aa[r+i]||[],roww=aw[r+i]||[]; const ds=String(roww[c]||'').trim(); const mm=ds.match(/^(\d{1,2})月$/)||ds.match(/\/(\d{1,2})\/\d{1,2}\s*[~～-]/); if(!mm)continue; const mo=+mm[1]; if(mo<1||mo>12)continue;
-      const q=row[c+1],cost=row[c+2],usd=row[c+3]; if(roww[c+4])dept=String(roww[c+4]).trim(); if(roww[c+5])src=String(roww[c+5]).trim();
-      out.push({eq:eq,m:mo,q:(typeof q==='number')?q:0,u:unit,c:(typeof cost==='number')?cost:null,usd:(typeof usd==='number')?usd:null,d:dept,s:src,p:(/月$/.test(ds)?'':ds)}); }   // V73：日期起訖原文帶進帳單期間
+      const q=row[c+1],cost=kF>=0?row[kF]:null,usd=kU>=0?row[kU]:null; if(kD>=0&&roww[kD])dept=String(roww[kD]).trim(); if(kS>=0&&roww[kS])src=String(roww[kS]).trim();
+      out.push({eq:eq,m:mo,q:(typeof q==='number')?q:0,u:unit,c:(typeof cost==='number')?cost:null,tx:kF>=0?amtTx((aw[r]||[])[kF]):null,usd:(typeof usd==='number')?usd:null,d:dept,s:src,p:(/月$/.test(ds)?'':ds)}); }   // V73：日期起訖原文帶進帳單期間
   }
   return out;
 }
@@ -9737,7 +9796,7 @@ function fuelImpPreview(res,fname){ if(res&&res.wrongCat){ IMP=null; dlg('❌ �
   const cur={}; blocks().forEach(b=>cur[b.name]=b.mode);
   let h='<div style="font-size:12.5px;color:#3f544a;padding:2px 0 6px">檔案：<b>'+esc(fname)+'</b>　｜　判定：<b>'+esc(res.kind)+'</b>　｜　設備 '+eqs.length+' 塊、'+res.items.length+' 列、使用量合計 <b>'+nf(fq,4)+'</b></div>'
     +(res.site?'':'<div style="font-size:12px;color:#b8860b;padding:0 0 6px">★ESG 收集表無廠區標記，請自行確認檔案屬於 '+F.site+' '+F.year+'</div>');
-  h+=eqNote;   /* V129-191 */
+  h+=eqNote+amtImpNote(res.items);   /* V129-191；V129-204 */
   const R=rate(); const fxBad=R?res.items.filter(it=>it.usd!=null&&it.c!=null&&it.usd>0&&Math.abs(it.c/R.rate-it.usd)/it.usd>0.005):[];
   const chkBad=[]; (()=>{ const byB={}; res.items.forEach(it=>{ const k=(it.eq||'（未填設備）')+((it.es&&it.es!=='市電')?' ·'+it.es:''); (byB[k]=byB[k]||[]).push(it); }); Object.keys(byB).forEach(k=>{ const its=byB[k]; if(!its.some(x=>x.chk!=null))return; const sq=its.reduce((a,x)=>a+(+x.q||0),0), sk=its.reduce((a,x)=>a+(x.chk!=null?+x.chk:0),0); if(Math.abs(sq-sk)>0.5)chkBad.push(k+'：帳單總用電量 '+nf(sq,4)+' vs 盤查區間 '+nf(sk,4)); }); })();   /* V83-2：逐塊比（光伏塊沒有盤查區間欄，不能跟市電塊混算） */
   if(chkBad.length)h+='<div style="font-size:12px;background:#fff3cd;color:#856404;padding:4px 8px;border-radius:6px;margin-bottom:6px">★源檔「盤查區間用電度數」與帳單「總用電量」不同（ESG 依計費天數分攤跨期帳單）：'+chkBad.map(esc).join('；')+'；系統依帳單原始度數登錄、計費期間留在列上。</div>';   /* V80／V83-2 */
@@ -9766,7 +9825,7 @@ window.fuelImpApply=function(){ if((cfg()||{}).water)return wImpApply();   /* V9
       if(want==='m'){ const bm=b.mon.filter(x=>x.data_month===it.m).length, fc=its.filter(x=>x.m===it.m).length; if(bm!==fc){skipped.add(it.m);return;}   // V73：一個月多筆帳單＝分月依序配對；畫面與檔案筆數不符整月略過（保留原始帳單筆數）
         r=b.mon.find(x=>x.data_month===it.m&&!used.has(x)); if(!r)return; used.add(r); }
       else r=b.ann[0];
-      if(!r)return; r.quantity=+it.q||0; r.quantity_unit=u; r.extra=r.extra||{}; if(it.c!=null)r.extra['原幣金額']=it.c; if(it.d)r.extra['負責部門']=it.d; if(it.s)r.data_source_note=it.s; if(it.n)r.extra['設備備註']=it.n; if(C.period&&it.p)r.extra['期間原文']=it.p; if(it.es){ r.attr2=it.es; r.extra['電力來源']=it.es; } if(it.sup)r.extra['供電單位']=it.sup; /* V80 */ if(it.sub)r.extra['分表']=it.sub; /* V83 */ if(C.info&&it.i1!=null)r.extra[C.info.key]=it.i1; /* V81 */ if(C.conv){ if(it.a!=null)r.extra[C.conv.a]=it.a; else delete r.extra[C.conv.a]; if(it.b!=null)r.extra[C.conv.b]=it.b; else delete r.extra[C.conv.b]; } if(!C.conv&&C.split){ if(it.a!=null)r.extra[C.split[0]]=it.a; else delete r.extra[C.split[0]]; if(it.b!=null)r.extra[C.split[1]]=it.b; else delete r.extra[C.split[1]]; } if(C.elec){ delete r.extra['帳單度數']; delete r.extra['計入本年']; elecCut(r,+it.q||0); } n++;});   /* V129-25 */   /* V129-24 */   // V77：帶入瓶數／單重
+      if(!r)return; r.quantity=+it.q||0; r.quantity_unit=u; r.extra=r.extra||{}; if(isEsg())amtImp(r.extra,it); else if(it.c!=null)r.extra['原幣金額']=it.c; if(it.d)r.extra['負責部門']=it.d; if(it.s)r.data_source_note=it.s; if(it.n)r.extra['設備備註']=it.n; if(C.period&&it.p)r.extra['期間原文']=it.p; if(it.es){ r.attr2=it.es; r.extra['電力來源']=it.es; } if(it.sup)r.extra['供電單位']=it.sup; /* V80 */ if(it.sub)r.extra['分表']=it.sub; /* V83 */ if(C.info&&it.i1!=null)r.extra[C.info.key]=it.i1; /* V81 */ if(C.conv){ if(it.a!=null)r.extra[C.conv.a]=it.a; else delete r.extra[C.conv.a]; if(it.b!=null)r.extra[C.conv.b]=it.b; else delete r.extra[C.conv.b]; } if(!C.conv&&C.split){ if(it.a!=null)r.extra[C.split[0]]=it.a; else delete r.extra[C.split[0]]; if(it.b!=null)r.extra[C.split[1]]=it.b; else delete r.extra[C.split[1]]; } if(C.elec){ delete r.extra['帳單度數']; delete r.extra['計入本年']; elecCut(r,+it.q||0); } n++;});   /* V129-25 */   /* V129-24 */   // V77：帶入瓶數／單重
   });
   IMP=null; fuelRender();
   dlg('✅ 已帶入 '+n+' 列（表格黃底標示）','<div style="font-size:13px;padding:6px 2px;color:#14603F">尚未寫入資料庫，請檢查後按 <b>💾 儲存</b>。</div>'+(declined.length?'<div style="font-size:12px;color:#a33;padding:2px">★沒有帶入：'+declined.map(bLabel).join('、')+'——改填報方式的確認框按了取消，這台設備的檔案數字沒有帶入，畫面維持原本的數字。要帶入請重新匯入，在確認框按「確定」。</div>':'')+(unitBad.length?'<div style="font-size:12px;color:#a33;padding:2px">★沒有帶入：'+unitBad.join('、')+'——單位不在這一頁允許的清單（'+esc(C.units.join('、'))+'），這台設備的檔案數字沒有帶入。請把樣板的單位改成清單裡的寫法再匯入。</div>':'')+(mixed.length?'<div style="font-size:12px;color:#a33;padding:2px">★沒有帶入：'+mixed.join('、')+'——同一台設備同時有「全年」和月份的列，兩個都帶會重複算，這台設備的檔案數字沒有帶入。請改成只填 1～12 月，或只填一列「全年」，再匯入。</div>':'')/* V129-182：程式檢查 05-4、05-5 */+(skipped.size?'<div style="font-size:12px;color:#b8860b;padding:2px">★略過 '+[...skipped].sort((a,b)=>a-b).join('、')+' 月：畫面與檔案的帳單筆數不符（保留原始帳單筆數，請人工核對；筆數增刪請洽系統管理）</div>':''),'<button onclick="fuelClose()">關閉</button>');
@@ -9797,6 +9856,12 @@ window.fuelAsk=function(){
       const hasAmt=(e['原幣金額']!=null&&e['原幣金額']!=='');
       const used=q!==0||(C.water&&e['帳單度數']!=null&&e['帳單度數']!==''&&num(e['帳單度數'])!==0);
       if(!hasAmt&&!e['沒有金額原因']&&used)add([r.record_id+'|c'],lab(r)+'｜金額：沒填（沒有金額請按「沒有金額／備註」選原因）');
+      { const a0=amtGet(e);   /* V129-204 */
+        if(a0.u!=null)add([r.record_id+'|c',r.record_id+'|vg'],lab(r)+'｜金額 '+nf(a0.u,2)+' 不知道含不含稅：請對單據，填到「未稅」或「含稅」');
+        else if(a0.n!=null&&a0.x==null&&!e['金額不齊原因'])add([r.record_id+'|vt',r.record_id+'|vw'],lab(r)+'｜稅額：沒填（免稅填 0；單據沒有稅額請選原因）');
+        else if(a0.n==null&&a0.g!=null&&!e['金額不齊原因'])add([r.record_id+'|vw'],lab(r)+'｜只有含稅金額：請選拆不出未稅的原因');
+        else if(a0.n==null&&a0.g!=null&&/^其他/.test(e['金額不齊原因'])&&!String(e['金額備註']||'').trim())add([r.record_id+'|vw'],lab(r)+'｜拆不出未稅的原因選「其他」：請在金額備註寫清楚');
+        else if(a0.n==null&&a0.g==null&&a0.x!=null)add([r.record_id+'|c'],lab(r)+'｜有稅額、沒有未稅金額'); }
       if(!hasAmt&&e['沒有金額原因']&&GHQ.NEED.has(e['沒有金額原因'])&&!String(e['沒有金額說明']||'').trim())add([r.record_id+'|c'],lab(r)+'｜沒有金額「'+e['沒有金額原因']+'」：要寫說明');
     });
     if(er.length){ fuelRender(); dlg('不能儲存：還有必填欄位沒填','<div class="item" style="color:#a33;white-space:normal">下面這幾格要填好才存得進去（畫面上畫了紅框）：</div>'+er.slice(0,60).map(x=>'<div class="item fmini" style="white-space:normal">・'+esc(x)+'</div>').join('')+(er.length>60?'<div class="item fmini">…還有 '+(er.length-60)+' 項</div>':''),'<button onclick="fuelClose()">知道了</button>'); return; } }
@@ -9824,8 +9889,8 @@ window.fuelGo=async function(){
     if(usable){e['gases']=gl; e['換算']=(green?('★'+r.attr2+'：市場基礎 0；位置基礎 '):'')+'活動量 '+qv+' '+r.quantity_unit+' ⇒ '+gl.map(g=>g.gas+'×'+Number(g.ef).toFixed(10)+'×GWP'+g.gwp).join(' + ')+' = '+res.t.toFixed(4)+' t'; e['係數代號']=cd; if(green)e['位置基礎當量']=locT; else delete e['位置基礎當量']; if(C.srcOpts)e['電力來源']=r.attr2||C.attr2;}   /* V80 */
     else{delete e['gases']; e['換算']=gs.length?'★活動量單位與係數單位不相容，未算碳排':'★係數庫無 '+cd+'，未算碳排'; e['係數代號']=cd;}
     if(md==='換算')e['換算記錄']=(e['換算記錄項目']||'')+' '+(e['換算記錄值']==null?'':e['換算記錄值'])+' × '+(e['換算率']==null?'':e['換算率'])+' '+(e['換算率單位']||'')+' = '+qv+' '+r.quantity_unit;
-    if(GHQ.CATS.has(F.cat)){ if(e['帳單金額']!=null&&e['帳單金額']!==''&&!feeRatio(Object.assign({},r,{extra:e}))){ e['原幣金額']=num(e['帳單金額']); delete e['帳單金額']; if(e['金額系統攤']){ delete e['金額系統攤']; delete e['金額備註']; } }
-      if(e['原幣金額']!=null&&e['原幣金額']!==''){ if(!e['稅別'])e['稅別']='未稅'; delete e['沒有金額原因']; delete e['沒有金額說明']; } }   /* V129-189 */
+    if(GHQ.CATS.has(F.cat)){ if(e['帳單金額']!=null&&e['帳單金額']!==''&&!feeRatio(Object.assign({},r,{extra:e}))){ e['原幣金額']=num(e['帳單金額']); delete e['帳單金額']; if(e['稅別']==='未稅'&&amtNz(e['帳單稅額'])!=null){ e['稅額']=amtNz(e['帳單稅額']); e['含稅金額']=amtR2(e['原幣金額']+e['稅額']); } delete e['帳單稅額']; if(e['金額系統攤']){ delete e['金額系統攤']; delete e['金額備註']; } }
+      if(e['原幣金額']!=null&&e['原幣金額']!==''){ if(!e['稅別'])e['稅別']='表頭沒寫'; delete e['沒有金額原因']; delete e['沒有金額說明']; } }   /* V129-189；V129-204：沒標的不再當成未稅 */
     if(e['原幣金額']!=null&&R){e['幣別']=R.cur;e['匯率(→USD)']=R.rate;e['換匯']=e['原幣金額']+' '+R.cur+' ÷ '+R.rate+' = '+(+(e['原幣金額']/R.rate).toFixed(4))+' USD（匯率庫 '+facY(F.year)+' 主流年版）';}
     if(C.water){ const w=wCalc(Object.assign({},r,{extra:e})); if(w.bill!=null){ e['帳單度數']=w.bill; ['計費起','計費迄','計費天數','盤查起','盤查迄','盤查天數'].forEach(k=>delete e[k]); if(w.P&&!w.bad){ e['計費起']=wIso(w.P.a); e['計費迄']=wIso(w.P.b); e['計費天數']=w.bd; e['盤查起']=wIso(w.K.a); e['盤查迄']=wIso(w.K.b); e['盤查天數']=w.kd; } e['換算']='帳單 '+w.bill+' m³'+((w.P&&w.part)?' × '+w.kd+'/'+w.bd+' 天（盤查區間 '+wFmt(w.K.a,true)+'-'+wFmt(w.K.b,true)+'）':'')+' = '+qv+' m³；'+e['換算']; } }   /* V91：自來水帳單換算存進列 */
     if(curGhgUser)e['最後更新']=curGhgUser.emp_id+' '+(curGhgUser.name||'');
@@ -13235,7 +13300,7 @@ async function wstLoad(){
   let gp=null; if(w5decl()){ try{ gp=await entryGrpCell(W5.site,W5.year,'C05',['C05']); }catch(e){ gp={err:String((e&&e.message)||e)}; } } if(tok!==W5LTOK)return; W5.grp=gp;   /* V129-66 */
   wstPair(); wstRender();
 }
-function w5pick(r){ const e=w5e(r); return {q:r.quantity,d:e['清運日期']||'',nm:r.equipment_name||'',pl:e['處理地點']||'',km:e['運輸距離km']==null?'':e['運輸距離km'],vh:e['運輸工具']||'',fu:e['使用燃料']||'',ev:e['清運單佐證編號']||'',co:e['清運商']||'',fe:e['支出費用']==null?'':e['支出費用'],ct:e['清運型態']||'',pay:e['付費或賣的']||'',tx:e['稅別']||'',fp:e['費用涵蓋期間']||'',na:e['沒有金額原因']||'',ns:e['沒有金額說明']||'',mb:e['金額備註']||''}; }
+function w5pick(r){ const e=w5e(r); return {q:r.quantity,d:e['清運日期']||'',nm:r.equipment_name||'',pl:e['處理地點']||'',km:e['運輸距離km']==null?'':e['運輸距離km'],vh:e['運輸工具']||'',fu:e['使用燃料']||'',ev:e['清運單佐證編號']||'',co:e['清運商']||'',fe:e['支出費用']==null?'':e['支出費用'],ct:e['清運型態']||'',pay:e['付費或賣的']||'',tx:e['稅別']||'',fp:e['費用涵蓋期間']||'',na:e['沒有金額原因']||'',ns:e['沒有金額說明']||'',mb:e['金額備註']||'',xt:e['稅額']==null?'':e['稅額'],vw:e['金額不齊原因']||''}; }
 /* 依「清運序號」把處理列與運輸列配成一行 */
 function wstPair(){
   const m={};
@@ -13552,6 +13617,9 @@ function w5feeRow(l,ed){ const w=l.w; if(!w)return ''; const e=w5e(w), et=w5e(l.
     h+=fld('合計',(fe!=null||ft!=null)?'<b style="display:inline-block;min-width:80px;text-align:right">'+w5f(fs,2)+'</b>':inp('fs',fs==null?'':fs,90,'分不開填這裡',1),1);
     h+=fld('幣別','<b>'+w5esc(cur)+'</b>');
     h+=fld('稅別',sel('tx',e['稅別']||'未稅',['未稅','含稅'].concat((e['稅別']&&['未稅','含稅'].indexOf(e['稅別'])<0)?[e['稅別']]:[])));
+    { const T=window.GHGT||{N:[],G:[]}, has=fs!=null, tg=e['稅別']==='含稅', tn=(e['稅別']||'未稅')==='未稅', xt=w5n(e['帳單稅額']!=null&&e['帳單稅額']!==''?e['帳單稅額']:e['稅額']);   /* V129-204：未稅的時候填稅額，含稅合計系統加；只有含稅、或單據沒有稅額，要選原因 */
+      if(tn){ h+=fld('稅額',inp('xt',xt==null?'':xt,90,'免稅填 0',1)); h+=fld('含稅合計','<b style="display:inline-block;min-width:80px;text-align:right">'+((has&&xt!=null)?w5f(fs+xt,2):'')+'</b>'); }
+      const L=tg?T.G:(tn&&xt==null?T.N:null); if(L&&(has||e['金額不齊原因']))h+=fld(tg?'拆不出未稅的原因':'沒有稅額的原因',sel('vw',e['金額不齊原因']||'',L.concat((e['金額不齊原因']&&L.indexOf(e['金額不齊原因'])<0)?[e['金額不齊原因']]:[]),ed?'請選':null)); }
     h+=fld('費用涵蓋期間',inp('fp',e['費用涵蓋期間']||'',150,'跨年才填起訖'));
     h+=fld('沒有金額',sel('na',e['沒有金額原因']||'',Q.NOAMT||[],ed?'（有金額）':null));
     if(e['沒有金額原因'])h+=fld('說明',inp('ns',e['沒有金額說明']||'',160,'含在哪一筆／原因'));
@@ -13598,9 +13666,11 @@ function w5edit(k,f,v){
     if(w){ if(f==='fs'&&n!=null)w.extra['處置運輸分不開']=true; else delete w.extra['處置運輸分不開']; if(n!=null){ delete w.extra['沒有金額原因']; delete w.extra['沒有金額說明']; } } }
   else if(f==='ct'){ setE(w,'清運型態',v); setE(t,'清運型態',v); }
   else if(f==='pay'){ setE(w,'付費或賣的',v); if(w)w.extra=w.extra||{};
-    if(/賣/.test(v)){ setE(w,'支出費用',0); setE(w,'帳單金額',null); if(t){ setE(t,'支出費用',null); setE(t,'帳單金額',null); } setE(w,'稅別','不適用'); if(w){ delete w.extra['處置運輸分不開']; delete w.extra['沒有金額原因']; delete w.extra['沒有金額說明']; } }
+    if(/賣/.test(v)){ setE(w,'支出費用',0); setE(w,'帳單金額',null); if(t){ setE(t,'支出費用',null); setE(t,'帳單金額',null); } setE(w,'稅別','不適用'); if(w){ ['稅額','帳單稅額','含稅金額','金額不齊原因'].forEach(k=>delete w.extra[k]); delete w.extra['處置運輸分不開']; delete w.extra['沒有金額原因']; delete w.extra['沒有金額說明']; } }
     else if(w&&w.extra['稅別']==='不適用'){ setE(w,'稅別',null); if(w5n(w.extra['支出費用'])===0)setE(w,'支出費用',null); } }
-  else if(f==='tx'){ setE(w,'稅別',v); }
+  else if(f==='tx'){ setE(w,'稅別',v); if(t&&w5n(w5e(t)['支出費用'])!=null)setE(t,'稅別',v); setE(w,'金額不齊原因',null); if(v==='含稅'){ setE(w,'稅額',null); setE(w,'帳單稅額',null); setE(w,'含稅金額',null); } }   /* V129-204：運輸列的稅別跟著改 */
+  else if(f==='xt'){ const n=w5n(v); setE(w,'稅額',n); setE(w,'帳單稅額',n); if(n!=null){ setE(w,'金額不齊原因',null); if(!w5e(w)['稅別'])setE(w,'稅別','未稅'); } else setE(w,'含稅金額',null); }
+  else if(f==='vw'){ setE(w,'金額不齊原因',v); }
   else if(f==='fp'){ setE(w,'費用涵蓋期間',v); }
   else if(f==='na'){ setE(w,'沒有金額原因',v); if(!v)setE(w,'沒有金額說明',null); }
   else if(f==='ns'){ setE(w,'沒有金額說明',v); }
@@ -13680,6 +13750,7 @@ async function wstSave0(){
       if(!String(e['處理地點']||'').trim())add('pl','處理廠商沒填');
       if(!e['付費或賣的'])add('pay','沒選「付費處理」或「賣的」');
       else if(!/賣/.test(e['付費或賣的'])){ const has=w5n(e['帳單金額'])!=null||w5n(e['支出費用'])!=null||w5n(et['帳單金額'])!=null||w5n(et['支出費用'])!=null;
+        if(has){ const tx=e['稅別']||'未稅', T=window.GHGT||{}; if(tx!=='未稅'&&tx!=='含稅')add('tx','金額不知道含不含稅（'+tx+'）：請對單據選未稅或含稅'); else if(tx==='未稅'&&w5n(e['稅額'])==null&&!e['金額不齊原因']){ add('xt','稅額沒填（免稅填 0；單據沒有稅額請選原因）'); W5.rq[l.k+'|vw']=1; } else if(tx==='含稅'&&!e['金額不齊原因'])add('vw','只有含稅金額：請選拆不出未稅的原因'); else if(tx==='含稅'&&/^其他/.test(e['金額不齊原因'])&&!String(e['金額備註']||'').trim())add('mb','拆不出未稅的原因選「其他」：請在金額備註寫清楚'); }   /* V129-204 */
         if(!has&&!e['沒有金額原因'])add('fs','金額沒填（處置費、運輸費或合計至少填一種；沒有金額請選原因）');
         if(!has&&e['沒有金額原因']&&Q.NEED.has(e['沒有金額原因'])&&!String(e['沒有金額說明']||'').trim())add('ns','沒有金額「'+e['沒有金額原因']+'」：要寫說明'); } });
     if(er.length){ wstRender(); w5dlg('不能儲存：還有必填欄位沒填','<div class="msg err">下面這幾格要填好才存得進去（畫面上畫了紅框）：</div>'+er.slice(0,60).map(x=>'<div class="fmini">・'+w5esc(x)+'</div>').join('')+(er.length>60?'<div class="fmini">…還有 '+(er.length-60)+' 項</div>':''),'<button onclick="fuelClose()">知道了</button>'); return; } }
@@ -13688,6 +13759,7 @@ async function wstSave0(){
       [w,l.t].forEach(r=>{ if(!r)return; const e=r.extra=r.extra||{}; const a=w5n(e['帳單金額']);
         if(a!=null){ if(Rr){ e['支出費用']=Math.round(a*Rr.k*100)/100; did=true; } else { e['支出費用']=a; delete e['帳單金額']; } }
         if(w5n(e['支出費用'])!=null){ if(!e['幣別']&&cur0)e['幣別']=cur0; if(!e['稅別'])e['稅別']=ew['稅別']||'未稅'; } });
+      { const xt=w5n(ew['帳單稅額'])!=null?w5n(ew['帳單稅額']):w5n(ew['稅額']); if(xt!=null&&ew['稅別']==='未稅'){ ew['稅額']=(Rr&&did)?Math.round(xt*Rr.k*100)/100:xt; if(Rr&&did)ew['帳單稅額']=xt; else delete ew['帳單稅額']; ew['含稅金額']=Math.round(((w5n(ew['支出費用'])||0)+(w5n(w5e(l.t||{})['支出費用'])||0)+ew['稅額'])*100)/100; } }   /* V129-204：稅額記在處理列；含稅金額＝處置費＋運輸費＋稅額 */
       if(did&&(!ew['金額備註']||ew['金額系統攤'])){ ew['金額備註']='推算（系統按比例攤）：帳單金額 × '+Rr.txt; ew['金額系統攤']=true; }
       else if(!did&&ew['金額系統攤']){ delete ew['金額系統攤']; delete ew['金額備註']; } }); }
   { const bad=chg.filter(r=>w5isT(r)&&!w5e(r)['收集表隱藏列']&&((+r.quantity||0)>0||(w5n(w5e(r)['運輸距離km'])||0)>0)&&!w5trnMatch(String(w5e(r)['運輸工具']||r.equipment_name||'').replace(/^（未填運輸工具）$/,''),null));   /* V129-103：運輸工具沒選清楚不讓存 */
@@ -17928,7 +18000,7 @@ const GHG_GUIDE={
           ['填報方式','逐月（一張帳單一列），或年量（只有全年合計時用）。'],
           ['太陽能／綠電','另外開一塊，選光伏種類（有板子資料就選單晶硅，不確定選通用）。'],
           ['灰底欄位不用填','費用（美金）＊、碳排放量＊都是系統算的。']],
-  err:['自發自用的太陽能填在市電裡 → 要選「太陽能」，另外開一塊。','匯入之後又手動新增同一張帳單 → 重複了。','費用填成含稅金額。','忘了按「💾 儲存」就離開頁面。']},
+  err:['自發自用的太陽能填在市電裡 → 要選「太陽能」，另外開一塊。','匯入之後又手動新增同一張帳單 → 重複了。','含稅金額填到「未稅」那一格（單據上的未稅、稅額、含稅各有一格）。','忘了按「💾 儲存」就離開頁面。']},
  'FUEL':{t:'燃料（天然氣、柴油、液化石油氣、汽油）',
   prep:['加油單、購油發票、瓦斯／天然氣帳單，或油料領用紀錄','這一頁的單位：<b>{unit}</b>（帳單單位不同時，先換算成這個單位）'],
   start:['<b>匯入</b>：按「⬆ 匯入」，選 ESG 收集表（S1 固定燃燒或 S1 移動那一頁的這種燃料），或先按「⬇ 下載樣板」填好再匯入。匯入後會先預覽，<b>按「💾 儲存」才會寫入</b>。',
@@ -17940,7 +18012,7 @@ const GHG_GUIDE={
           ['費用（選填）','填<b>未稅</b>金額、當地幣別，系統會換成美金。'],
           ['零活動','設備今年還在但完全沒用，照實填 0（跟「沒有這台設備」不一樣）。'],
           ['灰底欄位不用填','CO2／CH4／N2O 碳排放量＊、碳排放量＊（合計）、費用（美金）＊都是系統算的。']],
-  err:['單位填錯：例如帳單是公噸、這一頁是公升，沒換算就直接填。','同一筆用量在兩台設備各填一次。','費用填成含稅金額。','忘了按「💾 儲存」就離開頁面。']},
+  err:['單位填錯：例如帳單是公噸、這一頁是公升，沒換算就直接填。','同一筆用量在兩台設備各填一次。','含稅金額填到「未稅」那一格（單據上的未稅、稅額、含稅各有一格）。','忘了按「💾 儲存」就離開頁面。']},
  'C01-03':{t:'C01-03 上游自來水',
   prep:['每一期的水費單（每個水號各一張）'],
   start:['<b>匯入</b>：按「⬆ 匯入」，選 ESG 收集表（C1 上游自來水那一頁），或先按「⬇ 下載樣板」填好再匯入。匯入後會先預覽，<b>按「💾 儲存」才會寫入</b>。',
@@ -18347,7 +18419,8 @@ function w5Scan(ws){ const {R,rows,H}=rlSheetRows(ws); let hr=null;
   for(const r of rows){ const t=Object.keys(R[r]).map(Number).sort((a,b)=>a-b).map(c=>rlT(R[r][c])).join(' '); if(/序號/.test(t)&&/處理方式|處理排放/.test(t)){ hr=r; break; } }
   if(hr==null)return null;
   const cm={}; Object.keys(R[hr]).map(Number).sort((a,b)=>a-b).forEach(c=>{ const h=rlT(R[hr][c]).replace(/ /g,''); for(const [k,re] of W5_HK){ if(cm[k]==null&&re.test(h)){ cm[k]=c; break; } } });
-  const out=[]; rows.forEach(r=>{ if(r<=hr)return; const v=R[r]; const d={}; Object.entries(cm).forEach(([k,c])=>{ d[k]=W5_NUMK[k]?rlN(v[c]):(k==='日期'?v[c]:rlT(v[c])); });
+  const feeTx=cm['費用']==null?null:(h=>/未[稅税]|不含[稅税]/.test(h)?'未稅':(/含[稅税]/.test(h)?'含稅':null))(rlT(R[hr][cm['費用']]).replace(/\s+/g,''));   /* V129-204：費用欄表頭寫的稅別 */
+  const out=[]; rows.forEach(r=>{ if(r<=hr)return; const v=R[r]; const d={_tx:feeTx}; Object.entries(cm).forEach(([k,c])=>{ d[k]=W5_NUMK[k]?rlN(v[c]):(k==='日期'?v[c]:rlT(v[c])); });
     if(d['重量']==null&&d['總排放量']==null)return; if(!['種類','名稱','處理方式'].some(k=>String(d[k]||'')))return;
     d._r=r; d._h=H[r]?1:0; out.push(d); });
   return out; }
@@ -18384,7 +18457,7 @@ function wstImportBuild(){ const I=window._w5Imp, y=W5.year, rg=w5rg(W5.site), f
       '處理地點':s['處理地點']||'','清運單佐證編號':s['佐證']||'','收集表':I.fname,'收集表分頁':pk.sheet,'收集表列':s._r,'重量(公噸)':wt,'收集表處理係數':efX,'收集表處理排放量':xw,'收集表總排放量':s['總排放量'],
       '係數代號':code?code+'·'+(lib?lib.rg:rg)+'·'+fy:'','分類':catNm,'係數出處':lib?(lib.auth||'待 ESG 確認（各廠檔內沿用值）'):(code?'係數庫沒有這一格，處理排放先記 0；請向 ESG 反應，ESG 確認係數後會加進係數庫':''),'係數庫沒有':(!lib&&code&&!hid)?('匯入時係數庫沒有「'+code+' '+w5codeNm(code)+'」在 '+rg+' '+fy+' 年的條目，處理排放記 0。請向 ESG 反應，ESG 確認係數後會加進係數庫；加進去之後重新匯入才會算'):'','匯入':note,'匯入批':I.stamp};
     if(cp.b||cp.w)e['分類補選']='收集表寫「'+(s['種類']||'空白')+'／'+(s['處理方式']||'空白')+'」系統對不到類別，匯入時選「'+catNm+'」（V129-116）';
-    if(s['費用']!=null)e['支出費用']=s['費用']; if(unitNote)e['單位說明']=unitNote; if(hid)e['收集表隱藏列']='ESG 已移除，不計';
+    if(s['費用']!=null){ e['支出費用']=s['費用']; e['稅別']=s._tx||'表頭沒寫'; if(s._tx)e['金額不齊原因']='收集表只有'+s._tx+'金額'; } if(unitNote)e['單位說明']=unitNote; if(hid)e['收集表隱藏列']='ESG 已移除，不計';
     if(ef!=null)e['換算']='重量 '+w5f(wt,4)+' 公噸 × 處理係數 '+w5f(ef,10)+' kgCO2e/t ÷ 1000 ＝ '+w5f(wc,4)+' tCO₂e';
     Object.keys(e).forEach(k=>{ if(e[k]==null||e[k]==='')delete e[k]; });
     rows.push(Object.assign({},base,{data_month:dt.mo,equipment_name:s['名稱']||'（未填品名）',attr1:kindName,attr2:wayName,quantity:wt,quantity_unit:'公噸',measurement_type:'廢棄物重量',data_source_note:s['清運商']||null,
@@ -18617,22 +18690,33 @@ async function xpGo0(){
 };
 /* ══ V129-184：📥 匯出查詢結果（使用者 261208「照示意做」；討論與示意：待討論確認/查詢匯出/）
    範圍＝查詢頁目前結果（篩選＋關鍵字，window._qData，不受畫面 1,500 筆上限）；明細（一筆一列）或彙總（依廠區／年度／類別加總，另外一律依單位分開）；
-   欄位勾選＋▲▼ 排順序，明細／彙總各記一套（存在這台瀏覽器）；費用＝原幣金額＋幣別照列，另一欄換算美金或台幣（系統匯率庫 ensureFX 當年主值）；
+   欄位勾選＋▲▼ 排順序，明細／彙總各記一套（存在這台瀏覽器）；費用＝未稅、稅額、含稅、沒標稅別四欄（V129-204）＋幣別照列，另一欄換算美金或台幣（系統匯率庫 ensureFX 當年主值）；
    收集表沒寫幣別＝照廠區國家預設、備註標出（使用者 261208）；「有用量沒填金額筆數」用量 0 的不算（261208 查 CF 搬廠 0 度月份）。只讀，不動資料。 ══ */
 const QX_CUR={CNY:'人民幣',TWD:'台幣',THB:'泰銖',VND:'越南盾',USD:'美金',MYR:'馬幣',SGD:'新幣'};
 const QX_CTRY={CN:'CNY',TW:'TWD',TH:'THB',VN:'VND',US:'USD',MY:'MYR',SG:'SGD'};   /* 廠區國家 → 預設幣別（跟登錄頁 CUR 同一套；自己帶一份，不靠別段程式） */
 const QX_ALIAS=[['CNY',/^(CNY|RMB|人民幣|人民币)/i],['TWD',/^(TWD|NTD|NT\$|台幣|臺幣|新台幣|新臺幣)/i],['THB',/^(THB|泰銖|泰铢)/i],['VND',/^(VND|越南盾)/i],['USD',/^(USD|US\$|美金|美元)/i],['MYR',/^(MYR|馬幣|令吉)/i],['SGD',/^(SGD|新幣|新加坡幣)/i]];
 const QX_COLS={
-  det:[['site','廠區',1],['year','年',1],['m','月',1],['cat','類別',1],['src','項目',1],['eq','設備／電號',1],['es','電力來源',1],['use','使用設備',1],['q','活動量',1],['u','單位',1],['dens','密度（公噸／公升）',1],['ton','換算後公噸',1],['ef','係數（合成當量）',1],['efu','係數單位',1],['amt','原幣金額',1],['cur','幣別',1],['cv','換算金額',1],['tax','稅別',1],['ast','金額狀態',1],['co','碳排放量 tCO₂e',1],['note','備註',1]],   /* V129-194（使用者 261211「預設勾」）：碳排放量欄預設勾 */
-  sum:[['site','廠區',1],['year','年度',1],['cat','類別',1],['n','筆數',1],['q','用量合計',1],['u','單位',1],['amt','原幣金額合計',1],['cur','幣別',1],['cv','換算金額',1],['tax','稅別',1],['noAmt','有用量沒填金額筆數',1],['pend','單據待補筆數',1],['co','碳排放量合計 tCO₂e',1],['note','備註',1]],
+  det:[['site','廠區',1],['year','年',1],['m','月',1],['cat','類別',1],['src','項目',1],['eq','設備／電號',1],['es','電力來源',1],['use','使用設備',1],['q','活動量',1],['u','單位',1],['dens','密度（公噸／公升）',1],['ton','換算後公噸',1],['ef','係數（合成當量）',1],['efu','係數單位',1],['net','未稅金額',1],['vat','稅額',1],['gro','含稅金額',1],['unk','沒標稅別',1],['cur','幣別',1],['cv','換算金額',1],['tax','統計用',1],['ast','金額狀態',1],['co','碳排放量 tCO₂e',1],['note','備註',1]],   /* V129-194（使用者 261211「預設勾」）：碳排放量欄預設勾 */
+  sum:[['site','廠區',1],['year','年度',1],['cat','類別',1],['n','筆數',1],['q','用量合計',1],['u','單位',1],['net','未稅金額合計',1],['vat','稅額合計',1],['gro','含稅金額合計',1],['unk','沒標稅別合計',1],['cur','幣別',1],['cv','換算金額',1],['tax','統計用',1],['noAmt','有用量沒填金額筆數',1],['pend','單據待補筆數',1],['co','碳排放量合計 tCO₂e',1],['note','備註',1]],
   comp:[['site','廠區',1],['year','年',1],['m','月',1],['cat','類別',1],['src','項目',1],['eq','設備／電號',1],['part','組成',1],['q','活動量',1],['u','單位',1],['ef','係數',1],['efu','係數單位',1],['amt','原幣金額',1],['cur','幣別',1],['co','碳排放量 tCO₂e',1]]};   /* V129-193「組成」頁（使用者 261211「要，加這張組成工作表」）：欄位固定 */
-const QX_NUM={n:0,q:4,amt:2,cv:2,noAmt:0,pend:0,co:4,dens:10,ton:7,ef:10};   /* V129-191：密度、係數 10 位（GHG 係數位數）；換算後公噸 7 位（存的值最多 7 位） */   /* 數字欄＝小數位數（活動量 4 位、金額 2 位：V129-169 位數表） */
+const QX_NUM={n:0,q:4,amt:2,net:2,vat:2,gro:2,unk:2,cv:2,noAmt:0,pend:0,co:4,dens:10,ton:7,ef:10};   /* V129-191：密度、係數 10 位（GHG 係數位數）；換算後公噸 7 位（存的值最多 7 位） */   /* 數字欄＝小數位數（活動量 4 位、金額 2 位：V129-169 位數表） */
 let QX=null;
 function qxEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function qxCurCode(t){ t=String(t==null?'':t).trim(); if(!t)return ''; const a=QX_ALIAS.find(x=>x[1].test(t)); return a?a[0]:'?'; }
 function qxNumOf(v){ if(v==null||v==='')return null; if(typeof v==='number')return isFinite(v)?v:null; const s=String(v).replace(/[^0-9.\-]/g,''); if(!s||s==='-'||s==='.')return null; const n=parseFloat(s); return isFinite(n)?n:null; }
 function qxSite(c){ return (typeof fpSiteName==='function')?fpSiteName(c):c; }
 function qxCat(c){ return (typeof ncText==='function')?ncText(c||''):(c||''); }
+/* V129-204：一筆金額放進「未稅、稅額、含稅、沒標稅別」哪一格。稅別照資料庫的標記；沒標的看欄名（費用(未稅)(美金)、收集表費用(含稅)）；都沒有＝沒標稅別，不猜 */
+function qxSplit(f,k,e){ const t=String(e['稅別']||''), a=f.amt, x=qxNumOf(e['稅額']); let kind=t==='未稅'?'n':(t==='含稅'?'g':(t==='不適用'?'0':'')); if(!kind)kind=k==='費用(未稅)(美金)'?'n':(k==='收集表費用(含稅)'?'g':'u');
+  f.net=f.vat=f.gro=f.unk=null; if(kind==='n'){ f.net=a; if(t==='未稅'&&(k==='原幣金額'||k==='支出費用')&&x!=null){ f.vat=x; f.gro=Math.round((a+x)*100)/100; } } else if(kind==='g')f.gro=a; else if(kind==='u')f.unk=a;
+  f.st={n:'未稅',g:'含稅',u:'沒標稅別','0':'不適用'}[kind]; if(kind==='u'&&t==='表頭沒寫')f.notes=f.notes.concat(['收集表或佐證的表頭沒寫含不含稅']); if(kind==='g'&&e['金額不齊原因'])f.notes=f.notes.concat([String(e['金額不齊原因'])]); return f; }
+const QX_M4=['net','vat','gro','unk'];
+function qxS0(){ return {net:0,vat:0,gro:0,cn:0,cv:0,cg:0,unk:0,cu:0,go:0}; }   /* go＝只有含稅的金額 */
+function qxSAdd(s,f){ if(!f)return s; if(f.net!=null){ s.net+=f.net; s.cn++; if(f.vat!=null){ s.vat+=f.vat; s.cv++; } } if(f.gro!=null){ s.gro+=f.gro; s.cg++; if(f.net==null)s.go+=f.gro; } if(f.unk!=null){ s.unk+=f.unk; s.cu++; } return s; }
+function qxSMerge(a,b){ Object.keys(a).forEach(k=>a[k]+=b[k]||0); return a; }
+function qxSOut(s){   /* 合計：每一筆都有才加。有的筆沒有稅額時，稅額、含稅不加（加了會少算）；沒標稅別的自己一欄，不影響別欄 */
+  const full=s.cv===s.cn; return {net:s.cn?s.net:null,vat:(s.cn&&s.cv===s.cn)?s.vat:null,gro:(s.cg&&full)?s.gro:null,unk:s.cu?s.unk:null}; }
+function qxSNote(s){ const only=s.cg-s.cv, L=[]; if(s.cn&&only>0)L.push(only+' 筆只有含稅（'+s.go.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'），沒加進未稅金額'); if(s.cv&&s.cv<s.cn)L.push((s.cn-s.cv)+' 筆沒有稅額，稅額與含稅金額不加'); return L; }
 function qxFee(r){   /* 一筆的費用：依序取第一個有數字的欄；不是「原幣金額」的在備註寫出處 */
   const e=r.extra||{}, ct=(typeof siteCtry==='function')?siteCtry(r.site_id):'', dflt=QX_CTRY[ct]||'';
   const pick=[['原幣金額',e['原幣金額'],e['幣別']!=null?e['幣別']:e['幣別(收集表)']],['費用(未稅)(美金)',e['費用(未稅)(美金)'],'USD'],['應繳金額',e['應繳金額'],e['幣別']],['支出費用',e['支出費用'],e['幣別']],['收集表費用(含稅)',e['收集表費用(含稅)'],e['幣別']!=null?e['幣別']:e['幣別(收集表)']],['帳面金額',e['帳面金額'],e['帳面幣別']],['票價',e['票價'],e['幣別']],['發票金額',e['發票金額'],e['幣別']]];
@@ -18640,8 +18724,8 @@ function qxFee(r){   /* 一筆的費用：依序取第一個有數字的欄；�
     const notes=[]; if(k!=='原幣金額')notes.push('金額取自「'+k+'」');
     let code=qxCurCode(c), pre=0;
     if(!code){ pre=1; code=dflt; notes.push(dflt?'收集表沒寫幣別，照廠區國家預設'+QX_CUR[dflt]:'收集表沒寫幣別、廠區國家也對不到幣別，沒換算'); }
-    else if(code==='?'){ notes.push('幣別「'+String(c).trim()+'」認不出，沒換算'); return {amt:a,code:'',curTxt:String(c).trim(),pre:0,notes:notes}; }
-    return {amt:a,code:code,curTxt:code?(QX_CUR[code]||code):'',pre:pre,notes:notes}; }
+    else if(code==='?'){ notes.push('幣別「'+String(c).trim()+'」認不出，沒換算'); return qxSplit({amt:a,code:'',curTxt:String(c).trim(),pre:0,notes:notes},k,e); }
+    return qxSplit({amt:a,code:code,curTxt:code?(QX_CUR[code]||code):'',pre:pre,notes:notes},k,e); }
   return null; }
 function qxConv(f,y,to){   /* 原幣 × 當年匯率主值（to_usd）→ 美金；台幣＝美金 ÷ 台幣的 to_usd */
   if(!f||!f.code)return {v:null,why:''};
@@ -18665,11 +18749,12 @@ function qxEfChk(r,xe){   /* V129-191：用量×係數 跟存的碳排不一樣�
   const calc=Math.round(base*xe.ef*(/^kg/i.test(p[0])?1/1000:(/^t/i.test(p[0])?1:NaN))*1e4)/1e4; if(!isFinite(calc))return '';
   const green=r.category_id==='B01-01'&&r.attr2&&r.attr2!=='市電', st=Number(green?r.co2e_location:r.co2e_draft); if(!isFinite(st))return '';
   return Math.abs(calc-st)>0.0001?('依係數驗算 '+calc.toFixed(4)+' tCO₂e（用量×係數），跟碳排 '+st.toFixed(4)+' 不同'):''; }
+function qxPair(a,b){   /* V129-204：處置費＋運輸費；稅額記在處理列，是兩個合起來的稅額 */ const ad=(x,y)=>x==null&&y==null?null:(x||0)+(y||0), o={net:ad(a.net,b.net),vat:ad(a.vat,b.vat),unk:ad(a.unk,b.unk),st:a.st===b.st?a.st:'多種'}; o.gro=o.net!=null?(o.vat!=null?Math.round((o.net+o.vat)*100)/100:null):ad(a.gro,b.gro); return o; }
 function qxFeeI(r){   /* V129-193：一個項目的費用；營運廢棄物併成一列＝處置費＋運輸費（幣別一樣才加）。dn＝只寫在明細備註的那一句（有數字，不進彙總備註的計數） */
   if(!r._pair)return qxFee(r);
   const a=qxFee(r._pair[0]), b=qxFee(r._pair[1]); if(!a&&!b)return null;
   const m2=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  if(a&&b){ if(a.code===b.code&&a.curTxt===b.curTxt)return Object.assign({},a,{amt:a.amt+b.amt,notes:[...new Set(a.notes.concat(b.notes))],dn:'金額＝處置費 '+m2(a.amt)+'＋運輸費 '+m2(b.amt)});
+  if(a&&b){ if(a.code===b.code&&a.curTxt===b.curTxt)return Object.assign({},a,qxPair(a,b),{amt:a.amt+b.amt,notes:[...new Set(a.notes.concat(b.notes))],dn:'金額＝處置費 '+m2(a.amt)+'＋運輸費 '+m2(b.amt)});
     return Object.assign({},a,{dn:'金額只算處置費；運輸費 '+m2(b.amt)+' '+(b.curTxt||'')+' 幣別不同沒加進來'}); }
   if(a)return Object.assign({},a,{dn:'金額只有處置費'});
   return Object.assign({},b,{dn:'金額只有運輸費'}); }
@@ -18689,25 +18774,26 @@ function qxRows(st){
     return {site:qxSite(r.site_id),year:r.data_year,m:r.data_month?r.data_month:'年度',cat:qxCat(r.category_id),src:((typeof ncItem==='function')?ncItem(r.category_id,r.source_name):(r.source_name||''))+(r._trnTxt?' · '+r._trnTxt:''),   /* V129-191：欄名改「項目」，跟類別重複的留空（261211 使用者「改叫項目」） */eq:r.equipment_name||'',es:r.category_id==='B01-01'?(r.attr2||''):'',use:(r.extra||{})['使用設備']||'',   /* V129-191：電力來源（市電／太陽能／綠電）、使用設備（使用者 261210「加」） */
       dens:qxNumOf(e9['密度']),ton:qxNumOf(e9['公噸']),...xe,   /* V129-191：換算欄（使用者 261210「按你的建議做」＝係數帶係數庫的合成當量） */
       
-      q:r.quantity==null?null:Number(r.quantity),u:r.quantity_unit||'',amt:f?f.amt:null,cur:f?f.curTxt:'',cv:c.v,tax:f?(((r.extra||{})['稅別'])||'未查'):'',co:r.co2e_draft==null?null:Number(r.co2e_draft),   /* V129-185 稅別：批486 照收集表費用欄表頭標；有金額沒標＝未查 */
+      q:r.quantity==null?null:Number(r.quantity),u:r.quantity_unit||'',amt:f?f.amt:null,cur:f?f.curTxt:'',cv:c.v,tax:f?f.st:'',net:f?f.net:null,vat:f?f.vat:null,gro:f?f.gro:null,unk:f?f.unk:null,_s:qxSAdd(qxS0(),f),   /* V129-204 */co:r.co2e_draft==null?null:Number(r.co2e_draft),   /* V129-185 稅別：批486 照收集表費用欄表頭標；有金額沒標＝未查 */
       noAmt:(!f&&q!==0&&feeCat.has(r.category_id))?1:0,ast:ast,pend:(!f&&e9['沒有金額原因']==='單據還沒拿到，之後補')?1:0,nb:notes.concat(ast?[ast]:[]).join('；'),mb:mb?1:0,note:dn.concat(notes).concat(mb?[mb]:[]).concat(vx?[vx]:[]).join('；'),tco:r._pair?(Number(r._pair[1].co2e_draft)||0):null,tkm:r._pair?(Number(r._pair[1].quantity)||0):null}; });
   if(st.md==='det')return det;
   const G=new Map();
   det.forEach(x=>{ const k=[st.by.site?x.site:'',st.by.year?x.year:'',st.by.cat?x.cat:'',x.u].join('\u0001'); let g=G.get(k);
-    if(!g){ g={site:st.by.site?x.site:'（全部廠區）',year:st.by.year?x.year:'（全部年度）',cat:st.by.cat?x.cat:'（全部類別）',u:x.u,n:0,q:0,amtBy:new Map(),taxBy:new Map(),cv:null,co:0,noAmt:0,pend:0,notes:new Map(),tn:0,tco:0,tkm:0}; G.set(k,g); }
+    if(!g){ g={site:st.by.site?x.site:'（全部廠區）',year:st.by.year?x.year:'（全部年度）',cat:st.by.cat?x.cat:'（全部類別）',u:x.u,n:0,q:0,amtBy:new Map(),taxBy:new Map(),cv:null,s4:qxS0(),co:0,noAmt:0,pend:0,notes:new Map(),tn:0,tco:0,tkm:0}; G.set(k,g); }
     if(x.tco!=null){ g.tn++; g.tco+=x.tco; g.tkm+=x.tkm; }   /* V129-193：營運廢棄物其中的運輸 */
     g.n++; g.q+=x.q||0; g.co+=x.co||0; g.noAmt+=x.noAmt; g.pend+=x.pend||0;
-    if(x.amt!=null){ g.amtBy.set(x.cur,(g.amtBy.get(x.cur)||0)+x.amt); g.taxBy.set(x.tax,(g.taxBy.get(x.tax)||0)+1); if(x.cv!=null)g.cv=(g.cv||0)+x.cv; }
+    if(x.amt!=null){ g.amtBy.set(x.cur,(g.amtBy.get(x.cur)||0)+x.amt); g.taxBy.set(x.tax,(g.taxBy.get(x.tax)||0)+1); if(x.cv!=null)g.cv=(g.cv||0)+x.cv; qxSMerge(g.s4,x._s); }
     if(x.nb)x.nb.split('；').forEach(t=>g.notes.set(t,(g.notes.get(t)||0)+1)); if(x.mb){ const t='有金額備註（推算或特殊情況，看明細備註欄）'; g.notes.set(t,(g.notes.get(t)||0)+1); } });
   return [...G.values()].map(g=>{ const ns=[...g.notes].map(([t,n])=>n+' 筆'+t); let amt=null, cur='';
     if(g.tn)ns.push('其中運輸碳排 '+g.tco.toFixed(4)+'（'+g.tn+' 筆有運輸，共 '+g.tkm.toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4})+' 延噸公里）');
     if(g.amtBy.size===1){ [[cur,amt]]=[...g.amtBy]; } else if(g.amtBy.size>1){ cur='多種幣別'; ns.unshift('原幣金額：'+[...g.amtBy].map(([c,a])=>(c||'幣別不明')+' '+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})).join('、')); }
-    let tax=''; if(g.taxBy.size===1){ tax=[...g.taxBy.keys()][0]; } else if(g.taxBy.size>1){ tax='多種稅別'; ns.unshift('稅別不同的金額加在一起：'+[...g.taxBy].map(([t,n])=>t+' '+n+' 筆').join('、')); }
-    return {site:g.site,year:g.year,cat:g.cat,n:g.n,q:g.q,u:g.u,amt:amt,cur:cur,cv:g.cv,tax:tax,noAmt:g.noAmt,pend:g.pend,co:g.co,mb:(g.notes.get('有金額備註（推算或特殊情況，看明細備註欄）')||0),note:ns.join('；')}; }); }   /* V129-188：mb＝這一組有幾筆金額備註，給合計列加總 */
+    const o4=g.amtBy.size===1?qxSOut(g.s4):{net:null,vat:null,gro:null,unk:null}; if(g.amtBy.size===1)qxSNote(g.s4).forEach(t=>ns.push(t));   /* V129-204 */
+    let tax=''; if(g.taxBy.size===1){ tax=[...g.taxBy.keys()][0]; } else if(g.taxBy.size>1){ tax='多種'; ns.unshift('換算金額裡混了：'+[...g.taxBy].map(([t,n])=>t+' '+n+' 筆').join('、')); }
+    return {site:g.site,year:g.year,cat:g.cat,n:g.n,q:g.q,u:g.u,amt:amt,...o4,_s:g.s4,cur:cur,cv:g.cv,tax:tax,noAmt:g.noAmt,pend:g.pend,co:g.co,mb:(g.notes.get('有金額備註（推算或特殊情況，看明細備註欄）')||0),note:ns.join('；')}; }); }   /* V129-188：mb＝這一組有幾筆金額備註，給合計列加總 */
 function qxTotal(st,rows){   /* 彙總合計列：單位、幣別都只有一種才加用量、原幣金額 */
   const us=new Set(rows.map(r=>r.u)), cs=new Set(rows.filter(r=>r.amt!=null).map(r=>r.cur));
-  const t={site:'合計',year:'',cat:'',n:0,q:us.size===1?0:null,u:us.size===1?[...us][0]:'',amt:cs.size===1?0:null,cur:cs.size===1?[...cs][0]:'',cv:null,noAmt:0,co:0,note:(us.size>1?'單位不只一種，用量不加合計':'')+((cs.size>1)?((us.size>1?'；':'')+'幣別不只一種，原幣金額不加合計'):'')};
-  const ts=new Set(rows.map(r=>r.tax).filter(x=>x)); t.tax=ts.size===1?[...ts][0]:(ts.size>1?'多種稅別':''); if(ts.size>1)t.note=(t.note?t.note+'；':'')+'稅別不只一種';
+  const t={site:'合計',year:'',cat:'',n:0,q:us.size===1?0:null,u:us.size===1?[...us][0]:'',amt:cs.size===1?0:null,cur:cs.size===1?[...cs][0]:'',cv:null,noAmt:0,co:0,note:(us.size>1?'單位不只一種，用量不加合計':'')+((cs.size>1)?((us.size>1?'；':'')+'幣別不只一種，金額不加合計'):'')};
+  const ts=new Set(rows.map(r=>r.tax).filter(x=>x)); t.tax=ts.size===1?[...ts][0]:(ts.size>1?'多種':''); if(ts.size>1)t.note=(t.note?t.note+'；':'')+'統計用的金額不只一種'; Object.assign(t,{net:null,vat:null,gro:null,unk:null}); t._s=qxS0(); rows.forEach(r=>{ if(r._s)qxSMerge(t._s,r._s); }); if(cs.size===1&&!(cs.has('多種幣別')))Object.assign(t,qxSOut(t._s));   /* V129-204 */
   rows.forEach(r=>{ t.n+=r.n||0; if(t.q!=null)t.q+=r.q||0; if(t.amt!=null&&r.amt!=null)t.amt+=r.amt; if(r.cv!=null)t.cv=(t.cv||0)+r.cv; t.noAmt+=r.noAmt||0; t.pend=(t.pend||0)+(r.pend||0); t.co+=r.co||0; t.mb=(t.mb||0)+(r.mb||0); });   /* V129-188：金額備註筆數（明細列 0/1、彙總列是筆數） */
   return t; }
 /* V129-186（261208 使用者「照示意做」）：彙總、明細可以一起勾（同一個 Excel 放兩頁）；每個廠區後面可加一列「○○ 合計」；明細頁最後也加全部合計。
@@ -18721,7 +18807,7 @@ function qxLoad(){ let s=null; try{ s=JSON.parse(localStorage.getItem('ghg_qx_v1
     if(!s.co1)['det','sum'].forEach(m=>{ const c=d.cols[m].find(x=>x[0]==='co'); if(c)c[1]=1; }); }   /* V129-194：以前存的設定裡碳排欄「沒勾」是照舊預設帶的，不是自己取消的 → 改勾一次；存檔有 co1 記號之後就照存的 */
   return d; }
 function qxSave(){ try{ localStorage.setItem('ghg_qx_v1',JSON.stringify({pg:QX.pg,sub:QX.sub,cur:QX.cur,by:QX.by,cols:QX.cols,co1:1})); }catch(e){} }
-const QX_HBR={cv:1,amt:'原幣金額',noAmt:'有用量沒填',co:'碳排放量',dens:'密度',ef:'係數'};
+const QX_HBR={cv:1,net:'未稅金額',vat:'稅額',gro:'含稅金額',unk:'沒標稅別',noAmt:'有用量沒填',co:'碳排放量',dens:'密度',ef:'係數'};
 const QX_PG=[['sum','彙總'],['det','明細'],['comp','組成']];
 const QX_LABK=new Set(['site','year','m','cat','src','eq','part']);   /* 合計列這幾欄留空，只在第一個文字欄寫「○○ 合計」 */
 function qxLabH(k,m){ const t=qxEsc(qxLab(k,m)); if(k==='cv')return t.replace('（','<br>（'); const b=QX_HBR[k]; return (typeof b==='string'&&t.indexOf(b)===0&&t.length>b.length)?b+'<br>'+t.slice(b.length).trim():t; }
@@ -18785,11 +18871,11 @@ function qxRender(){ const b=document.getElementById('qx_body'); if(!b||!QX)retu
   let h='<div class="qxrow"><div class="qxbox"><b>匯出方式（可以都勾）</b>'+cb(QX.pg.sum,"qxSet('pg','sum')",'彙總（加總好）')+cb(QX.pg.det,"qxSet('pg','det')",'明細（一個項目一列）')+cb(QX.pg.comp,"qxSet('pg','comp')",'組成（每個組成一列）')+'<div class="fmini">勾幾個＝同一個 Excel 放幾頁。組成＝碳排由哪幾項加起來：營運廢棄物的處理／運輸、燃料各氣體、通勤與差旅的上游／下游</div></div>'
     +'<div class="qxbox" style="'+(QX.pg.sum?'':'opacity:.4')+'"><b>彙總依</b>'+[['site','廠區'],['year','年度'],['cat','類別']].map(([k,l])=>cb(QX.by[k],"qxSet('by','"+k+"')",l,!QX.pg.sum)).join('')+'<div class="fmini">單位不同的一定分開列</div></div>'
     +'<div class="qxbox"><b>合計列</b>'+cb(QX.sub,"qxSet('sub')",'每個廠區後面加一列廠區合計')+'<div class="fmini">'+(QX.sub&&QX.pg.sum&&!QX.by.site?'彙總沒依廠區，彙總頁不加廠區合計；':'')+'最後一列全部合計照舊</div></div>'
-    +'<div class="qxbox"><b>換算幣別（兩頁共用）</b>'+rd('cur','USD','美金（預設）',QX.cur==='USD')+rd('cur','TWD','台幣',QX.cur==='TWD')+'<div class="fmini">原幣金額照列；換算用系統匯率庫當年匯率</div></div></div>';
+    +'<div class="qxbox"><b>換算幣別（兩頁共用）</b>'+rd('cur','USD','美金（預設）',QX.cur==='USD')+rd('cur','TWD','台幣',QX.cur==='TWD')+'<div class="fmini">原幣照列；換算用系統匯率庫當年匯率</div></div></div>';
   const colBox=m=>{ const cols=QX.cols[m]; return '<div class="qxbox" style="flex:none'+(QX.pg[m]?'':';opacity:.4')+'"><b>'+(m==='sum'?'彙總':'明細')+'頁的欄位與順序</b><table class="qxcols">'
     +cols.map((c,i)=>'<tr><td class="n">'+(i+1)+'</td><td><label><input type="checkbox" '+(c[1]?'checked':'')+' onchange="qxCol(\''+m+'\','+i+',this.checked)"> '+qxEsc(qxLab(c[0],m))+'</label></td><td><button class="qxmv" '+(i?'':'disabled')+' onclick="qxMv(\''+m+'\','+i+',-1)" title="往前">▲</button> <button class="qxmv" '+(i<cols.length-1?'':'disabled')+' onclick="qxMv(\''+m+'\','+i+',1)" title="往後">▼</button></td></tr>').join('')+'</table></div>'; };
   h+='<div class="qxrow">'+colBox('sum')+colBox('det')
-    +'<div class="fmini" style="flex:1;min-width:240px;line-height:1.8">・廠區合計列：單位一樣才加用量（例：汽油、柴油都是公升，會加在一起）；幣別一樣才加原幣金額；換算金額、碳排、筆數一定加；稅別不只一種寫「多種稅別」。Excel 裡合計列沒有底色，廠區欄寫「○○ 合計」分辨。<br>・費用：原幣金額照列；收集表沒寫幣別的照廠區國家預設，備註標出。<br>・「有用量沒填金額筆數」：用量是 0 的月份（本來就沒有費用）不算。<br>・不同幣別、不同單位不加在一起；合計列只加得起來的欄。<br>・不是取自「原幣金額」的費用（例：支出費用、帳面金額），備註寫出處。<br>・稅別：照收集表費用欄表頭（未稅／含稅／表頭沒寫）；「未查」＝這筆金額還沒對過收集表。<br>・勾選要的欄；▲▼ 換順序；彙總、明細各記一套（這台電腦的瀏覽器）。</div></div>';
+    +'<div class="fmini" style="flex:1;min-width:240px;line-height:1.8">・廠區合計列：單位一樣才加用量（例：汽油、柴油都是公升，會加在一起）；幣別一樣才加金額；有的筆沒有稅額時，稅額與含稅金額不加；換算金額、碳排、筆數一定加。Excel 裡合計列沒有底色，廠區欄寫「○○ 合計」分辨。<br>・費用：原幣照列；收集表沒寫幣別的照廠區國家預設，備註標出。<br>・「有用量沒填金額筆數」：用量是 0 的月份（本來就沒有費用）不算。<br>・不同幣別、不同單位不加在一起；合計列只加得起來的欄。<br>・不是取自「原幣金額」的費用（例：支出費用、帳面金額），備註寫出處。<br>・金額：照單據分未稅、稅額、含稅；單據或收集表沒寫含不含稅的放「沒標稅別」，不猜。<br>・統計用：這一筆拿哪個數換算（有未稅用未稅；只有含稅用含稅；沒標的照原數）。<br>・勾選要的欄；▲▼ 換順序；彙總、明細各記一套（這台電腦的瀏覽器）。</div></div>';
   const pv=QX_PG.filter(([m])=>QX.pg[m]).map(([m])=>qxPrev(m)).join('');
   h+=pv||'<div class="fmini" style="color:#a33">至少勾一種匯出方式</div>';
   b.innerHTML=h; }
@@ -18812,9 +18898,9 @@ window.qxGo=async function(){ if(window._qxBusy||!QX)return; const msg=t=>{ cons
     const fx=[]; cy.forEach(y=>{ Object.keys(QX_CUR).forEach(c=>{ const x=Y[y]&&Y[y][c]; if(x&&Number(x.to_usd)>0)fx.push([y,QX_CUR[c]+'（'+c+'）',Number(x.to_usd),x.rate_type||'',x.rate_src_disp!=null?String(x.rate_src_disp):'']); }); });
     const how=pages.map(p=>p.m==='sum'?'彙總（依 '+[['site','廠區'],['year','年度'],['cat','類別']].filter(x=>QX.by[x[0]]).map(x=>x[1]).concat(['單位']).join('、')+'）':(p.m==='comp'?'組成（每個組成一列）':'明細（一個項目一列）')).join('；');
     const info=[['GHG 查詢匯出'],['匯出時間',(typeof ghgTm==='function')?ghgTm(new Date().toISOString()):new Date().toLocaleString()],['範圍',qxScope()],['匯出方式',how],['換算幣別',QX.cur==='USD'?'美金':'台幣'],
-      ['廠區合計',QX.sub?'有：每個廠區後面一列「○○ 合計」'+(QX.pg.sum&&!QX.by.site?'（彙總沒依廠區，彙總頁不加）':''):'沒有'],['合計列怎麼加','廠區合計、最後的合計：單位一樣才加用量；幣別一樣才加原幣金額；換算金額、碳排、筆數一定加；稅別不只一種寫「多種稅別」'],
+      ['廠區合計',QX.sub?'有：每個廠區後面一列「○○ 合計」'+(QX.pg.sum&&!QX.by.site?'（彙總沒依廠區，彙總頁不加）':''):'沒有'],['合計列怎麼加','廠區合計、最後的合計：單位一樣才加用量；幣別一樣才加金額；有的筆沒有稅額時，稅額與含稅金額不加（加了會少算），備註寫幾筆；換算金額、碳排、筆數一定加；統計用不只一種寫「多種」'],
       ['費用怎麼取','依序取第一個有數字的：原幣金額＋幣別 → 費用(未稅)(美金) → 應繳金額 → 支出費用 → 收集表費用(含稅) → 帳面金額 → 票價 → 發票金額；不是原幣金額的在備註寫出處'],['沒寫幣別','照廠區國家預設（中國＝人民幣、台灣＝台幣、泰國＝泰銖、越南＝越南盾、馬來西亞＝馬幣、新加坡＝新幣、美國＝美金），備註標出'],
-      ['金額備註','有些金額是推算或有特殊情況（例：跨年帳單照用量比例攤、只有含稅就 ÷1.13 反推未稅、自家油桶照全年買油加權平均單價算；261208 批489、批490）：明細備註欄帶出資料庫的「金額備註」，彙總備註寫幾筆有；廠區合計、最後的合計列也寫幾筆有'],['稅別','照收集表費用欄的表頭標（261208 批486）：未稅、含稅、表頭沒寫（收集表表頭沒寫未稅或含稅）；未查＝這筆金額的稅別還沒對過收集表；彙總時一組裡稅別不只一種寫「多種稅別」，備註列各幾筆'],['金額狀態','（V129-189，2026 起）登錄頁按「沒有金額」選的原因：推估量或自家油桶領用沒有帳單／費用含在另一筆／費用跟別的項目開在同一張單分不出來／單據還沒拿到之後補／其他；明細「金額狀態」欄寫原因與說明，彙總備註寫各原因幾筆'],['單據待補筆數','（V129-189）選「單據還沒拿到，之後補」的筆數：還欠著、之後要補金額的；其他原因是本來就不會有帳單'],['換算','原幣 × 當年匯率（1 原幣＝? 美金）＝美金；台幣＝美金 ÷ 台幣的匯率。匯率＝系統匯率庫當年主值（集團統一版 > 主流年版 > 定義值）'],['有用量沒填金額筆數','用量不是 0、卻沒有任何金額欄的筆數；用量 0 的月份不算；只算有費用欄的類別（同一類別在這次匯出範圍裡至少一筆有金額）'],['一個項目一列','（V129-193）明細頁一個項目一列、碳排寫最終數字：營運廢棄物一筆清運在系統裡存「處理」「運輸」兩列，匯出併成一列——活動量＝重量（公噸）、係數＝處理係數、碳排＝處理＋運輸、金額＝處置費＋運輸費（幣別一樣才加），備註寫各是多少。彙總頁營運廢棄物因此每個廠每年一列（筆數＝清運筆數），備註寫其中運輸碳排'],['組成頁','（V129-193，要勾才有）有組成的項目每個組成一列：營運廢棄物＝處理／運輸；天然氣、柴油、液化石油氣、汽油＝各氣體；員工通勤、商務旅行＝上游／下游（有記的列）；投資持股比例法＝對方範疇一／二。每個項目的各列加起來＝明細頁那一列的碳排。只有「活動量 × 一個係數」的類別沒有組成，不列在這一頁'],['只讀','不改任何資料'],[],['年度','幣別','1 原幣＝? 美金','匯率種類','原始寫法']].concat(fx);
+      ['金額備註','有些金額是推算或有特殊情況（例：跨年帳單照用量比例攤、只有含稅就 ÷1.13 反推未稅、自家油桶照全年買油加權平均單價算；261208 批489、批490）：明細備註欄帶出資料庫的「金額備註」，彙總備註寫幾筆有；廠區合計、最後的合計列也寫幾筆有'],['未稅、稅額、含稅','（V129-204）照單據分三欄；單據沒有稅額、或拆不出未稅的，缺的那一欄空白'],['沒標稅別','單據或收集表沒寫含不含稅、或還沒對過的金額，獨立一欄，不當成未稅也不當成含稅'],['統計用','這一筆換算金額用的是哪個數：有未稅用未稅；只有含稅用含稅；都沒標就照原數。彙總時一組裡不只一種寫「多種」，備註列各幾筆'],['金額狀態','（V129-189，2026 起）登錄頁按「沒有金額」選的原因：推估量或自家油桶領用沒有帳單／費用含在另一筆／費用跟別的項目開在同一張單分不出來／單據還沒拿到之後補／其他；明細「金額狀態」欄寫原因與說明，彙總備註寫各原因幾筆'],['單據待補筆數','（V129-189）選「單據還沒拿到，之後補」的筆數：還欠著、之後要補金額的；其他原因是本來就不會有帳單'],['換算','原幣 × 當年匯率（1 原幣＝? 美金）＝美金；台幣＝美金 ÷ 台幣的匯率。匯率＝系統匯率庫當年主值（集團統一版 > 主流年版 > 定義值）'],['有用量沒填金額筆數','用量不是 0、卻沒有任何金額欄的筆數；用量 0 的月份不算；只算有費用欄的類別（同一類別在這次匯出範圍裡至少一筆有金額）'],['一個項目一列','（V129-193）明細頁一個項目一列、碳排寫最終數字：營運廢棄物一筆清運在系統裡存「處理」「運輸」兩列，匯出併成一列——活動量＝重量（公噸）、係數＝處理係數、碳排＝處理＋運輸、金額＝處置費＋運輸費（幣別一樣才加），備註寫各是多少。彙總頁營運廢棄物因此每個廠每年一列（筆數＝清運筆數），備註寫其中運輸碳排'],['組成頁','（V129-193，要勾才有）有組成的項目每個組成一列：營運廢棄物＝處理／運輸；天然氣、柴油、液化石油氣、汽油＝各氣體；員工通勤、商務旅行＝上游／下游（有記的列）；投資持股比例法＝對方範疇一／二。每個項目的各列加起來＝明細頁那一列的碳排。只有「活動量 × 一個係數」的類別沒有組成，不列在這一頁'],['只讀','不改任何資料'],[],['年度','幣別','1 原幣＝? 美金','匯率種類','原始寫法']].concat(fx);
     const wi=XLSX.utils.aoa_to_sheet(info); wi['!cols']=[{wch:18},{wch:60},{wch:16},{wch:14},{wch:12}];
     XLSX.utils.book_append_sheet(wb,wi,'說明');
     const ymd=(typeof ghgYmd==='function')?ghgYmd():new Date().toISOString().slice(2,10).replace(/-/g,'');
