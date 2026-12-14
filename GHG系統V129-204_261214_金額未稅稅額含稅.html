@@ -7440,7 +7440,7 @@ async function runQuery(){
   let h='';
   if(window._qKwHit) h+='<div class="msg" style="background:#fffbe6;border-left:4px solid #b7791f">🔍 關鍵字「<b>'+facEsc(window._qKwHit.kw)+'</b>」：篩選範圍 '+window._qKwHit.before+' 筆中命中 <b>'+window._qKwHit.after+'</b> 筆（範疇卡片＝命中筆加總）</div>';
   const SL=AM&&box.clientWidth<1540;   /* V129-204：金額欄多了三欄；畫面放不下時收起「氣體、係數 EF」兩欄（不勾金額欄就看得到），不讓「項目」被擠掉 */
-  const qW=SL?[114,50,78,132,0,56,98,84,98,98,58,110,74,190,100]:(AM?[120,50,78,132,0,56,104,88,104,104,56,112,70,190,96]:[120,50,78,132,0,56,112,70,190,96]);
+  const qW=SL?[114,50,78,132,0,56,98,84,98,98,58,122,74,190,100]:(AM?[120,50,78,132,0,56,104,88,104,104,56,112,70,190,96]:[120,50,78,132,0,56,112,70,190,96]);
   h+='<table class="qfixed'+(SL?' qslim':'')+'" style="font-size:13px;table-layout:fixed;width:100%'+(SL?';min-width:1220px':(AM?';min-width:1500px':''))+'"><colgroup>'+qW.map(w=>'<col'+(w?' style="width:'+w+'px"':'')+'>').join('')+'</colgroup><thead><tr><th style="text-align:left">廠區</th><th style="text-align:left">年</th><th style="text-align:left">月</th><th style="text-align:left">類別</th><th style="text-align:left">項目</th><th style="text-align:left">氣體</th>'+(AM?'<th>未稅金額</th><th>稅額</th><th>含稅金額</th><th>沒標稅別</th><th style="text-align:left">幣別</th>':'')+'<th>活動量</th><th style="text-align:left">單位</th><th>係數 EF</th><th>碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th></tr></thead><tbody>';
   const q2=v=>(v==null||v==='')?'':Number(v).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4});   // V65-16:ESG Randy 8/25 定案 活動量4位
   // V32:係數欄——優先用結構化欄 ef_value/ef_unit(tooltip=係數來源);無結構化才 fallback V27-3 換算字串解析
@@ -8721,9 +8721,9 @@ function feeWhy(r,canEdit,sub){ const e=r.extra||{}, a=amtGet(e), L=[], t=(x,c)=
   if(canEdit&&(!sub||L.length))L.push(feeLink(r));
   return L.join(''); }
 function feeSumTds(rs,wide){   /* 小計、合計：四格。有的列沒有稅額時，稅額與含稅不加（加了會少算），說明寫幾筆 */
-  const S={n:0,x:0,g:0,u:0}, c={n:0,x:0,g:0,u:0}; (rs||[]).forEach(r=>{ const y=amtYr(r.extra||{}); ['n','x','u'].forEach(k=>{ if(y[k]!=null){ S[k]+=y[k]; c[k]++; } }); if(y.g!=null){ S.g+=y.g; c.g++; } });
-  const all=c.n>0&&c.x===c.n, gOk=c.g>0&&c.g===c.n+(c.g-c.x)&&c.x===c.n&&!c.u, only=c.g-c.x, N=[];
-  if(c.n&&only>0)N.push('其中 '+only+' 筆只有含稅，沒加進未稅'); if(c.x&&c.x<c.n)N.push((c.n-c.x)+' 筆沒有稅額，稅額、含稅不加'); if(c.u)N.push('沒標稅別 '+c.u+' 筆，合計 '+nf(S.u,2));
+  const S={n:0,x:0,g:0,u:0,o:0}, c={n:0,x:0,g:0,u:0}; (rs||[]).forEach(r=>{ const y=amtYr(r.extra||{}); ['n','x','u'].forEach(k=>{ if(y[k]!=null){ S[k]+=y[k]; c[k]++; } }); if(y.g!=null){ S.g+=y.g; c.g++; if(y.n==null)S.o+=y.g; } });
+  const all=c.n>0&&c.x===c.n, gOk=c.g>0&&c.x===c.n, only=c.g-c.x, N=[];
+  if(c.n&&only>0)N.push('其中 '+only+' 筆只有含稅（'+nf(S.o,2)+'），沒加進未稅'); if(c.x&&c.x<c.n)N.push((c.n-c.x)+' 筆沒有稅額，稅額、含稅不加'); if(c.u)N.push('沒標稅別 '+c.u+' 筆，合計 '+nf(S.u,2));
   return '<td>'+(c.n?nf(S.n,2):'')+'</td><td>'+(all?nf(S.x,2):'')+'</td><td>'+(gOk?nf(S.g,2):'')+'</td>'+(wide===2?N.join('；'):wide?'':'<td class="tl" style="white-space:normal;font-weight:400"><span class="fmini">'+N.join('；')+'</span></td>'); }
 function feeSumSub(rs,NC){ const t=feeSumTds(rs,2).split('</td>').pop(); return t?'<tr class="feesub"><td class="tl" colspan="'+NC+'" style="text-align:left;white-space:normal;padding:2px 10px 5px 72px;background:#fbfdfc"><span class="fmini">金額說明　'+t+'</span></td></tr>':''; }
 function feeHdr(R,whole,wide){ const cu=R?R.cur:'', sm=t=>'<br><span class="fmini" style="font-weight:400">'+t+'</span>'; const w=' style="min-width:7.8em"'; return '<th'+w+'>未稅金額'+REQM()+sm((whole?'整張帳單 ':'')+cu)+'</th><th style="min-width:'+(wide?'6em':'7.8em')+'">稅額'+sm('免稅填 0')+'</th><th'+w+'>含稅金額'+sm('系統加')+'</th>'+(wide?'':'<th class="tl">金額說明</th>'); }
@@ -18711,12 +18711,12 @@ function qxSplit(f,k,e){ const t=String(e['稅別']||''), a=f.amt, x=qxNumOf(e['
   f.net=f.vat=f.gro=f.unk=null; if(kind==='n'){ f.net=a; if(t==='未稅'&&(k==='原幣金額'||k==='支出費用')&&x!=null){ f.vat=x; f.gro=Math.round((a+x)*100)/100; } } else if(kind==='g')f.gro=a; else if(kind==='u')f.unk=a;
   f.st={n:'未稅',g:'含稅',u:'沒標稅別','0':'不適用'}[kind]; if(kind==='u'&&t==='表頭沒寫')f.notes=f.notes.concat(['收集表或佐證的表頭沒寫含不含稅']); if(kind==='g'&&e['金額不齊原因'])f.notes=f.notes.concat([String(e['金額不齊原因'])]); return f; }
 const QX_M4=['net','vat','gro','unk'];
-function qxS0(){ return {net:0,vat:0,gro:0,cn:0,cv:0,cg:0,unk:0,cu:0}; }
-function qxSAdd(s,f){ if(!f)return s; if(f.net!=null){ s.net+=f.net; s.cn++; if(f.vat!=null){ s.vat+=f.vat; s.cv++; } } if(f.gro!=null){ s.gro+=f.gro; s.cg++; } if(f.unk!=null){ s.unk+=f.unk; s.cu++; } return s; }
+function qxS0(){ return {net:0,vat:0,gro:0,cn:0,cv:0,cg:0,unk:0,cu:0,go:0}; }   /* go＝只有含稅的金額 */
+function qxSAdd(s,f){ if(!f)return s; if(f.net!=null){ s.net+=f.net; s.cn++; if(f.vat!=null){ s.vat+=f.vat; s.cv++; } } if(f.gro!=null){ s.gro+=f.gro; s.cg++; if(f.net==null)s.go+=f.gro; } if(f.unk!=null){ s.unk+=f.unk; s.cu++; } return s; }
 function qxSMerge(a,b){ Object.keys(a).forEach(k=>a[k]+=b[k]||0); return a; }
-function qxSOut(s){   /* 合計：每一筆都有才加。有的筆沒有稅額時，稅額、含稅不加（加了會少算） */
-  const full=s.cv===s.cn&&!s.cu; return {net:s.cn?s.net:null,vat:(s.cn&&s.cv===s.cn)?s.vat:null,gro:(s.cg&&full)?s.gro:null,unk:s.cu?s.unk:null}; }
-function qxSNote(s){ const only=s.cg-s.cv, L=[]; if(s.cn&&only>0)L.push(only+' 筆只有含稅，沒加進未稅金額'); if(s.cv&&s.cv<s.cn)L.push((s.cn-s.cv)+' 筆沒有稅額，稅額與含稅金額不加'); return L; }
+function qxSOut(s){   /* 合計：每一筆都有才加。有的筆沒有稅額時，稅額、含稅不加（加了會少算）；沒標稅別的自己一欄，不影響別欄 */
+  const full=s.cv===s.cn; return {net:s.cn?s.net:null,vat:(s.cn&&s.cv===s.cn)?s.vat:null,gro:(s.cg&&full)?s.gro:null,unk:s.cu?s.unk:null}; }
+function qxSNote(s){ const only=s.cg-s.cv, L=[]; if(s.cn&&only>0)L.push(only+' 筆只有含稅（'+s.go.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'），沒加進未稅金額'); if(s.cv&&s.cv<s.cn)L.push((s.cn-s.cv)+' 筆沒有稅額，稅額與含稅金額不加'); return L; }
 function qxFee(r){   /* 一筆的費用：依序取第一個有數字的欄；不是「原幣金額」的在備註寫出處 */
   const e=r.extra||{}, ct=(typeof siteCtry==='function')?siteCtry(r.site_id):'', dflt=QX_CTRY[ct]||'';
   const pick=[['原幣金額',e['原幣金額'],e['幣別']!=null?e['幣別']:e['幣別(收集表)']],['費用(未稅)(美金)',e['費用(未稅)(美金)'],'USD'],['應繳金額',e['應繳金額'],e['幣別']],['支出費用',e['支出費用'],e['幣別']],['收集表費用(含稅)',e['收集表費用(含稅)'],e['幣別']!=null?e['幣別']:e['幣別(收集表)']],['帳面金額',e['帳面金額'],e['帳面幣別']],['票價',e['票價'],e['幣別']],['發票金額',e['發票金額'],e['幣別']]];
