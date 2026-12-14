@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-202</b> · 2026/12/14</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-203</b> · 2026/12/14</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -8820,10 +8820,10 @@ function eqPrevPlan(res){ const C=cfg(); if(!C||!C.elec||!res||!res.items)return
   const prev=P.grid||[]; if(!prev.length)return '';
   const pd=prev.map(p=>({p:p,d:eqDig(p)})), used=new Set(), lines=[], newOf={}; let fid=0, nFix=0;
   const num=v=>'<b>'+esc(v)+'</b>';
-  const fix=(from,to,why)=>{ const id='e'+(fid++), on=!off.has(id); nFix++; lines.push('<label style="display:block;cursor:pointer"><input type="checkbox" '+(on?'checked ':'')+'onchange="eqFixTog(\''+id+'\',this.checked)" style="vertical-align:-2px;margin:0 4px 0 0">收集表 '+num(from)+' → 改成 '+y+' 年的 '+num(to)+'（'+esc(why)+'）</label>'); return on?to:from; };
+  const fix=(from,to,why)=>{ const id='e'+(fid++); eqOffIni(res,id,from==='（沒寫）'?'':from,to); const on=!off.has(id); nFix++; lines.push('<label style="display:block;cursor:pointer"><input type="checkbox" '+(on?'checked ':'')+'onchange="eqFixTog(\''+id+'\',this.checked)" style="width:auto;display:inline-block;vertical-align:-2px;margin:0 4px 0 0">收集表 '+num(from)+' → 改成 '+y+' 年的 '+num(to)+'（'+esc(why)+'）</label>'); return on?to:from; };
   const grid=[...new Set(res.items.filter(it=>(it.es||C.attr2)==='市電').map(it=>it.eq0))];
   grid.forEach(e0=>{
-    if(!e0){ if(prev.length===1){ used.add(prev[0]); newOf[e0]=fix('（沒寫）',prev[0],'收集表沒寫電號'); } else lines.push('收集表沒寫電號；'+y+' 年有 '+prev.map(num).join('、')+'，請對電費單填'); return; }
+    if(!e0){ if(prev.length===1&&grid.indexOf(prev[0])<0){ used.add(prev[0]); newOf[e0]=fix('（沒寫）',prev[0],'收集表沒寫電號'); } else lines.push('收集表沒寫電號；'+y+' 年有 '+prev.map(num).join('、')+'，請對電費單填'); return; }
     newOf[e0]=eqSplit(e0).map(n=>{ if(prev.indexOf(n)>=0){ used.add(n); return n; }
       const d=eqDig(n);
       if(d){ const same=pd.filter(x=>x.d===d); if(same.length===1){ used.add(same[0].p); return fix(n,same[0].p,'寫法跟去年不同'); }
@@ -8835,9 +8835,74 @@ function eqPrevPlan(res){ const C=cfg(); if(!C||!C.elec||!res||!res.items)return
   if(!lines.length)return '';
   return box('<b>★電號跟去年（系統 '+y+' 年）對照</b>'+lines.map(x=>'<div>'+x+'</div>').join('')+(nFix?'<div style="opacity:.85">打勾＝帶入時照去年的寫法；不要改就把勾拿掉。</div>':''));
 }
+/* V129-203：畫面上已經有收集表原寫法那一塊（之前取消勾選存過、或手動填的），改名會多出第二塊、重複算 → 這一條預設不打勾 */
+function eqOffIni(res,id,from,to){ const s=res._eqSeen||(res._eqSeen=new Set()); if(s.has(id))return; s.add(id); const has=n=>blocks().some(b=>elecBase(b.name==='（未填設備）'?'':b.name)===n&&b.rows.some(r=>!F.retire[r.record_id]&&(+r.quantity||0)!==0)); if(has(from)&&!has(to))(res._eqOff||(res._eqOff=new Set())).add(id); }
+/* V129-203：匯入收集表時自來水水號跟去年對照（使用者 261214「匯入收集表時，水號等欄位也跟去年對照」；規則同電號 V129-191 甲案）。
+   收集表沒有水號時程式會拿地點當名稱，所以「地點」＝沒寫水號。兩個水號不會改成同一個（改了會併成一塊、帳單重複）。 */
+const wIsNo=s=>(String(s||'').match(/\d/g)||[]).length>=4&&!/[一-鿿]/.test(String(s||''));   /* 跟 readWaterBlocks 判斷水號同一條 */
+function wPrevList(rows){ const L=[]; (rows||[]).forEach(r=>{ if(isVoid(r))return; const n=String(r.equipment_name||'').trim(); if(n&&n!=='自來水'&&L.indexOf(n)<0)L.push(n); }); return L; }
+function wPrevPlan(res){ const C=cfg(); if(!C||!C.water||!res||!res.items)return '';
+  res.items.forEach(it=>{ if(it.eq0===undefined){ it.eq0=it.eq||''; it.loc0=it.loc||''; } it.eq=it.eq0; it.loc=it.loc0; });
+  if(wDecl(F.year))return '';
+  const off=res._eqOff||(res._eqOff=new Set()), P=F.pvPrev, y=entryPrevY(F.year);
+  const box=t=>'<div style="font-size:12px;background:#fff3cd;color:#856404;padding:4px 8px;border-radius:6px;margin-bottom:6px;white-space:normal">'+t+'</div>';
+  if(!P||P.site!==F.site||P.y!==y)return box('★沒有讀到 '+y+' 年的水號，這次水號沒有跟去年對照。');
+  if(P.err)return box('★讀不到 '+y+' 年的水號（'+esc(P.err)+'），這次水號沒有跟去年對照。');
+  const prev=P.wat||[]; if(!prev.length)return '';
+  const num=v=>'<b>'+esc(v)+'</b>', lines=[], used=new Set(), newOf={}; let fid=0, nFix=0;
+  const grid=[...new Set(res.items.map(it=>it.eq0))], one=prev.length===1&&grid.length===1;
+  const taken=new Set(grid.filter(g=>prev.indexOf(g)>=0)); taken.forEach(g=>used.add(g)); blocks().forEach(b=>used.add(b.name));   /* 同一廠分兩份檔匯入：畫面上已經有的不算「今年沒有」 */
+  const pd=prev.filter(wIsNo).map(p=>({p:p,d:eqDig(p)}));
+  const fix=(from,to,why,e0)=>{ const id='w'+(fid++); eqOffIni(res,id,e0,to); const on=!off.has(id); nFix++; used.add(to); taken.add(to); lines.push('<label style="display:block;cursor:pointer"><input type="checkbox" '+(on?'checked ':'')+'onchange="eqFixTog(\''+id+'\',this.checked)" style="width:auto;display:inline-block;vertical-align:-2px;margin:0 4px 0 0">收集表 '+num(from)+' → 改成 '+y+' 年的 '+num(to)+'（'+esc(why)+'）</label>'); return on?to:null; };
+  grid.forEach(e0=>{ if(prev.indexOf(e0)>=0)return; let to=null;
+    if(!wIsNo(e0)){
+      if(one&&wIsNo(prev[0]))to=fix(e0||'（沒寫）',prev[0],e0?'收集表只寫地點，沒寫水號':'收集表沒寫水號',e0);
+      else if(one&&!e0)to=fix('（沒寫）',prev[0],'收集表沒寫水號和地點',e0);
+      else if(one){ used.add(prev[0]); lines.push('收集表寫「'+esc(e0)+'」、'+y+' 年寫「'+esc(prev[0])+'」，兩年都沒有水號：是同一個水表嗎？請對水費單'); }
+      else { if(!e0)prev.forEach(p=>used.add(p)); lines.push(e0?('收集表寫「'+esc(e0)+'」：'+y+' 年沒有這樣寫，是新水表或換了寫法嗎？請對水費單'):('收集表沒寫水號；'+y+' 年有 '+prev.map(num).join('、')+'，請對水費單填')); } }
+    else { const d=eqDig(e0), dup=pd.find(x=>taken.has(x.p)&&x.d===d); if(dup){ lines.push('收集表 '+num(e0)+' 跟 '+num(dup.p)+' 是同一個號碼、寫法不同，收集表分成兩塊：是同一個水表嗎？請對水費單'); return; }
+      const free=pd.filter(x=>!taken.has(x.p));
+      const same=free.filter(x=>x.d===d), suf=d.length>=6?free.filter(x=>x.d.length>d.length&&x.d.slice(-d.length)===d):[];
+      if(same.length===1)to=fix(e0,same[0].p,'寫法跟去年不同',e0);
+      else if(!same.length&&suf.length===1){ const pre=suf[0].d.slice(0,suf[0].d.length-d.length); to=fix(e0,suf[0].p,/^0+$/.test(pre)?'少開頭的 0':'只寫了後段，少「'+pre+'」',e0); }
+      else { const near=free.filter(x=>x.d.length===d.length&&[...x.d].filter((c,i)=>c!==d[i]).length===1);
+        if(near.length===1){ used.add(near[0].p); lines.push('收集表 '+num(e0)+'、'+y+' 年 '+num(near[0].p)+'，只差一個數字：是打錯還是換了水表？請對水費單'); }
+        else if(one){ used.add(prev[0]); lines.push(wIsNo(prev[0])?('收集表 '+num(e0)+'、'+y+' 年 '+num(prev[0])+'，號碼不同：換了水表嗎？請對水費單'):('收集表有水號 '+num(e0)+'；'+y+' 年只寫「'+esc(prev[0])+'」、沒有水號，照收集表帶入')); }
+        else lines.push('收集表 '+num(e0)+'：'+y+' 年沒有這個水號，是換水號或新水表嗎？請對水費單'); } }
+    if(to!=null)newOf[e0]=to; });
+  prev.filter(p=>!used.has(p)).forEach(p=>lines.push(y+' 年還有 '+num(p)+'，今年收集表沒有：停用了還是漏寫？請對水費單'));
+  res.items.forEach(it=>{ const t=newOf[it.eq0]; if(t===undefined)return; if(!it.loc0&&it.eq0&&!wIsNo(it.eq0))it.loc=it.eq0; it.eq=t; });   /* 原本寫的地點留在「地點」 */
+  if(!lines.length)return '';
+  return box('<b>★水號跟去年（系統 '+y+' 年）對照</b>'+lines.map(x=>'<div>'+x+'</div>').join('')+(nFix?'<div style="opacity:.85">打勾＝帶入時照去年的寫法；不要改就把勾拿掉。</div>':''));
+}
+/* V129-203：其他類別（汽油、柴油、天然氣、LPG、製程氣體、噴劑）的設備名稱跟去年對照（化糞池收集表沒有名稱欄，不對照）。使用者 261214「可以，照你建議做」：
+   今年沒寫、去年只有一個 → 預設帶去年的，可取消；名稱不同只提醒（程式分不出是不是同一台）。用量是 0 的不看。 */
+function eqNameList(rows){ const q={}; (rows||[]).forEach(r=>{ if(isVoid(r))return; const n=String(r.equipment_name||'').trim(); if(n)q[n]=(q[n]||0)+Math.abs(+r.quantity||0); }); return Object.keys(q).filter(n=>q[n]>0); }
+function eqNamePlan(res){ const C=cfg(); if(!C||C.elec||C.water||C.septic||!res||!res.items)return '';
+  res.items.forEach(it=>{ if(it.eq0===undefined)it.eq0=it.eq||''; it.eq=it.eq0; });
+  if(wDecl(F.year))return '';
+  const off=res._eqOff||(res._eqOff=new Set()), P=F.pvPrev, y=entryPrevY(F.year);
+  const box=t=>'<div style="font-size:12px;background:#fff3cd;color:#856404;padding:4px 8px;border-radius:6px;margin-bottom:6px;white-space:normal">'+t+'</div>';
+  if(!P||P.site!==F.site||P.y!==y)return box('★沒有讀到 '+y+' 年的設備名稱，這次沒有跟去年對照。');
+  if(P.err)return box('★讀不到 '+y+' 年的設備名稱（'+esc(P.err)+'），這次沒有跟去年對照。');
+  const prev=P.nam||[]; if(!prev.length)return '';
+  const q={}; res.items.forEach(it=>{ const n=it.eq0.trim(); q[n]=(q[n]||0)+Math.abs(+it.q||0); });
+  const grid=Object.keys(q).filter(n=>q[n]>0), seen=new Set(Object.keys(q).concat(blocks().map(b=>b.name))), lst=L=>L.map(v=>'<b>'+esc(v)+'</b>').join('、');
+  if(!grid.length)return '';
+  const gone=prev.filter(p=>!seen.has(p)), add=grid.filter(n=>n&&prev.indexOf(n)<0), blank=grid.indexOf('')>=0, lines=[]; let fix=false;
+  if(blank&&grid.length===1&&prev.length===1&&gone.length===1){ fix=true; eqOffIni(res,'n0','',prev[0]); const on=!off.has('n0');
+    lines.push('<label style="display:block;cursor:pointer"><input type="checkbox" '+(on?'checked ':'')+'onchange="eqFixTog(\'n0\',this.checked)" style="width:auto;display:inline-block;vertical-align:-2px;margin:0 4px 0 0">收集表沒寫設備名稱 → 帶 '+y+' 年的 '+lst(prev)+'</label>');
+    if(on)res.items.forEach(it=>{ if(!it.eq0.trim())it.eq=prev[0]; }); }
+  else { if(blank)lines.push('收集表有用量但沒寫設備名稱；'+y+' 年寫的是 '+lst(prev)+'，請補上');
+    if(add.length&&gone.length)lines.push('收集表寫 '+lst(add)+'；'+y+' 年寫 '+lst(gone)+'：是同一台換寫法，還是換了設備？同一台請改成去年的名稱');
+    else if(add.length)lines.push('收集表的 '+lst(add)+'，'+y+' 年沒有：是新設備嗎？');
+    else if(gone.length&&!blank)lines.push(y+' 年還有 '+lst(gone)+'，今年收集表沒有：停用了還是漏寫？'); }
+  if(!lines.length)return '';
+  return box('<b>★設備名稱跟去年（系統 '+y+' 年）對照</b>'+lines.map(x=>'<div>'+x+'</div>').join('')+(fix?'<div style="opacity:.85">打勾＝帶入時用去年的名稱；不要就把勾拿掉。</div>':''));
+}
 window.eqFixTog=function(id,on){ const r=IMP; if(!r)return; const off=r._eqOff||(r._eqOff=new Set()); if(on)off.delete(id); else off.add(id); fuelImpPreview(r,r._fname); };   /* V129-191：勾選改了就重畫預覽（表格、帶入後跟著變） */
-async function pvPrevLoad(){ F.pvPrev=null; if(!(cfg()&&cfg().elec)||wDecl(F.year))return; const site=F.site, y=entryPrevY(F.year);
-  try{ const {data,error}=await sb.from('ghg_activity_data').select('equipment_name,attr2,quantity,input_method,extra').eq('category_id',F.cat).eq('site_id',site).eq('data_year',y); if(error)throw error; F.pvPrev={site:site,y:y,m:pvPrevMap(data),grid:eqPrevGrid(data)};   /* V129-191：順便整理去年市電電號（匯入對照用） */ }
+async function pvPrevLoad(){ F.pvPrev=null; if(!cfg()||wDecl(F.year))return; const site=F.site, y=entryPrevY(F.year);
+  try{ const {data,error}=await sb.from('ghg_activity_data').select('equipment_name,attr2,quantity,input_method,extra').eq('category_id',F.cat).eq('site_id',site).eq('data_year',y); if(error)throw error; F.pvPrev={site:site,y:y,m:pvPrevMap(data),grid:eqPrevGrid(data),wat:cfg().water?wPrevList(data):null,nam:(cfg().elec||cfg().water)?null:eqNameList(data)};   /* V129-191：順便整理去年市電電號（匯入對照用） */ }
   catch(e){ F.pvPrev={site:site,y:y,err:String((e&&e.message)||e)}; } }
 function pvPrevNote(b){ const P=F.pvPrev, C=cfg(); if(!P||!C||!C.elec||P.site!==F.site||wDecl(F.year)||P.y!==entryPrevY(F.year))return '';
   const r0=b.r0||{}; if(String(r0.attr2||C.attr2||'市電')==='市電'||(r0.extra||{})['光伏種類'])return '';
@@ -9577,11 +9642,13 @@ function wLegacy(plan){ const ks=new Set(plan.map(B=>B.k||'（未填設備）'))
 function wImpPreview(res,fname){
   if(res.site&&res.site!==F.site){dlg('❌ 無法匯入','<div class="item" style="color:#a33">樣板標示廠區 '+esc(res.site)+'，目前畫面是 '+F.site+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>');return;}
   if(res.year&&res.year!==F.year&&!trialY(F.year)){dlg('❌ 無法匯入','<div class="item" style="color:#a33">樣板標示年度 '+res.year+'，目前畫面是 '+F.year+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>');return;}
+  const wNote=wPrevPlan(res); res._fname=fname;   /* V129-203：水號跟去年對照（照勾選改 it.eq，要在分塊前） */
   const plan=wImpPlan(res.items); res.plan=plan; IMP=res;
   const R=rate(); const nI=plan.reduce((a,B)=>a+B.its.length,0), S=plan.reduce((a,B)=>a+B.S,0);
   const cur={}; blocks().forEach(b=>cur[b.name]=b);
   let h='<div style="font-size:12.5px;color:#3f544a;padding:2px 0 6px">檔案：<b>'+esc(fname)+'</b>　｜　判定：<b>'+esc(res.kind)+'</b>　｜　水號 '+plan.length+' 個、帳單 '+nI+' 張、盤查年度數合計 <b>'+nf(S,4)+'</b> m³</div>'
     +(res.site?'':'<div style="font-size:12px;color:#b8860b;padding:0 0 6px">★ESG 收集表沒有廠區標記，請自行確認檔案屬於 '+F.site+' '+F.year+'</div>');
+  h+=wNote;   /* V129-203 */
   const fxBad=R?[].concat.apply([],plan.map(B=>B.its)).filter(it=>it.usd!=null&&it.c!=null&&it.usd>0&&Math.abs(it.c/R.rate-it.usd)/it.usd>0.005):[];
   if(fxBad.length)h+='<div style="font-size:12px;background:#fff3cd;color:#856404;padding:4px 8px;border-radius:6px;margin-bottom:6px">★檔案美金欄與系統匯率（'+facY(F.year)+' '+R.cur+' '+nf(R.rate,4)+'）換算差超過 0.5%：'+fxBad.length+' 張帳單。系統以匯率表為準，美金不存檔案值；頁面幣別與檔案幣別不同時也會出現——先確認檔案是不是本廠的。</div>';
   const WR=[]; plan.forEach(B=>{ const nm=B.k||'（未填設備）'; const parts=B.its.filter(it=>{ const w=it.P?wQ(it.q,wPtxt(it.P,it.m),it.pk,F.year,it.m):null; return w&&w.part; }).length; const nk=B.its.filter(it=>it.pk).length; const tags=[];
@@ -9664,7 +9731,7 @@ function fuelImpPreview(res,fname){ if(res&&res.wrongCat){ IMP=null; dlg('❌ �
   if((cfg()||{}).water)return wImpPreview(res,fname);   /* V91 */
   if(res.site&&res.site!==F.site){dlg('❌ 無法匯入','<div class="item" style="color:#a33">樣板標示廠區 '+esc(res.site)+'，目前畫面是 '+F.site+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>');return;}
   if(res.year&&res.year!==F.year&&!trialY(F.year)){dlg('❌ 無法匯入','<div class="item" style="color:#a33">樣板標示年度 '+res.year+'，目前畫面是 '+F.year+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>');return;}
-  const eqNote=eqPrevPlan(res); res._fname=fname;   /* V129-191：電號跟去年對照（照勾選改 it.eq，要在分塊前） */
+  const eqNote=eqPrevPlan(res)+eqNamePlan(res); res._fname=fname;   /* V129-191：電號跟去年對照（照勾選改 it.eq，要在分塊前） */
   const C=cfg(); const byEq={}; res.items.forEach(it=>{const k=(it.eq||'（未填設備）')+(it.es?' ·'+it.es:(cfg().srcOpts?' ·'+cfg().attr2:'')); (byEq[k]=byEq[k]||[]).push(it);   /* V80／V83-4：電力類一律帶電力來源 */});
   const eqs=Object.keys(byEq); const fq=res.items.reduce((a,x)=>a+(+x.q||0),0);
   const cur={}; blocks().forEach(b=>cur[b.name]=b.mode);
@@ -17865,7 +17932,7 @@ const GHG_GUIDE={
  'FUEL':{t:'燃料（天然氣、柴油、液化石油氣、汽油）',
   prep:['加油單、購油發票、瓦斯／天然氣帳單，或油料領用紀錄','這一頁的單位：<b>{unit}</b>（帳單單位不同時，先換算成這個單位）'],
   start:['<b>匯入</b>：按「⬆ 匯入」，選 ESG 收集表（S1 固定燃燒或 S1 移動那一頁的這種燃料），或先按「⬇ 下載樣板」填好再匯入。匯入後會先預覽，<b>按「💾 儲存」才會寫入</b>。',
-         '<b>逐筆</b>：按「＋ 新增設備」，填設備名稱（例：柴油發電機、消防泵、公務車；管理部統一採購就填「全廠採購（管理部）」）。新設備預設「年量」一格。'],
+         '<b>逐筆</b>：按「＋ 新增設備」，填設備名稱（例：柴油發電機、消防泵、公務車；管理部統一採購就填「全廠採購（管理部）」）。新設備預設「年量」一格。<br><b>匯入收集表</b>：設備名稱會跟去年對照——今年沒寫、去年只有一個的，預設帶去年的名稱（預覽上可以取消）；名稱不同的只提醒，不會自動改。'],
   fields:[['使用量','照單據填這一年（或這個月）用了多少，單位是 {unit}。'],
           ['計價單位（汽油、柴油）','2026 起每台設備先照加油單據選「公升」。單據只有金額、沒有公升數（例：派車記錄只記油費），選「單據沒有公升數（用單價推算）」：每月填每公升單價、在設定列寫依據（例：當月加油站牌價），系統用 金額 ÷ 單價 算公升，查詢匯出備註會寫「用量推算」。'],
           ['單價（汽油、柴油）','系統用 金額 ÷ 公升 算每公升單價。跟這個廠同一種油其他月份的中位數比（不到 3 筆跟去年比），高過 1.5 倍或不到三分之二就畫黃框：請再對一次單據的公升數和金額；確認沒錯照樣可以存。'],
@@ -17877,7 +17944,7 @@ const GHG_GUIDE={
  'C01-03':{t:'C01-03 上游自來水',
   prep:['每一期的水費單（每個水號各一張）'],
   start:['<b>匯入</b>：按「⬆ 匯入」，選 ESG 收集表（C1 上游自來水那一頁），或先按「⬇ 下載樣板」填好再匯入。匯入後會先預覽，<b>按「💾 儲存」才會寫入</b>。',
-         '<b>逐筆</b>：按「＋ 新增水號」，填水號（沒有水號就填地點）。新水號預設 12 列，一列一張帳單。'],
+         '<b>逐筆</b>：按「＋ 新增水號」，填水號（沒有水號就填地點）。新水號預設 12 列，一列一張帳單。<br><b>匯入收集表</b>：水號會跟去年對照——寫法不同、只寫後段、或去年今年都只有一個而收集表沒寫水號的，預設改成去年的寫法（預覽上可以取消）；去年沒有、今年少了、或只差一個數字的，黃字提醒請對水費單。'],
   fields:[['帳單度數','照帳單上的用水度數（m³）。'],
           ['計費期間起訖','帳單上的起訖日。<b>跨年的帳單</b>（例如 12/15～1/14）系統會依天數自動只算落在這一年的部分。'],
           ['盤查區間','<b>空白就好</b>，系統自動算。只有要自己指定時才填（例如同一張帳單要拆成兩個月、或要扣掉跟上一張帳單重疊的天數）。'],
