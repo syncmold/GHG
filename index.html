@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-208</b> · 2026/12/15</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-209</b> · 2026/12/15</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -12283,11 +12283,11 @@ function trnOldCalc(rt){
   const linked=(rt.parts||[]).some(p=>!p.noleg&&!p.mix&&p.r&&(p.r.extra||{})['清冊碳排在原列']);   /* V98：批161 清冊那列不動、另補各段（各段碳排記 0）→ ① 用各段算、② 用清冊那列，差異講成一句 */
   rt.parts.forEach(p=>{ if(p.noleg||p.mix){ if(linked)return; ok=false; if(FB){ t+=p.t2; fb.push(p.noleg?'noleg':'mix'); return; } why.push({k:p.noleg?'noleg':'mix',d:-p.t2,ex:rt.nm}); return; }
     const mo=trnLegMode(p.k); let M=trnDeclMatch(mo,p,rt,sct);   /* V129-71：照這段在哪國＋統一車種，不看清冊值 */
-    if(!M.it){ ok=false; if(FB){ t+=p.t2; fb.push('none'); } else why.push({k:'none',d:-p.t2,ex:(p.veh||p.k)+'：'+(M.why||'認不出')}); legs[p.k]=Object.assign({},legs[p.k]||{},{km:p.km,veh:p.veh,t2:(legs[p.k]?legs[p.k].t2:0)+p.t2,none:true}); return; }
+    if(!M.it){ ok=false; if(FB){ t+=p.t2; fb.push('none'); } else why.push({k:'none',d:-p.t2,ex:(p.veh||p.k)+'：'+(M.why||'認不出')}); legs[p.k]=Object.assign({},legs[p.k]||{},{km:p.km,veh:p.veh,t2:(legs[p.k]?legs[p.k].t2:0)+p.t2,none:true,q:((legs[p.k]||{}).q||0)+((p.agg&&p.part==='WTT')?0:(p.q||0))}); return; }
     const ef=p.agg?(p.part==='TTW'?M.it.ttw:M.it.wtt):(M.it.ttw+M.it.wtt); const nc=!!(p.r&&((p.r.extra||{})['收料廠不計']||(p.r.extra||{})['收集表隱藏列'])); const t1=nc?0:p.q*ef/1000; t+=t1;   /* V98-1：批162 集團內公司進貨＝收料廠不計，系統算的也不算 */
     const d=t1-p.t2; if(!linked&&!nc&&Math.abs(d)>=0.00005){ const x0=(p.r&&p.r.extra)||{}; const efImp=(p.q>0)?p.t2*1000/p.q:null; const incons=!p.agg&&!p.tol&&p.ef!=null&&efImp!=null&&Math.abs(p.t2-p.q*p.ef/1000)>Math.max(0.00005,Math.abs(p.t2)*0.01);   /* 收集表這段的碳排格不等於「延噸公里 × 係數」（公式錯） */
     const w=p.agg?'':(x0['清冊沒有這一列']?'清冊沒有這一列（收集表有，碳排記 0；清冊數字不變）':x0['清冊記0']?'清冊這一列記 0（收集表算得出碳排，清冊沒算或四捨五入成 0）':(Math.abs(p.t2)<1e-12||x0['收集表合計沒加這段']||x0['收集表這段沒算碳排'])?'清冊這一段沒算碳排（收集表碳排欄空白、或總排放量沒加這段）':(incons?'收集表這段碳排跟「延噸公里 × 係數」對不起來（收集表公式有誤，清冊照抄）':((p.tol&&p.tol>ef*0.05)?'延噸公里很小，清冊碳排只記到小數第 4 位（看不出清冊用哪個係數）':trnEfWhy(p.ef,M.it,p.tol)))); why.push({k:'ef',d:d,ex:(p.veh||trnItemName(M.it))+(incons?' '+nf(p.q,4)+' 延噸公里 × '+g6(p.ef)+'＝'+nf(p.q*p.ef/1000,4)+' t、清冊記 '+nf(p.t2,4)+' t':' '+(p.tol?(+p.ef).toFixed(4):g6(p.ef))+' → '+g6(ef)),w:w}); }
-    const o=legs[p.k]||{t1:0,t2:0}; legs[p.k]={km:(o.km||0)+(p.km||0)||null,veh:p.veh||o.veh,it:M.it,how:M.how,t1:o.t1+t1,t2:o.t2+p.t2,nc:nc||o.nc,ef:p.ef,sys:ef,agg:!!p.agg||o.agg,sum:!!p.sum||o.sum,part:p.part,diff:(o.diff||Math.abs(d)>=0.00005),esg:M.esg||o.esg||''}; });
+    const o=legs[p.k]||{t1:0,t2:0}; legs[p.k]={q:(o.q||0)+((p.agg&&p.part==='WTT')?0:(p.q||0)),km:(o.km||0)+(p.km||0)||null,veh:p.veh||o.veh,it:M.it,how:M.how,t1:o.t1+t1,t2:o.t2+p.t2,nc:nc||o.nc,ef:p.ef,sys:ef,agg:!!p.agg||o.agg,sum:!!p.sum||o.sum,part:p.part,diff:(o.diff||Math.abs(d)>=0.00005),esg:M.esg||o.esg||''}; });
   if(linked){ const t2=rt.parts.reduce((a,p)=>a+(+p.t2||0),0); const d=t-t2; if(Math.abs(d)>=0.00005)why.push({k:'ef',d:d,ex:(trnNmParts(rt).party||rt.nm)+'（清冊 '+nf(t2,4)+'、各段合計 '+nf(t,4)+'）',w:'清冊這一列只記碳排，跟收集表這一列各段合計對不起來（照原資料不改；各段另外補進系統）'}); }
   rt._c={legs:legs,t:FB?t:(ok?t:(t||null)),ok:ok,why:why,linked:linked,fb:fb}; return rt._c; }
 function trnFromRows(rows){   /* 列 → 路線（新登錄的列用 extra 還原輸入；收割的列用 parts 顯示） */
@@ -12663,25 +12663,27 @@ function trnRender(){
   if(rows.length){
     const dl=(id,arr)=>'<datalist id="'+id+'">'+[...new Set(arr.map(s=>String(s||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>';
     if(canEdit){ const nms=(TALL?TALL.rows:[]).filter(r=>r.site_id===F.site).map(r=>r['客戶']||r['供應商']||String(r.source_name||'').split(' / ')[0]); h+=dl('trn_dl_nm',nms)+dl('trn_dl_tr',['EXW','FOB','CIF','CFR','DAP','DDP','FCA','客户自提']); }
-    const ctC=C.ct; const W=decl?[4,22,15,7,10,7,7,10,8,10]   /* V129-69：已申報年度拿掉 ② 欄 */   /* V96：#／對象＋產品／路線／重量／四段／①／②／備註 */:(R9?[5,21,9,10,12,9,9,12,10,3]:[5,28,10,13,10,10,13,8,3]);   /* V129-104：C09 加「貿易條件」欄 */
-    const PRE=W.length-TLEGS.length-2;   /* V98：#／對象＋產品＋路線範本／重量／四段／碳排／✕（其他欄在 ▸ 展開） */
+    const ctC=C.ct; const W=decl?[52,222,220,98,50,68,120,108,88,88,100,72]:(R9?[52,170,90,96,58,78,150,72,96,92,92,90,62]:[52,216,96,58,78,160,96,92,96,96,60]);   /* V129-209：一段一列（使用者 261215 看示意「按示意做」）；次要訊息（段、運輸方式、係數）小字，空間給名稱、路線（使用者 261215「區分核心訊息及次要訊息」）；已申報＝#／名稱／路線／重量／段／km／運輸方式／延噸公里／下游 TTW／上游 WTT／碳排／備註；輸入 C09 多貿易條件、分類；輸入年度最後兩欄＝各段小計、✕ */
+    const PRE=decl?4:(R9?4:3), AFT=decl?1:2, PRE2=W.length-AFT-1, NLEG=decl?6:(R9?6:5), SW=W.reduce((a,b)=>a+b,0);   /* V129-209：PRE＝路線欄數、PRE2＝碳排欄前面幾欄、NLEG＝每段幾欄（碳排欄之前） */
     TCOLS=W.length;
     h+='<style>#s101wrap table.trnt thead th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.trnt td{vertical-align:top}#s101wrap table.trnt td.edit input,#s101wrap table.trnt td.edit select{display:block;width:100%;min-width:0;box-sizing:border-box}#s101wrap table.trnt td.edit select{border:0;border-top:1px dashed #e3ece7;background:#fafcfb;font:inherit;font-size:11px;padding:2px 3px;color:#3f544a}#s101wrap table.trnt td.edit input.sub{font-size:11px;color:#3f544a;border-top:1px dashed #e3ece7}#s101wrap table.trnt .lt{font-size:10px;color:#5c7568;text-align:right;padding:1px 6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s101wrap table.trnt .lv{font-size:10.5px;color:#5c7568;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}#s101wrap table.trnt .nclamp,#s101wrap table.trnrt .nclamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}#s101wrap table.trnt tr.rosep td{background:#f6f8f7;color:#5c7568;font-size:11.5px;font-weight:700;text-align:left}'
       +'#s101wrap table.trnt td.edit .trnpp{display:flex;min-width:0}#s101wrap table.trnt td.edit .trnpp input{display:block;min-width:0}#s101wrap table.trnt td.edit .trnpp input:first-child{flex:0 0 36%;border-right:1px dashed #e3ece7}#s101wrap table.trnt td.edit .trnpp input:last-child{flex:1 1 auto}#s101wrap table.trnt td.edit select.tplsel{color:#1b6b4a;font-weight:600}'
       +'#s101wrap a.tx{color:var(--p);text-decoration:none;font-size:11px;padding:0 3px 0 0;cursor:pointer}#s101wrap tr.trnexp>td{background:#fbfdfc;padding:4px 10px 10px;border-top:0}#s101wrap .trngrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 14px;font-size:11.5px;color:#2f4238;text-align:left;white-space:normal;line-height:1.4}#s101wrap .trngrid .tdv{min-width:0;overflow-wrap:anywhere}#s101wrap .trngrid .tdv.w2{grid-column:span 2}#s101wrap .trngrid .tdv.w4{grid-column:1/-1}#s101wrap .trngrid .tdl{display:block;font-size:10.5px;color:#5c7568}#s101wrap .trngrid input,#s101wrap .trngrid select{display:block;width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:3px 6px;text-align:left}#s101wrap table.trnrt td,#s101wrap table.trnrt th{padding:3px 5px;vertical-align:top}</style>';
     const allOpen=rows.length&&rows.every(rt=>TEXP[rt.rid]);
-    h+='<table class="svct trnt" style="width:100%;table-layout:fixed"><colgroup>'+W.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr class="cols" style="background:#fafcfb"><th class="tl" style="white-space:nowrap"><a class="tx" href="javascript:void(0)" onclick="trnExpAll()" title="'+(allOpen?'全部收合':'全部展開（每條路線 Excel 的全部欄位）')+'">'+(allOpen?'▾':'▸')+'</a>#</th>'
-      +'<th class="tl">'+esc(C.noun)+'<br><span class="fmini" style="font-weight:400">'+(decl?'產品／品名':'產品類別・產品名稱／🛣 路線範本')+'</span></th>'+(decl?'<th class="tl">路線<br><span class="fmini" style="font-weight:400">起點 → 終點</span></th>':'')+(R9?'<th class="tl">貿易條件<br><span class="fmini" style="font-weight:400">12 種；空白＝待補</span></th>':'')
-      +(decl?'<th class="R">'+esc(C.wLab)+'<br><span class="fmini" style="font-weight:400">公噸</span></th>':(ctC?'<th class="R">出貨總重量<br><span class="fmini" style="font-weight:400">＋包材總重＝含包材＊（公噸）</span></th>':'<th class="R">進貨總重量<br><span class="fmini" style="font-weight:400">含包材（公噸）</span></th>'))
-      +TLEGS.map((k,i)=>'<th class="R'+(i===0?' sep':'')+'">'+k+'<br><span class="fmini" style="font-weight:400">km'+(trnLegMode(k)==='L'?'／車種':'／國別')+'</span>'+(R9?'<br><span class="fmini" style="font-weight:400;color:#5c7568">分類＊ '+esc(TRNR.SEGSUB[TRNR.legIdx(k)]||'')+'</span>':'')+'</th>').join('')
-      +(decl?'<th class="R sep" title="清冊的延噸公里 × 運輸係數表；算不出的段照存的數">碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span><br><span class="fmini" style="font-weight:400">① 系統算</span></th>':'<th class="R sep">碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th>')
-      +(decl?'<th class="tl">備註</th>':'<th></th>')+'</tr></thead><tbody>';
+    const u=t=>'<br><span class="fmini" style="font-weight:400">'+t+'</span>';
+    h+='<table class="svct trnt" style="width:100%;table-layout:fixed"><colgroup>'+W.map(w=>'<col style="width:'+(w*100/SW).toFixed(3)+'%">').join('')+'</colgroup><thead><tr class="cols" style="background:#fafcfb"><th class="tl" style="white-space:nowrap"><a class="tx" href="javascript:void(0)" onclick="trnExpAll()" title="'+(allOpen?'全部收合':'全部展開（每條路線 Excel 的全部欄位）')+'">'+(allOpen?'▾':'▸')+'</a>#</th>'
+      +'<th class="tl">'+esc(C.noun)+u(decl?'產品／品名':'產品類別・產品名稱／🛣 路線範本')+'</th>'+(decl?'<th class="tl">路線'+u('起點 → 終點')+'</th>':'')+(R9?'<th class="tl">貿易條件'+u('空白＝待補')+'</th>':'')
+      +(decl?'<th class="R">'+esc(C.wLab)+u('公噸')+'</th>':(ctC?'<th class="R">出貨總重量'+u('＋包材＝含包材＊')+'</th>':'<th class="R">進貨總重量'+u('含包材（公噸）')+'</th>'))
+      +'<th class="tl sep">段</th><th class="R">km</th><th class="tl">運輸方式（地區）'+u(decl?'照係數表對到的':'下拉選')+'</th>'+(R9?'<th class="tl">分類＊'+u('照貿易條件')+'</th>':'')
+      +'<th class="R">延噸公里＊'+u('＝重量×km')+'</th>'
+      +(decl?'<th class="R">下游係數'+u('TTW')+'</th><th class="R">上游係數'+u('WTT')+'</th>':'<th class="R">係數＊'+u('TTW＋WTT')+'</th>')
+      +(decl?'<th class="R sep" title="清冊的延噸公里 × 運輸係數表；算不出的段照存的數">碳排放量＊'+u('tCO₂e ① 系統算')+'</th><th class="tl">備註</th>':'<th class="R sep">碳排放量＊'+u('tCO₂e')+'</th><th class="R">各段小計＊'+u('tCO₂e')+'</th><th></th>')+'</tr></thead><tbody>';
     let roHead=false; const seqIx={}, seqIxR={};   /* V129-182：程式檢查 07-8：「接 #N」的 N 改成畫面上的 #（分類排序後的編號，下面排好序再建）；本頁路線與唯讀的 C4-2 列各自對照，同序號不互蓋。原本用排序前的順序 */
     const _ks=[...new Set(rows.filter(r=>!r.ro).map(r=>r.cls||'—'))].sort(); const _grp=!R9&&_ks.length>1;   /* V129-62-1：資料區照分類分區 */
     const _ord=rows.map((rt,i)=>[rt,i]); if(_grp)_ord.sort((a,b)=>((a[0].ro?1:0)-(b[0].ro?1:0))||(_ks.indexOf(a[0].cls||'—')-_ks.indexOf(b[0].cls||'—'))||(a[1]-b[1]));
     _ord.forEach(([r],oi)=>{ if(!r.old&&r.seq)(r.ro?seqIxR:seqIx)[String(r.seq)]=oi+1; });   /* V129-182：程式檢查 07-8：oi+1＝下面畫的 #（_dn） */
     const _clsLab=k=>esc(k)+(k==='C4-2'?' <span class="fmini" style="font-weight:400">'+((decl&&F.cat==='C09')?'（收集表分類寫 C4-2，清冊算在 C09 下游運輸）':(R4?'（C09 頁登錄、本廠付運費的段，併入上游）':'（下游運輸收集表的 C4-2，併入上游）'))+'</span>':(R4?({'C4-1A':' <span class="fmini" style="font-weight:400">（集團公司供應：照填、碳排不計）</span>','C4-1B':' <span class="fmini" style="font-weight:400">（計入 C04 上游運輸）</span>','待確認':' <span class="fmini" style="font-weight:400">（名單待 ESG 歸類，先照 C4-1B 計入）</span>'}[k]||''):''));   /* V129-69：已申報年度 C09 頁的 C4-2 存在 C09 */
-    const _subRow=k=>'<tr style="background:#f6f9f7"><td class="tl" colspan="'+PRE+'" style="font-weight:600">小計　'+_clsLab(k)+' <span class="fmini" style="font-weight:400">'+(CN[k]||0)+' 條</span></td>'+TLEGS.map((x,i)=>'<td class="'+(i===0?'sep':'')+'"></td>').join('')+'<td class="ro sep"><b>'+nf(CT1[k]||0,4)+'</b></td><td></td></tr>';
+    const _subRow=k=>'<tr style="background:#f6f9f7"><td class="tl" colspan="'+PRE2+'" style="font-weight:600">小計　'+_clsLab(k)+' <span class="fmini" style="font-weight:400">'+(CN[k]||0)+' 條</span></td><td class="ro sep"><b>'+nf(CT1[k]||0,4)+'</b></td>'+'<td></td>'.repeat(AFT)+'</tr>';   /* V129-209：欄位跟著一段一列 */
     let _dn=0;
     _ord.forEach(([rt,i],oi)=>{ const _k=rt.cls||'—'; _dn++; rt._dn=_dn;
       if(_grp&&!rt.ro&&(oi===0||_ord[oi-1][0].ro||(_ord[oi-1][0].cls||'—')!==_k))h+='<tr class="rosep"><td colspan="'+W.length+'">'+_clsLab(_k)+'</td></tr>';
@@ -12711,20 +12713,34 @@ function trnRender(){
       if(ed&&ctC)wCell='<td class="edit'+(chg('wn')||chg('wp')||chg('w')?' chgd':'')+'"><input data-rid="'+rt.rid+'" data-f="wn"'+trnNbAttr(rt,'wn')+' value="'+trnNbVal(rt,'wn',rt.wn==null?'':esc(+(+rt.wn).toFixed(6)))+'" placeholder="出貨總重量" title="出貨總重量（公噸，不含包材）"><input class="sub" data-rid="'+rt.rid+'" data-f="wp"'+trnNbAttr(rt,'wp')+' value="'+trnNbVal(rt,'wp',rt.wp==null?'':esc(+(+rt.wp).toFixed(6)))+'" placeholder="包材總重" title="包材總重（公噸）"><div class="lt"'+(wMis?' style="color:#b8860b" title="收集表算延噸公里用的重量跟「出貨總重量＋包材總重」不一樣，照收集表（改任一格就改用兩格相加）"':' title="含包材＝出貨總重量＋包材總重（系統算，延噸公里用這個）"')+'>'+(rt.w==null||rt.w===''?'':'＝'+nf(+rt.w,4)+((rt.wn==null&&rt.wp==null)?'（匯入）':(wMis?'（收集表）':'')))+'</div></td>';
       else if(ed)wCell='<td class="edit'+(chg('w')?' chgd':'')+'"><span class="uin"><input data-rid="'+rt.rid+'" data-f="w"'+trnNbAttr(rt,'w')+' value="'+trnNbVal(rt,'w',rt.w==null?'':esc(+(+rt.w).toFixed(6)))+'" title="'+(rt.w==null?'進貨總重量（含包材，公噸）':esc(+rt.w))+'"><span class="uu">公噸</span></span></td>';
       else wCell='<td'+(rt.wEst?' style="color:#7a8f84;font-style:italic" title="清冊沒記重量，用延噸公里 ÷ 公里推算"':'')+'>'+(rt.w==null||rt.w===''?'<span class="dash">—</span>':nf(+rt.w,4))+((!decl&&ctC&&(rt.wn!=null||rt.wp!=null))?'<div class="lt">'+nf(+rt.wn||0,4)+'＋包材 '+nf(+rt.wp||0,4)+'</div>':'')+'</td>';
-      /* 各段 */
-      const legCells=TLEGS.map((k,li)=>{ const sep=li===0?' sep':''; const mo=trnLegMode(k);
-        if(ed){ const L=rt.legs[k]||{}; const lc=c.legs[k]; const it=lc?lc.it:null;
-          const has=L.km!=null&&L.km!==''; const sel=!has?'':(mo==='L'?'<select data-rid="'+rt.rid+'" data-f="vk:'+k+'" style="'+(!L.vk?'color:#a33;outline:2px solid #c0392b':'')+'"'+(!L.vk?' title="還沒選車種：選好才能儲存"':'')+'>'+trnVehOpts(L.vk||'',mo,rt,k)+'</select>':(trnOgOn(rt)?trnOgSaLab(rt):'<select data-rid="'+rt.rid+'" data-f="vc:'+k+'" title="空運／海運係數用哪一國的（預設跟陸運-1 同一國）">'+trnVehOpts(L.ct||'',mo,rt)+'</select>'));   /* V129-104 起運地：C04 2026 起照裝貨港國家 */
-          const lt=lc?(lc.t!=null?nf(lc.t,4)+' t':(it?'<span style="color:#a33">缺重量</span>':'<span style="color:#a33">選車種</span>')):'';
-          const extra=(k==='陸運-2')?trnLegs(rt).filter(x=>TLEGS.indexOf(x)<0&&rt.legs[x]).map(x=>{ const cx=c.legs[x]; return '<div class="lt" title="'+esc(x)+'（收集表另一段，照原樣算）">'+esc(x)+' '+nf(rt.legs[x].km,1)+' km'+(cx&&cx.t!=null?'＝'+nf(cx.t,4)+' t':'')+'</div>'; }).join(''):'';
-          return '<td class="edit'+sep+((chg('leg:'+k)||(R9&&chg('lc:'+k)))?' chgd':'')+'">'+((R9&&has)?trnLcHtml(rt,k,true):'')+'<input data-rid="'+rt.rid+'" data-f="km:'+k+'"'+trnNbAttr(rt,'km:'+k)+' value="'+trnNbVal(rt,'km:'+k,(L.km==null||L.km==='')?'':esc(+(+L.km).toFixed(4)))+'" placeholder="km"'+(L.kmFile!=null?' title="收集表這一列合併好幾批貨：平均距離＝延噸公里 ÷ 重量（原填 '+esc(L.kmFile)+' km）" style="color:#8a6400"':'')+'>'+sel+'<div class="lt" title="'+esc(it?(trnCode(it,trnCatOf(rt.cls),Y)+'　TTW '+g6(it.ttw)+'＋WTT '+g6(it.wtt)+(lc&&lc.tk!=null?'　延噸公里 '+nf(lc.tk,4):'')):'')+'">'+lt+'</div>'+(it?'<div class="lt" style="color:var(--g)" title="這一段的係數＝下游 TTW＋上游 WTT（共用運輸表）">'+trnFacA(it,it.ttw+it.wtt)+'＝'+g6(it.ttw)+'＋'+g6(it.wtt)+'</div>':'')+extra+((L.rgWhy&&L.vk===L.rgVk)?'<div class="lt" style="color:'+(L.rgPend?'#a33':'#1f4e79')+'" title="匯入時照出貨國家或地區挑的區域；不對可以改選車種">'+esc(L.rgWhy)+'</div>':'')+'</td>'; }   /* V121；V129-163 A6 */
-        if(rt.old){ const lc=(c.legs||{})[k]; const xs=k==='陸運-2'?Object.keys(c.legs||{}).filter(x=>TLEGS.indexOf(x)<0):[];
-          const one=(kk,x)=>{ if(!x)return ''; const ttl=(x.it?trnCode(x.it,rt.cat,Y)+' '+TCTZH[x.it.ct]+' '+trnItemName(x.it)+'　係數表 '+g6(x.sys)+(x.ef!=null?'　清冊 '+g6(x.ef):''):'車種認不出，系統算不出')+(x.agg?'（清冊彙總列 '+x.part+'）':'');
-            const ttl2=ttl+((x.it&&!x.none)?'　係數 '+g6(x.sys)+'＝下游 TTW '+g6(x.it.ttw)+'＋上游 WTT '+g6(x.it.wtt):'')+((!x.none&&!x.nc&&x.t1!=null)?'　這一段系統算 '+nf(x.t1,4)+' t':'')+(x.esg?'　'+x.esg:'');   /* V129-62-1：該段碳排放提示；V129-103-2：ESG 指定車種 */
-            return '<div title="'+esc(ttl2)+'" style="line-height:1.35"><div style="text-align:right">'+(x.km?nf(x.km,1)+'<span class="fmini"> km</span>':(x.sum?'<span class="fmini">彙總'+(x.part?' '+esc(x.part):'')+'</span>':'<span class="dash">—</span>'))+'</div><div class="lv">'+(kk!==k?esc(kk)+' · ':'')+esc((x.it&&x.it.mode!=='L')?TCTZH[x.it.ct]:(x.veh||trnItemName(x.it)||''))+'</div><div class="lt" style="'+(x.none?'color:#a33':(x.diff?'color:#b8860b':''))+'">'+(x.none?'認不出':((x.it?trnFacA(x.it,x.sys)+'＝'+g6(x.it.ttw)+'＋'+g6(x.it.wtt):'')+(x.nc?' 不計':'')))+'</div>'+(x.esg?'<div class="fmini" style="color:#7a8f84;text-align:left">ESG 回覆指定車種</div>':'')+'</div>'; };   /* V129-183：拆三行——公里數靠右／車種（國別）靠左／係數靠右（使用者 261207「同一格內要有定位點對齊」） */   /* V129-62-1：兩行（km·車種／係數）；261030 係數後放回 ＝下游 TTW＋上游 WTT（V121）；該段碳排放游標提示（使用者：碳排後面就有計算結果） */
-          return '<td class="'+sep.trim()+'" style="vertical-align:top">'+one(k,lc)+xs.map(x=>one(x,c.legs[x])).join('')+'</td>'; }
-        const L=rt.legs[k]; const lc=c.legs[k]; if(!L||!lc)return '<td class="'+sep.trim()+'"><span class="dash">—</span></td>';
-        const it=lc.it; return '<td class="'+sep.trim()+'"'+(lc.t!=null?' title="這一段系統算 '+nf(lc.t,4)+' t"':'')+'>'+((R9||(R4&&rt.ro))?trnLcHtml(rt,k,false):'')+'<div>'+nf(lc.km,1)+' <span class="fmini">km</span></div><div class="lv">'+esc(trnItemName(it)||L.veh||'')+(it&&it.mode!=='L'?' '+TCTZH[it.ct]:'')+'</div><div class="lt">'+(it?trnFacA(it,it.ttw+it.wtt):'—')+'</div></td>'; }).join('');   /* V129-62-1：第三行改係數 */
+      /* 各段：V129-209 一段一列（使用者 261215 看示意「按示意做」）。LROWS 每段一列：a＝碳排欄之前的段格、t＝這一段碳排、tv＝數值 */
+      const LROWS=[], dsh='<span class="dash">—</span>';
+      const fa=(it,v)=>{ const fid=it&&it.f&&it.f.factor_id; return fid?fvA(String(fid).replace(/['"<>]/g,''),g6(v)):g6(v); };   /* 係數點一下看代號、點兩下跳係數庫（同 trnFacA，不加「係數」兩字） */
+      if(rt.old){ const LL=c.legs||{}; const ks=TLEGS.filter(k=>LL[k]).concat(Object.keys(LL).filter(k=>TLEGS.indexOf(k)<0));
+        ks.forEach(k=>{ const x=LL[k];
+          const ttl=(x.it?trnCode(x.it,rt.cat,Y)+' '+TCTZH[x.it.ct]+' '+trnItemName(x.it)+'　係數表 '+g6(x.sys)+(x.ef!=null?'　清冊 '+g6(x.ef):''):'車種認不出，系統算不出')+(x.agg?'（清冊彙總列 '+x.part+'）':'')+(x.veh?'　收集表寫「'+x.veh+'」':'')+((!x.none&&!x.nc&&x.t1!=null)?'　這一段系統算 '+nf(x.t1,4)+' t':'')+(x.esg?'　'+x.esg:'');
+          const way=x.none?'<span style="color:#a33">認不出</span>'+(x.veh?' <span class="fmini">'+esc(x.veh)+'</span>':''):(x.it?esc(trnItemName(x.it))+'<div style="color:#7a8f84">'+esc(TCTZH[x.it.ct]||x.it.ct)+'</div>':esc(x.veh||''));   /* 車種一行、地區第二行（台灣車種名稱長，同一行放不下） */
+          const dc=x.diff?' style="color:#b8860b"':'';
+          LROWS.push({a:'<td class="tl sep fmini">'+esc(k)+'</td><td class="R">'+(x.km?nf(x.km,1):(x.sum?'<span class="fmini">彙總'+(x.part?' '+esc(x.part):'')+'</span>':dsh))+'</td>'
+            +'<td class="tl fmini" title="'+esc(ttl)+'">'+way+(x.esg?'<div class="fmini" style="color:#7a8f84">ESG 回覆指定車種</div>':'')+'</td>'
+            +'<td class="R">'+(x.q?nf(x.q,4):dsh)+'</td>'
+            +'<td class="R fmini"'+dc+' title="'+esc(ttl)+'">'+(x.it?fa(x.it,x.it.ttw):dsh)+'</td><td class="R fmini"'+dc+' title="'+esc(ttl)+'">'+(x.it?g6(x.it.wtt):dsh)+'</td>',
+            t:x.none?'<span class="fmini" style="color:#a33" title="車種認不出，這一段照資料庫存的數">照存的數 '+nf(x.t2||0,4)+'</span>':(x.nc?'<span style="color:#5A5A5A">不計</span>':nf(x.t1,4)), tv:x.none?null:(x.nc?0:x.t1)}); }); }
+      else{ trnLegs(rt).filter(k=>rt.legs[k]).forEach(k=>{ const L=rt.legs[k], lc=(c.legs||{})[k], mo=trnLegMode(k), xt=TLEGS.indexOf(k)<0; const it=lc?lc.it:null;
+          const ct0=it?' title="'+esc(trnCode(it,trnCatOf(rt.cls),Y)+'　下游 TTW '+g6(it.ttw)+'＋上游 WTT '+g6(it.wtt))+'"':'';
+          const cf=decl?'<td class="R fmini"'+ct0+'>'+(it?fa(it,it.ttw):'')+'</td><td class="R fmini"'+ct0+'>'+(it?g6(it.wtt):'')+'</td>':'<td class="R fmini"'+ct0+'>'+(it?fa(it,it.ttw+it.wtt):'')+'</td>';   /* 已申報年度裡登錄的路線也分下游／上游兩欄 */
+          const tk='<td class="R">'+(lc&&lc.tk!=null?nf(lc.tk,4):'')+'</td>';
+          if(ed&&!xt){ const has=L.km!=null&&L.km!==''; const cg=chg('leg:'+k)?' chgd':'';
+            const sel=!has?'<div class="fmini" style="color:#7a8f84">先填 km</div>':(mo==='L'?'<select data-rid="'+rt.rid+'" data-f="vk:'+k+'" style="'+(!L.vk?'color:#a33;outline:2px solid #c0392b':'')+'"'+(!L.vk?' title="還沒選車種：選好才能儲存"':'')+'>'+trnVehOpts(L.vk||'',mo,rt,k)+'</select>':(trnOgOn(rt)?trnOgSaLab(rt):'<select data-rid="'+rt.rid+'" data-f="vc:'+k+'" title="空運／海運係數用哪一國的（預設跟陸運-1 同一國）">'+trnVehOpts(L.ct||'',mo,rt)+'</select>'));   /* V129-104 起運地：C04 2026 起照裝貨港國家 */
+            LROWS.push({a:'<td class="tl sep fmini">'+esc(k)+'</td>'
+              +'<td class="edit'+cg+'"><input data-rid="'+rt.rid+'" data-f="km:'+k+'"'+trnNbAttr(rt,'km:'+k)+' value="'+trnNbVal(rt,'km:'+k,(L.km==null||L.km==='')?'':esc(+(+L.km).toFixed(4)))+'" placeholder="km"'+(L.kmFile!=null?' title="收集表這一列合併好幾批貨：平均距離＝延噸公里 ÷ 重量（原填 '+esc(L.kmFile)+' km）" style="color:#8a6400"':'')+'></td>'
+              +'<td class="edit'+cg+'">'+sel+((L.rgWhy&&L.vk===L.rgVk)?'<div class="lt" style="text-align:left;color:'+(L.rgPend?'#a33':'#1f4e79')+'" title="匯入時照出貨國家或地區挑的區域；不對可以改選車種">'+esc(L.rgWhy)+'</div>':'')+'</td>'
+              +(R9?'<td class="tl'+(chg('lc:'+k)?' chgd':'')+'">'+(has?trnLcHtml(rt,k,true):'')+'</td>':'')+tk+cf,
+              t:lc?(lc.t!=null?nf(lc.t,4):(it?'<span style="color:#a33">缺重量</span>':'<span style="color:#a33">選車種</span>')):'', tv:lc&&lc.t!=null?lc.t:null}); }   /* V121；V129-163 A6 */
+          else{ const nm2=lc?(esc(trnItemName(it)||L.veh||'')+(it?'<div style="color:#7a8f84">'+esc(TCTZH[it.ct]||it.ct)+'</div>':'')):esc(L.veh||'');   /* 車種一行、地區第二行 */
+            LROWS.push({a:'<td class="tl sep fmini">'+esc(k)+(xt?' <span class="fmini" title="收集表另一段，照原樣算">收集表另一段</span>':'')+'</td><td class="R">'+(lc?nf(lc.km,1):((L.km==null||L.km==='')?dsh:nf(+L.km,1)))+'</td>'
+              +'<td class="tl fmini">'+((R4&&rt.ro)?trnLcHtml(rt,k,false):'')+nm2+'</td>'+(R9?'<td class="tl">'+(lc?trnLcHtml(rt,k,false):'')+'</td>':'')+tk+cf,
+              t:lc&&lc.t!=null?nf(lc.t,4):dsh, tv:lc&&lc.t!=null?lc.t:null}); } }); }   /* V129-62-1：段的分類、係數 */
       if(R9&&!ret)Object.keys(c.legs||{}).forEach(k=>{ const x=c.legs[k]; const cl=rt.old?(rt.cls||'—'):trnLcOf(rt,k).cls; const o=(LCT[cl]=LCT[cl]||{n:0,t:0}); o.n++; o.t+=(rt.old?x.t1:x.t)||0; });   /* V129-104：依段分類合計 */
       if(_nc&&!ret){ NCT.n++; NCT.t+=c.t||0; }
       if(!ret&&!_nc)Object.keys(c.legs||{}).forEach(k=>{ const x=c.legs[k]; const kk=TLEGS.indexOf(k)>=0?k:'陸運-2'; LT[kk]=(LT[kk]||0)+((rt.old?x.t1:x.t)||0); });
@@ -12738,13 +12754,21 @@ function trnRender(){
       const noteBits=[rt.nt,rt.ev?'佐證 '+rt.ev:''].filter(Boolean);   /* V98：起訖地址、型號在 ▸ 展開看 */
       const noteCell=decl?'<td class="tl" style="white-space:normal;font-size:11.5px;color:#3f544a;overflow-wrap:anywhere" title="'+esc(noteBits.join('｜'))+'"><div class="nclamp">'+esc(noteBits.join('｜'))+'</div></td>'
         :'<td>'+(canEdit&&!rt.ro?'<a href="javascript:void(0)" onclick="trnDrop(&#39;'+rt.rid+'&#39;)" title="'+(rt._new?'移除這條（尚未儲存）':(ret?'取消移除':'移除這條路線（已儲存的列不刪，改歸零留痕）'))+'" style="color:#a33;text-decoration:none;font-size:12px">'+(ret?'↶':'✕')+'</a>':'')+'</td>';
-      h+='<tr data-i="'+i+'"'+(ret?' style="opacity:.45;text-decoration:line-through"':(rt.ro?' style="opacity:.8"':''))+'>'+numCell+nmCell+termCell+pathCell+wCell+legCells+tCell+noteCell+'</tr>';
-      if(TEXP[rt.rid])h+=trnExpRow(rt,ed,i);
+      if(!LROWS.length)LROWS.push({a:'<td class="tl sep">'+(ed?'<span class="fmini" style="color:#7a8f84">還沒有段</span>':dsh)+'</td>'+'<td></td>'.repeat(NLEG-1),t:null,tv:null});   /* V129-209 */
+      const one=decl&&LROWS.length===1&&(LROWS[0].tv==null||t1==null||Math.abs(LROWS[0].tv-t1)<0.00005);   /* 已申報只有一段、跟整條一樣：碳排格用整條的（保留差異提示、照存的數） */
+      const rsty=ret?' style="opacity:.45;text-decoration:line-through"':(rt.ro?' style="opacity:.8"':'');
+      LROWS.forEach((x,j)=>{ const tc=(decl&&one)?tCell:'<td class="R sep">'+(x.t==null?'':x.t)+'</td>';   /* 第二段起路線欄留空格（照示意；不用跨列，格式檢查才對得到欄） */
+        h+='<tr data-r="'+i+'"'+(j===0?' data-i="'+i+'"':'')+rsty+'>'+(j===0?numCell+nmCell+termCell+pathCell+wCell:'<td></td>'.repeat(PRE))+x.a+tc
+          +(j===0?(decl?noteCell:((LROWS.length>1||_nc)?tCell.replace('class="ro sep"','class="ro"'):'<td></td>')+noteCell):'<td></td>'.repeat(AFT))+'</tr>'; });
+      if(decl&&!one)h+='<tr data-r="'+i+'" class="trnsub" style="background:#f6f9f7"><td colspan="'+PRE+'"></td><td class="tl sep" colspan="'+NLEG+'" style="font-weight:600">小計　'+LROWS.length+' 段</td>'+tCell+'<td></td></tr>';   /* 多段（或跟整條對不起來）：小計 */
+      { const miss=TLEGS.filter(k=>!rt.legs||!rt.legs[k]); if(ed&&miss.length)h+='<tr data-r="'+i+'" class="trnadd"><td colspan="'+PRE+'"></td><td class="tl" colspan="'+(W.length-PRE)+'"><select class="fmini" style="width:auto;padding:1px 4px;color:#1b6b4a" onchange="trnLegAdd(&#39;'+rt.rid+'&#39;,this.value)"><option value="">＋ 這條路線再加一段…</option>'+miss.map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select></td></tr>'; }
+      if(TEXP[rt.rid])h+=trnExpRow(rt,ed,i).replace('<tr class="trnexp"','<tr class="trnexp" data-r="'+i+'"');   /* V129-209：展開列在這條路線最後一列後面 */
       if(_grp&&!rt.ro){ const nx=_ord[oi+1]; if((!nx||nx[0].ro||(nx[0].cls||'—')!==_k)&&(CN[_k]||0)>1)h+=_subRow(_k); }   /* V129-65-1：只有 1 條不出小計 */ });   /* V129-62-1：每區結尾接小計 */
-    if(!_grp&&!R9){ const ks=Object.keys(CN).sort(); if(ks.length>1)ks.forEach(k=>{ h+='<tr style="background:#f6f9f7"><td class="tl" colspan="'+PRE+'" style="font-weight:600">小計　'+_clsLab(k)+' <span class="fmini" style="font-weight:400">'+CN[k]+' 條</span></td>'+TLEGS.map((x,i)=>'<td class="'+(i===0?'sep':'')+'"></td>').join('')+'<td class="ro sep"><b>'+nf(CT1[k],4)+'</b></td><td></td></tr>'; }); }   /* V129-61：分類小計列 */
+    if(!_grp&&!R9){ const ks=Object.keys(CN).sort(); if(ks.length>1)ks.forEach(k=>{ h+='<tr style="background:#f6f9f7"><td class="tl" colspan="'+PRE2+'" style="font-weight:600">小計　'+_clsLab(k)+' <span class="fmini" style="font-weight:400">'+CN[k]+' 條</span></td><td class="ro sep"><b>'+nf(CT1[k],4)+'</b></td>'+'<td></td>'.repeat(AFT)+'</tr>'; }); }   /* V129-61：分類小計列；V129-209 欄位跟著一段一列 */
+    { const ltk=TLEGS.filter(k=>LT[k]).concat(Object.keys(LT).filter(k=>TLEGS.indexOf(k)<0&&LT[k]));
     h+='<tr class="tot"><td class="tl" colspan="'+PRE+'">合計　<span class="fmini" style="font-weight:400">'+rows.length+' 條'+(nNew?'（新 '+nNew+'）':'')+(nNoF?'　<span style="color:#a33">缺重量／車種 '+nNoF+' 條</span>':'')+'</span></td>'
-      +TLEGS.map((k,i)=>'<td class="'+(i===0?'sep':'')+'" style="font-size:11.5px">'+(LT[k]?nf(LT[k],4):'')+'</td>').join('')
-      +'<td class="ro sep"><b>'+nf(T1,4)+'</b></td><td></td></tr>'+(R9?trnLcTotRow(LCT,W.length):'')+'</tbody></table>';
+      +'<td class="tl sep fmini" colspan="'+(PRE2-PRE)+'" style="font-weight:400;white-space:normal">'+(ltk.length?'各段合計：'+ltk.map(k=>esc(k)+' '+nf(LT[k],4)+' t').join('　'):'')+'</td>'
+      +'<td class="ro sep"><b>'+nf(T1,4)+'</b></td>'+'<td></td>'.repeat(AFT)+'</tr>'+(R9?trnLcTotRow(LCT,W.length):'')+'</tbody></table>'; }   /* V129-209：各段合計放合計列（原本放各段欄底下） */
     if(R4)h+=trnC4TotLine(CT,CN,NCT);
     const cks=Object.keys(CT); if(!R9&&F.cat==='C09'&&(cks.length>1||CT['C4-2']!=null))h+='<div style="padding:6px 12px;font-size:12px;color:#3f544a;background:#fbfcfb;border-top:1px solid #eef3f0">'+cks.sort().map(k=>'<b>'+esc(k)+'</b> '+nf(CT[k],4)+' t'+(k==='C4-2'&&F.cat==='C09'?(decl?'（清冊算在 C09 下游運輸）':'（併入 C04 上游運輸）'):(/^C9/.test(k)?'（C09 下游運輸）':''))).join('　｜　')+'　<span class="fmini">（系統算）</span></div>';
   }
@@ -12786,9 +12810,12 @@ function trnBind(root){
 }
 window.trnExp=function(i){ const rt=TRT[i]; if(!rt)return; const on=!TEXP[rt.rid]; if(on)TEXP[rt.rid]=1; else delete TEXP[rt.rid];
   const tr=document.querySelector('#s101wrap table.trnt tr[data-i="'+i+'"]'); if(!tr){ trnRender(); return; }
-  const nx=tr.nextElementSibling; if(nx&&nx.classList.contains('trnexp'))nx.remove();
-  if(on){ tr.insertAdjacentHTML('afterend',trnExpRow(rt,trnEd(rt),i)); trnBind(tr.nextElementSibling); }
+  const ox=document.querySelector('#s101wrap table.trnt tr.trnexp[data-x="'+i+'"]'); if(ox)ox.remove();   /* V129-209：一條路線好幾列，展開列接在最後一列後面 */
+  const rs=[...document.querySelectorAll('#s101wrap table.trnt tr[data-r="'+i+'"]')].filter(x=>!x.classList.contains('trnexp')), last=rs[rs.length-1]||tr;
+  if(on){ last.insertAdjacentHTML('afterend',trnExpRow(rt,trnEd(rt),i).replace('<tr class="trnexp"','<tr class="trnexp" data-r="'+i+'"')); trnBind(last.nextElementSibling); }
   const a=tr.querySelector('a.tx'); if(a)a.textContent=on?'▾':'▸'; };
+window.trnLegAdd=function(rid,k){ const rt=trnFindRt(rid); if(!rt||!k||(rt.legs&&rt.legs[k]))return; rt.legs=rt.legs||{}; rt.legs[k]={km:'',vk:'',ct:''}; trnRender();   /* V129-209：一段一列，「＋ 這條路線再加一段」 */
+  setTimeout(()=>{ const el=[...document.querySelectorAll('#s101wrap input[data-f="km:'+k+'"]')].find(x=>x.dataset.rid===rid); if(el)el.focus(); },30); };
 window.trnExpAll=function(){ const rows=trnRows(); const all=rows.length&&rows.every(rt=>TEXP[rt.rid]); if(all)TEXP={}; else rows.forEach(rt=>{ TEXP[rt.rid]=1; }); trnRender(); };
 window.trnRteTg=function(){ TRTE=!TRTE; trnRender(); };
 window.trnRteQ=function(q){ TRTE_Q=String(q||''); const s=TRTE_Q.trim().toLowerCase(); const tb=document.querySelector('#trnrte tbody'); if(!tb)return; [...tb.rows].forEach((tr,i)=>{ const hit=!s||(tr.dataset.q||'').indexOf(s)>=0; tr.style.display=(hit&&(s||i<40||TRTE_ALL))?'':'none'; }); };
@@ -13576,13 +13603,13 @@ function wstRender(){
   let GW=0,GT=0,GS=0,GN=0; const DC=w5decl();
   if(DC){ h+=w5declView(blocks)+w5foot(true); box.innerHTML=h; wstBind(); return; }   /* V129-98：已申報年度＝上表／下表對照 */
   h+='<div class="s101zone"><table class="wtbl c5t" style="width:100%;table-layout:fixed">'
-    +'<colgroup>'+[7,12,7,10,10,7,8,9,9,9,12].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'
+    +'<colgroup>'+[9,11,7,10,8,6,7,8,9,9,8,8].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'   /* V129-209：運輸距離自己一欄（11→12 欄） */
     +'<thead><tr class="cols" style="background:#fafcfb">'
-    +'<th class="tl">清運日期</th>'
+    +'<th class="tl">清運日期<br><span class="fmini" style="font-weight:400">西元年/月/日</span></th>'
     +'<th class="tl">廢棄物名稱</th>'
     +'<th>重量<br><span class="fmini" style="font-weight:400">公噸</span></th>'
     +'<th class="tl">處理地點</th>'
-    +'<th class="tl">運輸工具／距離<span class="fmini" style="font-weight:400"> km</span></th>'
+    +'<th class="tl">運輸工具</th><th>運輸距離<br><span class="fmini" style="font-weight:400">km</span></th>'
     +'<th>延噸公里＊<br><span class="fmini" style="font-weight:400">＝重量×距離</span></th>'
     +'<th>運輸係數 EF＊<br><span class="fmini" style="font-weight:400">kgCO₂e／延噸公里</span></th>'
     +'<th>運輸碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e＝延噸公里×運輸係數÷1000</span></th>'
@@ -13597,19 +13624,19 @@ function wstRender(){
     const op=W5.open[bk]!==false;
     h+='<tr class="s101blk" style="background:#eef6f1;cursor:pointer" onclick="wstToggle('+JSON.stringify(bk).replace(/"/g,'&quot;')+')">'
       +'<td class="tl" colspan="2" title="'+w5esc(bk)+'"><b>'+(op?'▾':'▸')+w5esc(w5short(bk))+(ls.some(l=>{ const L=w5line(l).lib; return L&&c5Avg(L.note); })?'（處置平均）':'')+'</b> <span class="fmini">'+ls.length+' 筆</span></td>'
-      +'<td class="tl" colspan="9">'+(ed?'<a href="javascript:void(0)" onclick="event.stopPropagation();wstAddSame('+JSON.stringify(bk).replace(/"/g,'&quot;')+')" class="fmini">＋ 這一塊再加一筆</a>':'')+'</td></tr>';
+      +'<td class="tl" colspan="10">'+(ed?'<a href="javascript:void(0)" onclick="event.stopPropagation();wstAddSame('+JSON.stringify(bk).replace(/"/g,'&quot;')+')" class="fmini">＋ 這一塊再加一筆</a>':'')+'</td></tr>';
     if(op)ls.forEach(l=>{
       const c=w5line(l), ew=w5e(l.w||{}), et=w5e(l.t||{});
       const fl=w5flags(l), id=l.k;
       const tin=(f,v,ph)=>{ const B=(W5.bad||{})[id+'|'+f]; return ed?'<input data-k="'+w5esc(id)+'" data-f="'+f+'" value="'+w5esc(B?B.s:(v==null?'':v))+'"'+(B?' style="outline:2px solid #c0392b;color:#a33" title="'+w5esc(B.why+'（請改成數字，不然不能儲存）')+'"':'')+((!B&&W5.rq&&W5.rq[id+'|'+f])?' style="outline:2px solid #c0392b;background:#fff6f5"':'')+(ph?' placeholder="'+w5esc(ph)+'"':'')+'>':w5esc(v==null?'':v); };   /* V129-179：打了不是數字的格子，照樣顯示打的字並標紅框 */
       const nm=(l.w&&l.w.equipment_name)||ew['廢棄物名稱']||'', pl=ew['處理地點']||et['處理地點']||'', vh=et['運輸工具']||'';
       h+='<tr'+(fl.length?' style="background:#fffdf5"':'')+'>'
-        +'<td class="tl fmini nw">'+tin('d',ew['清運日期']||et['清運日期']||'','例 113/1/9')+(l.w&&l.w.data_month?' <span class="fmini">'+l.w.data_month+'月</span>':'')+(ed&&entryCanDel(W5.site,W5.year)?entryDelX('wstDelTg',(l.w||l.t).record_id,!!(l.w||l.t)._del):'')+'</td>'
+        +'<td class="tl fmini nw">'+tin('d',ew['清運日期']||et['清運日期']||'','例 2026/01/09')+(l.w&&l.w.data_month?' <span class="fmini">'+l.w.data_month+'月</span>':'')+(ed&&entryCanDel(W5.site,W5.year)?entryDelX('wstDelTg',(l.w||l.t).record_id,!!(l.w||l.t)._del):'')+'</td>'
         +'<td class="tl"><span class="cl2" title="'+w5esc(nm)+'">'+(ed?tin('nm',nm,'品名'):w5esc(w5short(nm)))+'</span>'+fl.map(w5badge).join('')+'</td>'
         +'<td class="R">'+(ed?tin('q',c.wt):w5f(c.wt,4))+'</td>'
         +'<td class="tl fmini"><span class="cl2" title="'+w5esc(pl)+'">'+(ed?tin('pl',pl,'處理廠商／地點'):w5esc(w5short(pl)))+'</span></td>'
-        +'<td class="tl fmini"><span class="cl2" title="'+w5esc(vh)+'">'+(ed?w5vehSel(id,vh):w5esc(w5short(vh)))+'</span>'
-        +(ed?'<span class="fmini">／'+tin('km',c.km,'km')+'</span>':(c.km==null?'':'<span class="fmini" style="color:#7a8f84">／'+w5f(c.km,1)+' km</span>'))+'</td>'
+        +'<td class="tl fmini"><span class="cl2" title="'+w5esc(vh)+'">'+(ed?w5vehSel(id,vh):w5esc(w5short(vh)))+'</span></td>'
+        +'<td class="R">'+(ed?tin('km',c.km,'km'):(c.km==null?'—':w5f(c.km,1)))+'</td>'   /* V129-209：運輸距離自己一欄 */
         +'<td class="R sysv">'+(c.tkm==null?'—':w5f(c.tkm,4))+'</td>'
         +'<td class="R sysv"'+(c.tM?' title="'+w5esc(c.tM.veh)+'：下游 TTW '+w5g6(c.tM.ttw)+'＋上游 WTT '+w5g6(c.tM.wtt)+'"':'')+'>'+(c.tef==null?(l.t?'<span class="fmini">未帶</span>':'—'):fvA(c.tM&&c.tM.f&&c.tM.f.factor_id,w5g6(c.tef)))
           +(c.tefD!=null?'<div class="fmini" style="color:#b8860b" title="收集表填的運輸係數（WTT＋TTW）；系統算用共用運輸係數表">收集表 '+w5g6(c.tefD)+'</div>':'')+((c.tHow==='coef'||c.tHow==='esg')?'<div class="fmini" style="color:#7a8f84" title="運輸工具看不出車種；'+w5esc(c.tTxt)+' 對到「'+w5esc(c.tM.veh)+'」">'+(c.tHow==='esg'?'照 ESG 回覆認 ':'照收集表係數認 ')+w5esc(c.tM.veh)+'</div>':'')+(c.tWhy?'<div class="fmini" style="color:#a33" title="'+w5esc(c.tWhy)+'；系統算先照存的數">車種認不出（待 ESG）</div>':'')+'</td>'   /* V129-103-3 */
@@ -13618,10 +13645,10 @@ function wstRender(){
         +'<td class="R sysv">'+(DC?w5one(w5sysW(l,c),!!(l.w&&c.wCalc==null)):(w5f(c.wc,4)+(ew['與收集表算式不符']?'<br><span class="fmini" style="color:#b8860b">算 '+w5f(c.wCalc,4)+'</span>':'')))+'</td>'
         +'<td class="R sysv">'+(DC?w5one(w5sysTot(l,c),false,1):'<b>'+w5f(c.tot,4)+'</b>')+'</td></tr>'+w5feeRow(l,ed);   /* V129-189 */
     });
-    if(Object.keys(blocks).length>1&&ls.length>1)h+='<tr><td class="tl fmini" colspan="2" style="text-align:right;color:#4a5f55">小計　'+w5esc(w5short(bk))+'　'+ls.length+' 筆</td><td class="R" style="border-top:1px solid #cfdcd5"><b>'+w5f(BW,4)+'</b></td><td colspan="7"></td><td class="R" style="border-top:1px solid #cfdcd5">'+(DC?w5one(BS,false,1):'<b>'+w5f(BT,4)+'</b>')+'</td></tr>';   /* V106-1：小計放在這一塊最後（比照 V104-2） */
+    if(Object.keys(blocks).length>1&&ls.length>1)h+='<tr><td class="tl fmini" colspan="2" style="text-align:right;color:#4a5f55">小計　'+w5esc(w5short(bk))+'　'+ls.length+' 筆</td><td class="R" style="border-top:1px solid #cfdcd5"><b>'+w5f(BW,4)+'</b></td><td colspan="8"></td><td class="R" style="border-top:1px solid #cfdcd5">'+(DC?w5one(BS,false,1):'<b>'+w5f(BT,4)+'</b>')+'</td></tr>';   /* V106-1：小計放在這一塊最後（比照 V104-2） */
   });
   h+='<tr class="s101blk" style="background:#eef6f1"><td class="tl" colspan="2"><b>合計</b> <span class="fmini">'+Object.keys(blocks).length+' 個分類 '+GN+' 筆清運</span></td>'
-    +'<td class="R"><b>'+w5f(GW,4)+'</b></td><td colspan="7"></td><td class="R">'+(DC?w5one(GS,false,1):'<b>'+w5f(GT,4)+'</b>')+'</td></tr>';
+    +'<td class="R"><b>'+w5f(GW,4)+'</b></td><td colspan="8"></td><td class="R">'+(DC?w5one(GS,false,1):'<b>'+w5f(GT,4)+'</b>')+'</td></tr>';
   h+='</tbody></table></div>';
   h+=w5foot(false);
   box.innerHTML=h; wstBind();
@@ -13642,7 +13669,7 @@ function w5feeRow(l,ed){ const w=l.w; if(!w)return ''; const e=w5e(w), et=w5e(l.
   const sold=/賣/.test(e['付費或賣的']||''), split=!!e['處置運輸分不開'];
   const fe=split?null:w5n(raw(e)), ft=split?null:w5n(raw(et)), fs=split?w5n(raw(e)):((fe!=null||ft!=null)?(fe||0)+(ft||0):null);
   const cur=e['幣別']||et['幣別']||({CN:'人民幣',TW:'台幣',TH:'泰銖',VN:'越南盾'}[String((typeof siteCtry==='function'?siteCtry(W5.site):'')||'').split('-')[0]]||'');
-  let h='<tr class="w5fee"><td colspan="11" style="background:#fbfdfc;padding:3px 8px 6px 18px;white-space:normal;text-align:left"><div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px">';
+  let h='<tr class="w5fee"><td colspan="12" style="background:#fbfdfc;padding:3px 8px 6px 18px;white-space:normal;text-align:left"><div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px">';
   h+=fld('清運型態',sel('ct',e['清運型態']||'',['單次清運','全年合計'],ed?'請選':null),1);
   h+=fld('清運商',inp('co',e['清運商']||'',150,'收運的廠商'),1);
   h+=fld('付費或賣的',sel('pay',e['付費或賣的']||'',['付費處理','賣的（有價回收）'],ed?'請選':null),1);
@@ -13690,7 +13717,7 @@ function w5edit(k,f,v){
     if(f==='q'){ const n=z.v||0; if(w){w.quantity=n; w.co2e_draft=w.ef_value!=null?+(n*w.ef_value/1000).toFixed(10):w.co2e_draft;} setE(w,'重量(公噸)',n); setE(t,'重量(公噸)',n); w5retkm(l); }
     else{ setE(t,'運輸距離km',z.v); if(z.v==null&&t){ t.quantity=0; t.co2e_draft=0; t.extra['延噸公里']=0; } w5retkm(l); } }   /* V129-182：程式檢查 07-6：運輸距離清空＝這一筆沒有運輸，延噸公里與運輸碳排歸 0（原本留舊數字照存；打 0 本來就會歸 0）。只在使用者把距離格清空時做，沒填過距離的舊列改重量不受影響 */
   else if(f==='nm'){ if(w)w.equipment_name=v; setE(w,'廢棄物名稱',v); setE(t,'廢棄物名稱',v); }
-  else if(f==='d'){ setE(w,'清運日期',v); setE(t,'清運日期',v); if(w){const m=String(v).match(/(\d{2,4})[.\/-](\d{1,2})/); if(m){let y=+m[1]; if(y<1911)y+=1911; w.data_month=(y===+W5.year&&+m[2]>=1&&+m[2]<=12)?+m[2]:null; if(t)t.data_month=w.data_month;} else{ w.data_month=null; if(t)t.data_month=null; } } }   /* V129-182：程式檢查 07-10：日期清空或格式認不出（例 3/9、20260309）時月份清空，原本留舊月份 */
+  else if(f==='d'){ const dz=w5DateStd(v); if(dz.ok)v=dz.s; (W5.rq=W5.rq||{})[k+'|d']=dz.ok?0:1; if(!dz.ok)setTimeout(()=>{ (W5.rq=W5.rq||{})[k+'|d']=1; wstRender(); },0);   /* w5edit 最後會清掉這一格的必填記號，所以排在後面再標紅 */ setE(w,'清運日期',v); setE(t,'清運日期',v);   /* V129-209：清運日期一律存西元年/月/日（使用者 261215）；認不出照打的留著、標紅，存檔擋下 */ if(w){const m=String(v).match(/(\d{2,4})[.\/-](\d{1,2})/); if(m){let y=+m[1]; if(y<1911)y+=1911; w.data_month=(y===+W5.year&&+m[2]>=1&&+m[2]<=12)?+m[2]:null; if(t)t.data_month=w.data_month;} else{ w.data_month=null; if(t)t.data_month=null; } } }   /* V129-182：程式檢查 07-10：日期清空或格式認不出（例 3/9、20260309）時月份清空，原本留舊月份 */
   else if(f==='pl'){ setE(w,'處理地點',v); setE(t,'處理地點',v); }
   else if(f==='vh'){ setE(t,'運輸工具',v); if(t){ t.equipment_name=v||'（未填運輸工具）'; const M=v?w5trnMatch(v,null):null; if(M){ w5trnSet(t,M.it); t.co2e_draft=+((+t.quantity||0)*t.ef_value/1000).toFixed(10); } } }   /* V127：選車種就帶共用運輸係數表的係數 */
   else if(f==='fu'){ setE(t,'使用燃料',v); }
@@ -13782,6 +13809,7 @@ async function wstSave0(){
       const nm0=String(w.equipment_name||e['廢棄物名稱']||'').trim(); if(!nm0||/^（未填品名）$/.test(nm0))add('nm','品名沒填');
       if(!(+w.quantity>0))add('q','重量要大於 0');
       if(!e['清運型態'])add('ct','沒選「單次清運」或「全年合計」'); else if(e['清運型態']==='單次清運'&&!String(e['清運日期']||'').trim())add('d','單次清運要填清運日期');
+      if(String(e['清運日期']||'').trim()&&!w5DateStd(e['清運日期']).ok)add('d','清運日期要寫西元年/月/日（例 2026/01/09）');   /* V129-209 */
       if(!String(e['清運商']||'').trim())add('co','清運商沒填');
       if(!String(e['處理地點']||'').trim())add('pl','處理廠商沒填');
       if(!e['付費或賣的'])add('pay','沒選「付費處理」或「賣的」');
@@ -18444,6 +18472,13 @@ function w5WayOf(way){ const r=w5Raw(way), t=w5Norm(way); if(!r)return '';
   if(/汙水處理|污水處理|污水处理|廢水處理|废水处理/.test(t))return '07-01'; return ''; }
 /* 汙水廢水只有汙水處理三種（方案表 E 那一列）。收集表把廢水的處理方式寫成焚化、回收…時：名稱或處理方式看得出是金屬酸洗廢水／工業廢水處置平均就照那一種（例：敬得(太倉) 2025「金属酸洗废水｜焚烧/直接排放」，ESG 網站題 C19 回覆歸金屬酸洗廢水 3.3），否則回空白請填表的人選。 */
 function w5WayFix(b,w,name,way){ if(b!=='E'||/^07-/.test(w))return w; const x=w5Raw(name)+w5Raw(way); return /酸洗/.test(x)?'07-03':(/(工业废水|工業廢水).*平均/.test(x)?'07-02':''); }
+function w5DateStd(v){   /* V129-209：清運日期換成西元年/月/日（月日補 0）。可以：Excel 日期、2026/1/9、2026.1.9、2026-1-9、民國 115/1/9、20260109；認不出＝ok:false */
+  if(v==null)return {ok:true,s:''}; let t=(typeof v==='number')?v:String(v).trim(); if(t==='')return {ok:true,s:''};
+  const fmt=(y,m,d)=>{ const x=new Date(Date.UTC(y,m-1,d)); if(x.getUTCFullYear()!==y||x.getUTCMonth()!==m-1||x.getUTCDate()!==d)return {ok:false,s:String(v)}; return {ok:true,s:y+'/'+String(m).padStart(2,'0')+'/'+String(d).padStart(2,'0')}; };
+  if(typeof t==='number'||/^\d{5}(\.\d+)?$/.test(t)){ const n=+t; if(n>=30000&&n<=80000){ const x=new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5); return fmt(x.getUTCFullYear(),x.getUTCMonth()+1,x.getUTCDate()); } return {ok:false,s:String(v)}; }
+  let m=t.match(/^(\d{2,4})\s*[.\/\-]\s*(\d{1,2})\s*[.\/\-]\s*(\d{1,2})$/)||t.match(/^(\d{4})(\d{2})(\d{2})$/); if(!m)return {ok:false,s:t};
+  let y=+m[1]; if(y>=100&&y<1911)y+=1911; else if(y<100)return {ok:false,s:t}; return fmt(y,+m[2],+m[3]); }
+function w5DateTxt(raw,txt){ const z=w5DateStd(raw); return (z.ok&&z.s)?z.s:txt; }   /* V129-209：匯入時認得出的日期換成西元年/月/日，認不出照原文（存檔前必填檢查擋下） */
 function w5MonthOf(v,yr){ let t=(typeof v==='number'&&v>=40000&&v<=60000)?btXlDate(v):String(v==null?'':v).trim(); if(/^\d{5}(\.\d+)?$/.test(t))t=btXlDate(+t);
   const m=t.match(/(\d{2,4})[.\/-](\d{1,2})(?:[.\/-](\d{1,2}))?/); if(!m)return {txt:t,mo:null}; let y=+m[1]; if(y<1911)y+=1911; const mo=+m[2];
   return {txt:t,mo:(y===+yr&&mo>=1&&mo<=12)?mo:null}; }
@@ -18489,7 +18524,7 @@ function wstImportBuild(){ const I=window._w5Imp, y=W5.year, rg=w5rg(W5.site), f
     const wc=(hid||ef==null)?0:+(wt*ef/1000).toFixed(10);   /* V129-116：對不到係數＝處理排放記 0（原本會用檔案的係數或檔案的排放量） */   /* V119-5 */
     const dt=w5MonthOf(s['日期'],y), key='匯入|'+I.stamp+'|'+pk.sheet.replace(/^C5 ?營運廢棄物-?/,'')+'|r'+s._r;
     const kindName=String(s['種類']||'')||(b?W5BIG[b]:''), wayName=String(s['處理方式']||'')||(w?w5optNm(w):'');
-    const e={'清運序號':key,'廢棄物種類':kindName,'廢棄物名稱':s['名稱']||'','處理方式':wayName,'清運日期':dt.txt,'廢棄物代號':s['代號']||'','清運商':s['清運商']||'','廠房或辦公室':s['廠房']||'',
+    const e={'清運序號':key,'廢棄物種類':kindName,'廢棄物名稱':s['名稱']||'','處理方式':wayName,'清運日期':w5DateTxt(s['日期'],dt.txt),'廢棄物代號':s['代號']||'','清運商':s['清運商']||'','廠房或辦公室':s['廠房']||'',
       '處理地點':s['處理地點']||'','清運單佐證編號':s['佐證']||'','收集表':I.fname,'收集表分頁':pk.sheet,'收集表列':s._r,'重量(公噸)':wt,'收集表處理係數':efX,'收集表處理排放量':xw,'收集表總排放量':s['總排放量'],
       '係數代號':code?code+'·'+(lib?lib.rg:rg)+'·'+fy:'','分類':catNm,'係數出處':lib?(lib.auth||'待 ESG 確認（各廠檔內沿用值）'):(code?'係數庫沒有這一格，處理排放先記 0；請向 ESG 反應，ESG 確認係數後會加進係數庫':''),'係數庫沒有':(!lib&&code&&!hid)?('匯入時係數庫沒有「'+code+' '+w5codeNm(code)+'」在 '+rg+' '+fy+' 年的條目，處理排放記 0。請向 ESG 反應，ESG 確認係數後會加進係數庫；加進去之後重新匯入才會算'):'','匯入':note,'匯入批':I.stamp};
     if(cp.b||cp.w)e['分類補選']='收集表寫「'+(s['種類']||'空白')+'／'+(s['處理方式']||'空白')+'」系統對不到類別，匯入時選「'+catNm+'」（V129-116）';
@@ -18509,7 +18544,7 @@ function wstImportBuild(){ const I=window._w5Imp, y=W5.year, rg=w5rg(W5.site), f
     if(tkm||tx){ if(tkm==null&&(xtef||tef))tkm=+((tx||0)*1000/(xtef||tef)).toFixed(6);
       const tc=hid?0:(tef!=null&&tkm!=null?+(tkm*tef/1000).toFixed(10):0);
       if((!TM||vp)&&!hid)need.push({k:vkey,sheet:pk.sheet,r:s._r,veh:vh0,vp:vp,nm:s['名稱']||s['種類']||'',pl:s['處理地點']||''});   /* V129-103 */
-      const te={'清運序號':key,'廢棄物種類':kindName,'廢棄物名稱':s['名稱']||'','運輸工具':vh||'','使用燃料':s['燃料']||'','運輸距離km':dist,'延噸公里':tkm,'重量(公噸)':wt,'處理地點':s['處理地點']||'','清運日期':dt.txt,
+      const te={'清運序號':key,'廢棄物種類':kindName,'廢棄物名稱':s['名稱']||'','運輸工具':vh||'','使用燃料':s['燃料']||'','運輸距離km':dist,'延噸公里':tkm,'重量(公噸)':wt,'處理地點':s['處理地點']||'','清運日期':w5DateTxt(s['日期'],dt.txt),
         '收集表':I.fname,'收集表分頁':pk.sheet,'收集表列':s._r,'收集表運輸排放量':tx,'運輸係數WTT':s['運輸WTT'],'運輸係數TTW':s['運輸TTW'],'係數說明':TM?'運輸係數＝C04／C09 共用運輸係數表（TTW '+TM.it.ttw+'＋WTT '+TM.it.wtt+'）':'運輸係數照檔案（共用運輸係數表認不出這個車種）','運輸係數代號':TM?trnXp.code(TM.it,'C04',y):null,'運輸係數車種':TM?TM.it.veh:null,'收集表運輸係數':xtef,'匯入':note,'匯入批':I.stamp};
       if(tef!=null)te['換算']='延噸公里 '+w5f(tkm||0,4)+' × 運輸係數 '+w5f(tef,10)+' kgCO2e/tkm ÷ 1000 ＝ '+w5f(tc,4)+' tCO₂e'; else { te['收集表沒有運輸係數']='運輸工具「'+(s['運輸工具']||'空白')+'」在共用運輸係數表認不出、檔案也沒有係數；運輸排放記 0，請在頁面上選車種'; if(!hid)warn.nTef=(warn.nTef||0)+1; }
       if(TM&&xtef!=null&&Math.abs(xtef-tef)>Math.max(1e-9,Math.abs(tef)*1e-6)&&Math.round(xtef*1e4)!==Math.round(tef*1e4)){ te['與收集表係數不同']='檔案 '+w5f(xtef,10)+'、共用運輸係數表「'+TM.it.veh+'」'+w5f(tef,10)+'，照係數表算'; if(!hid)warn.nDf=(warn.nDf||0)+1; }
