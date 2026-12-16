@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-211</b> · 2026/12/15</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-1</b> · 2026/12/15</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -3173,16 +3173,16 @@ TPLS['C01-02']={code:'C01-02',name:'非直接物料與服務（金額法）',how
    ['支付金額(當地幣)未稅','E','全年合計、未稅','350000'],['支付金額(USD)未稅','E','直接用美金付的才填','11200'],
    ['係數類別(中文翻譯)','S','下拉選單選一種；沒選也能匯入（系統先照本廠以前同名項目帶，帶不到的匯入後在頁面上選）','會計、稅務規劃、簿記和薪資單',null,{l:0,stop:1}],['佐證編號','O','','C1-S-001'],['備註','O','','']]}]};
 TPLS['C02']={code:'C02',name:'資本商品（金額法）',how:tplSvcHow('C02 資本商品','資本財（當年度新購的設備、軟體、建物改良…）'),
- lists:tplSvcLists('C02',[['「資本財項目」常見的寫法（帳上類別，選填）',['機器設備','製造設備','儀器設備','研展設備','辦公設備','電腦軟體','資料存儲設備','影音設備','運輸設備','空調設備','模具設備','電子設備','其他設備','建物改良']]]),
+ lists:tplSvcLists('C02'),   /* V129-212：拿掉帳上類別 */
  sheets:[{name:'資本商品明細',need:[['資產金額(當地幣)未稅','資產金額(USD)未稅']],
-  cols:[['供應商名稱','O','','○○機械'],['資本財項目','O','帳上類別；可用下拉選單選，也可以自己寫','機器設備',null,{l:1}],['資本財細項','R','設備或資產的名稱；沒有名稱的列不會匯入','珠擊機'],['資本財編號','O','資產編號','M-2026-001'],['採購數量','S','','1'],
+  cols:[['資產編號','O','有編號就填；系統用它認出以前年度同一個資產','M-2026-001'],['資產名稱','R','設備或資產的名稱；沒有名稱的列不會匯入','珠擊機'],['供應商名稱','O','廠商，記錄用','○○機械'],['採購數量','S','','1'],
    ['資產金額(當地幣)未稅','E','入帳金額、未稅','1280000'],['資產金額(USD)未稅','E','直接用美金付的才填','40900'],
-   ['係數類別(中文翻譯)','S','下拉選單選一種；沒選也能匯入（系統先照本廠以前同名項目帶，帶不到的匯入後在頁面上選）','切削及工具機附件、軋機及其他金屬加工機械',null,{l:0,stop:1}],['佐證編號','O','','C2-001'],['備註','O','','']]}]};
+   ['係數類別(中文翻譯)','S','下拉選單選一種；沒選也能匯入（系統先照本廠以前同一個資產帶——先比資產編號、再比名稱；以前沒有的，匯入後在頁面上選）','切削及工具機附件、軋機及其他金屬加工機械',null,{l:0,stop:1}],['佐證編號','O','','C2-001'],['備註','O','','']]}]};
 TPLS['C10']={code:'C10',name:'售出產品加工（委外加工・金額法）',how:tplSvcHow('C10 售出產品之加工／委外','加工品項（同一家廠商同一種加工可以合成一列）'),lists:tplSvcLists('C10'),
  sheets:[{name:'C10委外加工',need:[['加工費(當地幣)未稅','加工費(USD)未稅']],
-  cols:[['供應商名稱','S','委外加工廠商','○○表面處理'],['加工品項','R','加工的內容；沒有名稱的列不會匯入','陽極處理'],
+  cols:[['供應商名稱','S','委外加工廠商','○○表面處理'],['加工品項','R','加工的內容；沒有名稱的列不會匯入','陽極處理'],['產業類別','O','記錄用（不影響係數）','金屬加工'],
    ['加工費(當地幣)未稅','E','全年合計、未稅','860000'],['加工費(USD)未稅','E','直接用美金付的才填','27500'],
-   ['係數類別(中文翻譯)','S','下拉選單選一種；沒選也能匯入（系統先照本廠以前同名項目帶，帶不到的匯入後在頁面上選）','切削及工具機附件、軋機及其他金屬加工機械',null,{l:0,stop:1}],['佐證編號','O','','C10-001'],['備註','O','','']]}]};
+   ['係數類別(中文翻譯)','S','下拉選單選一種；沒選也能匯入（系統先照本廠以前同名的加工品項帶；以前沒有的，匯入後在頁面上選）','切削及工具機附件、軋機及其他金屬加工機械',null,{l:0,stop:1}],['佐證編號','O','','C10-001'],['備註','O','','']]}]};
 
 /* ── C05 營運廢棄物：一次清運一列（表頭照各廠「C5 營運廢棄物-台灣」那一版；分頁名稱開頭要是「C5 營運廢棄物」）
    種類、處理方式做成下拉選單（寫法＝系統的大類與處理方式名稱，w5BigOf／w5WayOf 都認得）；處理係數由系統照「種類＋處理方式＋廠區所在區域＋年度」帶。
@@ -11331,8 +11331,8 @@ window.selectSrc=function(i){
    - 設定驅動（SVC_CFG）：C02 資本商品（一樣是 美金 × EEIO）之後加一條設定就能用同一頁。
    ══════════════════════════════════════════════════════════════════════════ */
 const SVC_CFG={'C01-02':{unit:'USD',mtype:'金額',a1:'服務',defSrc:'C1 採購商品-服務',noun:'服務項目',ph:'例 會計師審計費',head:'服務項目 × 全年金額',codeP:'C01-02',form:'C1 採購商品-服務',thing:'服務',legendX:'　｜　廢棄物處理費照 ESG 收集表填在這裡，ESG 不計的選「不計入」'},
-  'C02':{unit:'USD',mtype:'金額',a1:'',defSrc:'C2 資本商品',noun:'資本財細項',ph:'例 珠擊機',head:'資本財 × 資產金額',codeP:'C02',form:'C2 資本商品',thing:'資本財',amtLabel:'資產金額',catCol:true,catLabel:'帳上類別',catSub:'選填',cats:['機器設備','製造設備','儀器設備','研展設備','辦公設備','電腦軟體','資料存儲設備','影音設備','運輸設備','空調設備','模具設備','電子設備','其他設備','建物改良'],im:'V92資本商品登錄'},
-  'C10':{unit:'USD',mtype:'金額',a1:'加工',defSrc:'C10 委外加工',noun:'加工品項',ph:'例 陽極處理',head:'加工品項 × 加工費',codeP:'C10',form:'C10 委外加工',thing:'加工',amtLabel:'加工費',im:'V93委外加工登錄'}};   /* V93：C10 委外加工（加工費 × EEIO） */   /* V92：C02 資本商品（同為 美金 × EEIO）；catCol＝多一欄「資本財項目」（存 attr1） */
+  'C02':{unit:'USD',mtype:'金額',a1:'',defSrc:'C2 資本商品',noun:'資產名稱',ph:'例 珠擊機',head:'資本財 × 資產金額',codeP:'C02',form:'C2 資本商品',thing:'資本財',amtLabel:'資產金額',catCol:false,gza:true,ano:true,catLabel:'帳上類別',catSub:'選填',cats:['機器設備','製造設備','儀器設備','研展設備','辦公設備','電腦軟體','資料存儲設備','影音設備','運輸設備','空調設備','模具設備','電子設備','其他設備','建物改良'],im:'V92資本商品登錄'},
+  'C10':{unit:'USD',mtype:'金額',a1:'加工',defSrc:'C10 委外加工',noun:'加工品項',ph:'例 陽極處理',head:'加工品項 × 加工費',codeP:'C10',form:'C10 委外加工',thing:'加工',amtLabel:'加工費',gza:true,indCol:true,im:'V93委外加工登錄'}};   /* V93：C10 委外加工（加工費 × EEIO） */   /* V92：C02 資本商品（同為 美金 × EEIO）；catCol＝多一欄「資本財項目」（存 attr1） */
 let SREC=[],SORIG={},SRET={},SHIST={byName:{},any:{},names:new Set(),all:new Set()},SPEND=[],SIMP=null,SNEW=-1,SFOC=null,SALL=null,SKB=null;
 function scfg(){return SVC_CFG[F.cat]||SVC_CFG['C01-02'];}
 const snorm=s=>String(s==null?'':s).replace(/[\s　]+/g,'').toLowerCase();
@@ -11353,7 +11353,7 @@ function svcLib(y){   /* 係數下拉：該年有效條目，一代號一條（�
   y=facY(+y||F.year); const m={}; svcLibAll(F.cat).forEach(f=>{ if(!f.esg_code||!inEff(f,y))return; const o=m[f.esg_code]; if(!o||(efF(f)||0)>(efF(o)||0))m[f.esg_code]=f; });
   const no=k=>{ const x=String(k).match(/-(\d+)$/); return x?+x[1]:9999; };
   return Object.keys(m).sort((a,b)=>no(a)-no(b)).map(k=>{ const f=m[k]; return {code:k,f:f,v:svcVal(f),zh:svcZh(f),enc:svcNm(f).en,en:svcNote(f,'Commodity'),ind:svcNote(f,'Industry'),fy:efF(f)}; }); }
-function spick(r){ const e=r.extra||{}; return {nm:r.source_name||'',amt:e['原幣金額']==null?'':String(e['原幣金額']),code:r._code||'',note:e['備註']||'',cat:r.attr1||''}; }
+function spick(r){ const e=r.extra||{}; return {nm:r.source_name||'',amt:e['原幣金額']==null?'':String(e['原幣金額']),code:r._code||'',note:e['備註']||'',cat:r.attr1||'',ano:e['資產編號']||'',sup:e['供應商']||'',indc:e['產業類別']||'',cur:e['幣別']||''}; }   /* V129-212：多看資產編號、廠商、產業類別、幣別 */
 function svoid(r){ return (+r.quantity||0)===0&&/留痕/.test(r.input_method||''); }
 function srows(){ return SREC.filter(r=>!svoid(r)); }
 function svcAmt(r){ const e=r.extra||{}; let v=e['原幣金額'], c=svcCurOf(e['幣別']); if((v==null||v==='')&&e['金額RMB']!=null){ v=e['金額RMB']; c=c||'CNY'; } return {v:(v==null||v==='')?null:num(v),cur:c||svcSiteCur()}; }
@@ -11365,9 +11365,51 @@ function svcCalc(r){   /* ① 系統算：原始輸入（當地幣）÷ 系統�
   if(code==='0')ef=0; else if(code){ f=svcEntry(code,F.year,F.cat)||((r._m&&r._m.xcat&&r._m.f&&r._m.f.esg_code===code)?svcEntry(code,F.year,r._m.f.category_id):null); if(f)ef=svcVal(f); }   /* V129-58-4：跨表（C08 等） */
   return {a:a,R:R,usd:usd,code:code,f:f,ef:ef,t:(ef==null||usd==null)?null:usd*ef/1000}; }
 document.addEventListener('change',function(ev){ const el=ev.target; if(!el||!el.matches||!el.matches('input[data-f="codeq"]'))return; const sel=el.parentNode&&el.parentNode.querySelector('select[data-f="code"]'); if(!sel)return; const v=String(el.value||'').trim(); let code='';   /* V129-71：打字選的類別 → 原本的類別下拉（沿用原本的存檔流程） */
-  if(/^不計入/.test(v))code='0'; else if(v){ const lib=svcLib(F.year), k=snorm(v); const hit=lib.find(x=>snorm(x.zh+(x.enc&&x.enc!==x.zh?'｜'+x.enc:''))===k)||lib.find(x=>snorm(x.zh)===k||snorm(x.enc||'')===k||snorm(x.en||'')===k); if(hit)code=hit.code; }
+  if(/^不計入/.test(v))code='0'; else if(v){ const lib=svcLib(F.year), k=snorm(v); const hit=lib.find(x=>snorm(x.zh+(x.enc&&x.enc!==x.zh?'｜'+x.enc:''))===k)||lib.find(x=>snorm((gzaItem(x.f)?gzaItem(x.f)+'｜':'')+x.zh+(x.enc&&x.enc!==x.zh?'｜'+x.enc:''))===k)||lib.find(x=>snorm(x.zh)===k||snorm(x.enc||'')===k||snorm(x.en||'')===k); if(hit)code=hit.code; }
   if(v&&!code){ el.style.borderColor='#c0392b'; el.title='係數庫沒有「'+v+'」，請從清單選'; return; } sel.value=code; sel.dispatchEvent(new Event('change',{bubbles:true})); },true);
-function svcSuggest(nm){ const k=snorm(nm); if(!k)return null; const L0=svcLib(F.year).find(x=>snorm(x.zh)===k||snorm(x.enc||'')===k||snorm(x.en||'')===k); if(L0)return {code:L0.code,why:'服務項目＝係數庫「'+(L0.zh||L0.en)+'」'};   /* V129-71：打的名稱剛好是係數庫的中文或英文 */ const s=SHIST.byName[k]; if(s)return {code:s.code,why:'依本廠 '+s.y+' 記錄（同名）'}; const o=SHIST.any[k]; if(o)return {code:o.code,why:'依他廠同名項目（'+o.sites.slice(0,3).join(' ')+'）'}; return null; }
+function svcSuggest(nm,ano){ if(scfg().gza)return svcHistSug(nm,ano); const k=snorm(nm); if(!k)return null; const L0=svcLib(F.year).find(x=>snorm(x.zh)===k||snorm(x.enc||'')===k||snorm(x.en||'')===k); if(L0)return {code:L0.code,why:'服務項目＝係數庫「'+(L0.zh||L0.en)+'」'};   /* V129-71：打的名稱剛好是係數庫的中文或英文 */ const s=SHIST.byName[k]; if(s)return {code:s.code,why:'依本廠 '+s.y+' 記錄（同名）'}; const o=SHIST.any[k]; if(o)return {code:o.code,why:'依他廠同名項目（'+o.sites.slice(0,3).join(' ')+'）'}; return null; }
+function svcHistOf(nm,ano){   /* V129-212：本廠以前年度同一個資產（先比資產編號，沒有再比名稱；取最近一年）＝預設的 GZA 商品 */
+  const a=snorm(ano||''), k=snorm(nm||''); if(a&&SHIST.byNo&&SHIST.byNo[a])return Object.assign({by:'編號'},SHIST.byNo[a]); if(k&&SHIST.byName[k])return Object.assign({by:'名稱'},SHIST.byName[k]); return null; }
+function svcHistSug(nm,ano){ const h=svcHistOf(nm,ano); if(h)return {code:h.code,why:'依本廠 '+h.y+' 同'+h.by}; const k=snorm(nm); if(!k)return null; const L0=svcLib(F.year).find(x=>snorm(x.zh)===k||snorm(x.enc||'')===k||snorm(x.en||'')===k); return L0?{code:L0.code,why:'名稱＝係數庫「'+(L0.zh||L0.en)+'」'}:null; }   /* 不再拿他廠同名自動帶（使用者 261215：過去沒有的讓使用者選） */
+const SVC_CURS=['TWD','CNY','VND','THB','USD','SGD','MYR'];
+function svcGzW(C,decl){   /* V129-212：欄寬百分比（svcFitCols 會再照數字寬度勻） */
+  const hw=(typeof srows==='function'&&srows().length>=99)?3.2:2.4;   /* V129-212-1：三位數序號放得下 */
+  const A=C.ano?[['#',hw],['ano',7.6],['nm',10.5],['sup',8.5]]:[['#',hw],['nm',8],['sup',11],['indc',7.6]];
+  const B=(window.SVCGZ_REG_OPEN?[['ind',7],['sub',8.5],['com',12]]:[['com',20]]).concat([['amt',7.2],['cur',5.6],['usd',6.5],['ef',7.6],['t',5.8]]);   /* V129-212-1：產業、子類別收起時不畫，寬度給商品 */
+  const L=A.concat(B); const used=L.reduce((a,x)=>a+x[1],0); const x=decl?0:1.6; return L.map(z=>z[1]).concat([Math.max(3,100-used-x)]).concat(decl?[]:[x]); }
+function svcGzHead(C,decl,curZh){ const sm=t=>'<br><span class="fmini" style="font-weight:400">'+t+'</span>';
+  return '<th class="tl">#</th>'+(C.ano?'<th class="tl" title="有編號就填；系統用它認出以前年度同一個資產">資產編號</th>':'')+'<th class="tl">'+esc(C.noun)+'</th><th class="tl" title="記錄用，不影響係數">廠商'+sm('記錄用')+'</th>'
+    +(C.indCol?'<th class="tl" title="收集表 D 欄「產業類別」，記錄用，不影響係數">產業類別'+sm('記錄用')+'</th>':'')
+    +(window.SVCGZ_REG_OPEN?'<th class="tl" title="GZA 產業（選了商品自動帶）">產業'+sm('Industry')+'</th><th class="tl" title="GZA 子類別（選了商品自動帶）">子類別'+sm('Subcategory')+'</th>':'')
+    +'<th class="tl" title="GZA 商品（係數庫 '+esc(C.codeP)+'）：選這一欄，產業、子類別、係數跟著帶">商品 <button type="button" class="sec" onclick="svcGzRegTog(event)" title="GZA 產業、子類別（跟著商品自動帶）'+(window.SVCGZ_REG_OPEN?'收起':'在商品左邊展開')+'" style="font-size:11px;padding:0 6px;font-weight:400;margin-left:4px">'+(window.SVCGZ_REG_OPEN?'▾ 收起產業／子類別':'▸ 產業／子類別')+'</button>'+sm(decl?'Commodity':'選這一欄 Commodity')+'</th>'
+    +'<th class="R">'+esc(C.amtLabel||'金額')+sm('原幣，未稅')+'</th><th class="tl">幣別</th><th class="R">美金＊</th><th class="R sep" title="係數庫該年版的係數（kgCO₂e／美金）">係數 EF＊'+sm('kgCO₂e／美金')+'</th>'
+    +(decl?'<th class="R" title="原始輸入 × 系統匯率表 × 係數庫 '+F.year+' 年版；算不出的列照存的數">碳排＊'+sm('tCO₂e')+sm('① 系統算')+'</th>':'<th class="R">碳排＊'+sm('tCO₂e')+'</th>')
+    +'<th class="tl">備註</th>'+(decl?'':'<th></th>'); }
+function svcGzRow(O){ const {r,i,ret,c,code,L,fz,fen,gf,gtip,canEdit,decl,chg,amtCell,usdTip,diff,t2,whyTip,e,lib,C,Y,m,fcell}=O; const ed=canEdit&&!ret;
+  const d=gf?gzaDims(gf):{ind:{},sub:{}}; const two=(z,en)=>(z||en)?('<div class="gzz2 gzsp">'+esc(z||en)+'</div>'+(z&&en&&z!==en?'<div class="fmini gzen2" title="'+esc(en)+'">'+esc(en)+'</div>':'')):'<span class="dash">—</span>';   /* V129-212-1 */
+  const inp=(f,v,ph,extra)=>'<td class="edit'+(chg(f)?' chgd':'')+'"><input class="tl" data-rid="'+r.record_id+'" data-f="'+f+'" value="'+esc(v||'')+'" placeholder="'+esc(ph)+'"'+(extra||'')+' style="text-align:left;width:100%;min-width:0;box-sizing:border-box"></td>';
+  const txt=(v,cls)=>'<td class="tl'+(cls?' '+cls:'')+'" title="'+esc(v||'')+'">'+(v?'<div class="gzsp">'+esc(v)+'</div>':'')+'</td>';   /* V129-212-1：放不下由 gzSplitAll 拆行 */
+  const h0=svcHistOf(r.source_name,e['資產編號']); const hw=(ed&&h0&&code&&h0.code!==code)?'<div class="fmini" style="color:#a35a00;white-space:normal" title="選得跟以前不一樣，請確認">⚠ 本廠 '+h0.y+' 同'+h0.by+'是「'+esc(((lib.find(x=>x.code===h0.code)||{}).zh)||h0.code)+'」</div>':'';
+  let com; if(ed){ com=fcell.replace(/<div class="fmini" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"[^>]*>[\s\S]*<\/div><\/td>$/,'<div class="fmini gzen2" title="'+esc(fen||'')+'">'+esc(fen||'')+'</div>'+(r._why?'<div class="fmini" style="color:#14603F">'+esc(r._why)+'</div>':'')+hw+'</td>'); }
+  else com=fcell.replace(/<div class="fmini" style="color:#7a8f84">[^<]*<\/div>/,'').replace(/<\/td>$/,(code&&code!=='0'&&fen?'<div class="fmini gzen2" title="'+esc(fen)+'">'+esc(fen)+'</div>':'')+'</td>');
+  com=com.replace('<div class="svc1"','<div class="svc1 gzsp"').replace(/<div class="fmini" style="color:#b8860b"/g,'<div class="fmini gzsp" style="color:#b8860b"');   /* V129-212-1：商品中文、清冊係數註記也拆行 */
+  const curCell=ed?'<td class="edit'+(chg('cur')?' chgd':'')+'"><select data-rid="'+r.record_id+'" data-f="cur" style="width:100%;min-width:0;font:inherit;font-size:12px;padding:1px 0">'+SVC_CURS.concat(SVC_CURS.indexOf(c.a.cur)<0?[c.a.cur]:[]).map(k=>'<option value="'+k+'"'+(k===c.a.cur?' selected':'')+'>'+k+'</option>').join('')+'</select></td>':'<td class="tl">'+esc(c.a.v==null?'':c.a.cur)+'</td>';
+  const nb=[e['備註'],e['佐證編號']?'佐證 '+e['佐證編號']:'',e['細項'],e['部門'],(e['採購數量']!=null&&e['採購數量']!=='')?'數量 '+e['採購數量']:''].filter(Boolean).join('｜');
+  const noteCell=ed?inp('note',e['備註'],'佐證／說明',' title="'+esc(nb)+'"'):'<td class="tl" style="white-space:normal;font-size:11.5px;color:#3f544a;overflow-wrap:anywhere" title="'+esc(nb)+'"><div class="nclamp">'+esc(nb)+'</div></td>';
+  const amt=amtCell.replace(/ <span class="fmini">[A-Z]{3}<\/span>/,'');
+  return '<tr'+(ret?' style="opacity:.45;text-decoration:line-through"':'')+'><td class="tl">'+(i+1)+(r._new?' <span style="color:#b8860b;font-size:10px">新</span>':'')+'</td>'
+    +(C.ano?(ed?inp('ano',e['資產編號'],'沒有就空著'):txt(e['資產編號'],'')):'')
+    +(ed?'<td class="edit'+(chg('nm')?' chgd':'')+'"><input class="tl" data-rid="'+r.record_id+'" data-f="nm" value="'+esc(r.source_name||'')+'" placeholder="'+esc(C.ph)+'" list="svc_dl_nm" autocomplete="off" style="text-align:left;width:100%;min-width:0;box-sizing:border-box"></td>'
+        :'<td class="tl" title="'+esc(r.source_name||'')+'">'+(r.source_name?'<div class="gzsp">'+esc(r.source_name)+'</div>':'')+(e['清冊沒有這一列']?'<div class="fmini" style="color:#b8860b" title="'+esc(e['清冊沒有這一列'])+'">清冊沒有這一列</div>':'')+'</td>')
+    +(ed?inp('sup',e['供應商'],'廠商名稱'):txt(e['供應商'],'gzsup'))
+    +(C.indCol?(ed?inp('indc',e['產業類別'],'例 金屬加工'):txt(e['產業類別'],'gzsup')):'')
+    +(window.SVCGZ_REG_OPEN?'<td class="tl gzc">'+(code&&code!=='0'?two(d.ind.zh,d.ind.en):'<span class="dash">—</span>')+'</td><td class="tl gzc">'+(code&&code!=='0'?two(d.sub.zh,d.sub.en):'<span class="dash">—</span>')+'</td>':'')
+    +com+amt+curCell
+    +'<td class="ro"'+usdTip+'>'+(c.usd==null?'<span class="dash">—</span>':nf(c.usd,2))+'</td>'
+    +'<td class="ro sep" data-sv="ef">'+(c.ef==null?'<span class="dash">—</span>':fvA(c.f&&c.f.factor_id,nf(c.ef,10)))+'</td>'
+    +(decl?'<td class="ro" data-sv="t"'+(diff?' title="'+esc('跟存的數 '+nf(t2,4)+' t 不同：'+whyTip)+'"':'')+'><b>'+nf(svcSys(r,c),4)+'</b>'+(c.t==null?'<div class="fmini" style="color:#7a8f84;font-weight:400" title="系統算不出（單位不是金額／沒有金額／品項認不出），照資料庫存的數">照存的數</div>':'')+'</td>':'<td class="ro" data-sv="t"><b>'+(c.t==null?'<span style="color:#c0392b" title="沒有金額、匯率或係數">—</span>':nf(c.t,4))+'</b></td>')
+    +noteCell
+    +(decl?'':'<td>'+(canEdit?'<a href="javascript:void(0)" onclick="svcDrop('+r.record_id+')" title="'+(r._new?'移除這列（尚未儲存）':(ret?'取消移除':'移除此列（已儲存的列不刪，改歸零留痕）'))+'" style="color:#a33;text-decoration:none;font-size:12px">'+(ret?'↶':'✕')+'</a>':'')+'</td>')+'</tr>'; }
 function svcNew(){ const C=scfg(); return {record_id:SNEW--,_new:true,site_id:F.site,data_year:F.year,data_month:null,category_id:F.cat,equipment_name:null,source_name:'',quantity:0,quantity_unit:C.unit,measurement_type:C.mtype,attr1:C.catCol?'':C.a1,attr2:'',data_source_note:C.defSrc,extra:{'填報方式':'年量'},factor_id:null,_code:'',_why:'',_m:{}}; }
 function svcRounded(efR,ef,q,t){ if(ef==null)return false; for(const d of [2,3,4,5]){ const p=Math.pow(10,d); const rv=Math.round(ef*p)/p; if(efR!=null&&Math.abs(efR-rv)<1e-9)return true; if(q>0&&Math.abs(q*rv/1000-t)<=0.00006)return true; } return false; }
 function svcRowWhy(r,c){   /* 一列 ① 與 ② 的差異拆成：匯率／係數（版本、位數、其他）／單位不是貨幣／沒有金額／找不到係數（照 C03 樣板：0.00005 t 以下＝第 4 位進位差不算） */
@@ -11473,25 +11515,48 @@ async function svcLoad(){
   if(error){box.innerHTML='<div class="msg err">'+esc(error.message)+'</div>';return;}
   SREC=(data||[]).map(r=>{ r._new=false; const m=svcRowCode(r,F.cat,svcHint(r)); r._m=m; r._code=m.code||''; r._why=''; return r; });
   SORIG={}; SRET={}; SPEND=[]; SREC.forEach(r=>SORIG[r.record_id]=JSON.stringify(spick(r)));
-  SHIST={byName:{},any:{},names:new Set(),all:new Set(),cats:new Set((SALL?SALL.rows:[]).map(r=>String(r.attr1||'').trim()).filter(x=>x&&!/^(資本商品|採購資本商品|服務)$/.test(x)))};   /* V92：資本財項目候選 */   /* 幫忙記：本廠各年（本年除外）同名 → 最近一年的代號；全集團同名 → 最多廠用的代號 */
+  SHIST={byName:{},byNo:{},any:{},names:new Set(),all:new Set(),cats:new Set((SALL?SALL.rows:[]).map(r=>String(r.attr1||'').trim()).filter(x=>x&&!/^(資本商品|採購資本商品|服務)$/.test(x)))};   /* V92：資本財項目候選 */   /* 幫忙記：本廠各年（本年除外）同名 → 最近一年的代號；全集團同名 → 最多廠用的代號 */
   const cnt={};
   (SALL?SALL.rows:[]).filter(r=>!svoid(r)).sort((a,b)=>b.data_year-a.data_year).forEach(r=>{ const nm=String(r.source_name||'').trim(); if(!nm||/^[年月季]$/.test(nm))return; SHIST.all.add(nm); const k=snorm(nm); const m=svcRowCode(r,F.cat); if(!m.code)return;
-    if(r.site_id===F.site){ SHIST.names.add(nm); if(r.data_year!==F.year&&!SHIST.byName[k])SHIST.byName[k]={code:m.code,y:r.data_year}; }
+    if(r.site_id===F.site){ SHIST.names.add(nm); if(r.data_year!==F.year&&!SHIST.byName[k])SHIST.byName[k]={code:m.code,y:r.data_year}; const an=snorm(String((r.extra||{})['資產編號']||'').trim()); if(an&&r.data_year!==F.year&&!SHIST.byNo[an])SHIST.byNo[an]={code:m.code,y:r.data_year}; }   /* V129-212：同資產編號 */
     const c=(cnt[k]=cnt[k]||{}); (c[m.code]=c[m.code]||new Set()).add(r.site_id); });
   Object.keys(cnt).forEach(k=>{ const best=Object.keys(cnt[k]).sort((a,b)=>cnt[k][b].size-cnt[k][a].size)[0]; SHIST.any[k]={code:best,sites:[...cnt[k][best]].sort()}; });
   F.svNote=await entryNote(F.site,F.year,F.cat);   /* V129-19：與明細檔的差異原因（鍵＝類別@登錄） */
   F.svGrp=svcDecl(F.year)?(F.cat==='C01-02'?await entryCidLoad(F.site,F.year,['C01-02']):await entryGrpLoad(F.site,F.year,F.cat,[F.cat])):null;   /* V129-68：② 收割數字＝全集團頁那一格（C01-02＝C01 展開的 C01-02 小計） */
   svcRender();
 }
+window.svcGzRegTog=function(ev){ if(ev){ ev.stopPropagation(); ev.preventDefault(); } window.SVCGZ_REG_OPEN=!window.SVCGZ_REG_OPEN; svcRender(); };   /* V129-212-1：C02／C10 產業、子類別展開／收起（整張表重畫，合計列跨欄跟著變） */
+function gzSplitAll(){   /* V129-212-1：C02／C10 名稱放不下＝拆成幾行、每行一個 div 不折行（格式規則：名稱太長拆兩行，不在詞中間斷、不切字） */
+  const cv=gzSplitAll._c||(gzSplitAll._c=document.createElement('canvas').getContext('2d'));
+  document.querySelectorAll('#s101wrap table.svct.gz .gzsp').forEach(el=>{ if(!el.offsetParent)return;
+    if(el.dataset.gzt==null){ el.dataset.gzt=el.textContent.replace(/\s+/g,' ').trim(); el.dataset.gzb=el.querySelector('b')?'1':''; el.dataset.gzh=el.innerHTML; }
+    const t=el.dataset.gzt; if(!t)return; el.innerHTML=el.dataset.gzh;
+    const fe=(el.dataset.gzb&&el.querySelector('b'))||el, cs=getComputedStyle(fe); cv.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+    const W=el.clientWidth-3; if(W<20)return; const fit=x=>cv.measureText(x).width<=W;
+    if(fit(t))return;
+    const p1=(r,q)=>/[、，,／\/]/.test(r[q-1])||/^\s*[（(]/.test(r.slice(q));   /* 先在「、」或括號前斷 */
+    const p2=(r,q)=>/^(及|與|和|或|有限公司|股份|-|－)/.test(r.slice(q))||/[)）]/.test(r[q-1]);
+    const p3=(r,q)=>/^(精密|科技|電子|電腦|週邊|金屬|機械|五金|製品|工業|智能|塑膠|模具|汽車|工貿|貿易|實業|製造|設備|加工)/.test(r.slice(q))||/[市鎮縣省區]/.test(r[q-1]);   /* 再來在常見的詞頭前斷，不在詞中間斷 */
+    const L=[]; let r=t, g=0;
+    while(r&&g++<3){ if(fit(r)||g===3){ L.push(r); break; }
+      let k=0; while(k<r.length&&fit(r.slice(0,k+1)))k++; if(k<1)k=1; let p=0, best=1e9;
+      /* 挑斷點：剩下的一行放得下優先 → 「、」括號 → 及／與／有限公司 → 詞頭；第一段別太短；同分挑兩段長度接近的 */
+      [p1,p2,p3].forEach((pf,pi)=>{ for(let q=Math.min(2,k);q<=k;q++){ if(!pf(r,q))continue; const sc=(fit(r.slice(q).trim())?0:10)+pi*3+(q<k*0.4?4:0)+Math.abs(q-(r.length-q))/100; if(sc<best){ best=sc; p=q; } } });
+      if(!p){ const sp=r.lastIndexOf(' ',k); p=(sp>=2)?sp+1:k; }
+      L.push(r.slice(0,p).trim()); r=r.slice(p).trim(); }
+    const B=x=>el.dataset.gzb?'<b style="font-weight:600">'+esc(x)+'</b>':esc(x);
+    el.innerHTML=L.map((x,i)=>'<div style="white-space:nowrap'+(i===2&&!fit(x)?';overflow:hidden;text-overflow:ellipsis" title="'+esc(t):'')+'">'+B(x)+'</div>').join(''); });
+  if(window.ResizeObserver)document.querySelectorAll('#s101wrap table.svct.gz').forEach(tb=>{ if(tb._gzRO)return; const sig=()=>[...tb.querySelectorAll('thead tr.cols th')].map(h=>h.offsetWidth).join(','); let s0=sig();   /* 欄寬不經 svcFitCols 改變（捲軸出現、外框變窄）也重拆 */
+    tb._gzRO=new ResizeObserver(()=>{ const s1=sig(); if(s1===s0)return; s0=s1; requestAnimationFrame(()=>{ try{ gzSplitAll(); }catch(e){} }); }); tb._gzRO.observe(tb); tb.querySelectorAll('thead tr.cols th').forEach(h=>tb._gzRO.observe(h)); }); }
 function svcFitCols(){   /* V94-4：數字欄放不下就加寬（泰銖／越南盾上億的合計會跟隔壁欄黏在一起）；從文字欄勻，不夠才動備註；總寬不變、不會左右捲 */
   document.querySelectorAll('#s101wrap table.svct,#s101wrap table.mtbl').forEach(tb=>{ const cols=[...tb.querySelectorAll('colgroup col')]; const ths=[...tb.querySelectorAll('thead tr.cols th')];
   if(!cols.length||cols.length!==ths.length)return; cols.forEach(c=>{ if(c.dataset.base==null)c.dataset.base=c.style.width; else c.style.width=c.dataset.base; });   /* 每次從原本的百分比開始量 */
   const cur=ths.map(th=>th.offsetWidth); if(!cur.some(w=>w>0))return; const need=cur.slice(); const isNum=i=>ths[i].classList.contains('R');
-  tb.querySelectorAll('tbody tr').forEach(tr=>{ let ci=0; [...tr.children].forEach(td=>{ const sp=+td.colSpan||1; if(sp===1&&ths[ci]&&isNum(ci)){ const w=td.scrollWidth; if(w>need[ci])need[ci]=w; } ci+=sp; }); });
+  tb.querySelectorAll('tbody tr').forEach(tr=>{ let ci=0; [...tr.children].forEach(td=>{ const sp=+td.colSpan||1; if(sp===1&&ths[ci]&&isNum(ci)){ let w=td.scrollWidth; if(tb.classList.contains('gz')){ const rg=document.createRange(); rg.selectNodeContents(td); const z=(td.offsetWidth?td.getBoundingClientRect().width/td.offsetWidth:1)||1, q=getComputedStyle(td); w=Math.max(w,Math.ceil(rg.getBoundingClientRect().width/z+parseFloat(q.paddingLeft)+parseFloat(q.paddingRight))+2); } if(w>need[ci])need[ci]=w; }   /* V129-212-1 */ ci+=sp; }); });
   const nw=cur.slice(); let extra=0; need.forEach((w,i)=>{ if(isNum(i)&&w>cur[i]+1){ nw[i]=w+6; extra+=nw[i]-cur[i]; } }); if(extra<=0)return;
   const ds=ths.map((th,i)=>({i:i,pri:/備註/.test(th.textContent)?2:((th.classList.contains('tl')&&th.textContent.trim()!=='#')?1:0),room:Math.max(0,cur[i]-72)})).filter(d=>d.pri>0);
   let left=extra; [1,2].forEach(p=>{ if(left<=0)return; const g=ds.filter(d=>d.pri===p); const room=g.reduce((a,d)=>a+d.room,0); if(room<=0)return; const take=Math.min(left,room); g.forEach(d=>{ nw[d.i]-=take*d.room/room; }); left-=take; });
-  const sum=nw.reduce((a,b)=>a+b,0); cols.forEach((c,i)=>{ c.style.width=(nw[i]/sum*100).toFixed(3)+'%'; }); }); }   /* V94-6：每張表各自量 */
+  const sum=nw.reduce((a,b)=>a+b,0); cols.forEach((c,i)=>{ c.style.width=(nw[i]/sum*100).toFixed(3)+'%'; }); }); try{ gzSplitAll(); }catch(e){ console.warn('gzSplitAll',e); } }   /* V94-6：每張表各自量；V129-212-1：欄寬定了再拆長名稱 */
 if(!window._svcFitRs){ window._svcFitRs=1; let _t=null; window.addEventListener('resize',()=>{ clearTimeout(_t); _t=setTimeout(svcFitCols,250); }); }
 function fitTables(){   /* V94-6：最後防線——表格比外框寬、或數字格放不下（字型比預期寬、畫面較窄），整張表字縮小一點（最小 10.5px）；不藏欄、不左右捲 */
   const box=document.getElementById('src_form'); if(!box)return;
@@ -11505,7 +11570,7 @@ window.fitTables=()=>{ svcFitCols(); fitTables(); };   /* 本機測試用：立�
 function svcRender(){
   const box=document.getElementById('src_form'); const C=scfg(); const Y=F.year;
   const decl=svcDecl(Y), canEdit=svcCanEdit(), lk=(typeof yearLocked==='function')&&yearLocked(Y);
-  const rows=srows(), lib=svcLib(Y), cur=svcSiteCur(), R=svcRateFor(cur,Y), curZh=CURZH[cur]||cur;
+  const rows=srows(), lib=svcLib(Y), cur=svcSiteCur(), R=svcRateFor(cur,Y), curZh=CURZH[cur]||cur; const GZ=!!C.gza;   /* V129-212 */
   const pill=(bg,fg,bd,t)=>'<span style="background:'+bg+';color:'+fg+';border:1px solid '+bd+';border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700">'+t+'</span>';
   let chip='';
   if(decl)chip=pill('#e8f1fb','#1f4e79','#bcd4ee','📘 '+Y+' 已申報·只看不改');
@@ -11528,7 +11593,7 @@ function svcRender(){
   h+='<div style="padding:8px 12px;font-size:12px;color:var(--d);background:#eef4f0;border-bottom:1px solid #d7e5dd;display:flex;gap:14px 22px;flex-wrap:wrap;align-items:flex-end">'
     +'<div><div class="fmini">匯率</div>'+rateTxt+'</div>'
     +'<div><div class="fmini">美金＊</div>當地幣 ÷ 匯率</div>'
-    +'<div><div class="fmini">係數</div>'+(decl?'清冊選的'+esc(C.thing)+'類別；① 用係數庫 '+Y+' 年版重算':'先選第一欄的類別（係數庫 '+esc(C.codeP)+'，'+lib.length+' 種＋不計入）；同名項目系統先帶')+'</div>'
+    +'<div><div class="fmini">係數</div>'+(decl?'清冊選的'+esc(C.thing)+'類別；① 用係數庫 '+Y+' 年版重算':(GZ?'選「商品」欄（係數庫 '+esc(C.codeP)+'，'+lib.length+' 種＋不計入），產業、子類別跟著帶；本廠以前有同'+(C.ano?'編號或同':'')+'名的，先帶以前選的':'先選第一欄的類別（係數庫 '+esc(C.codeP)+'，'+lib.length+' 種＋不計入）；同名項目系統先帶'))+'</div>'
     +'<div><div class="fmini">碳排放量＊</div>美金 × 係數 kgCO₂e/美金 ÷ 1000 ＝ tCO₂e</div></div>';
   if(decl)h+='<div style="padding:4px 12px;font-size:12px;color:#1f4e79;background:#f3f8fd;border-bottom:1px solid #dce8f5">這一年已申報，只看不改：每列只有 <b>系統算</b>，跟收割數字（全集團頁）的比對與差異原因在上方　<span title="系統算＝原始輸入 × 系統匯率表 × 係數庫 '+Y+' 年版；算不出的列照存的數" style="cursor:help;color:var(--p);font-weight:700;white-space:nowrap">ⓘ</span></div>';   /* V106-1：說明收成一行 */
   if(!rows.length)h+='<div class="msg" style="margin:10px 12px">此廠此年尚無資料。'+(canEdit?'按「＋ 新增項目」開始登錄，或「⬆ 匯入」ESG 收集表「'+esc(C.form)+'」。':'')+'</div>';
@@ -11536,11 +11601,11 @@ function svcRender(){
   if(rows.length){
     const dl=(id,arr)=>'<datalist id="'+id+'">'+[...new Set(arr.map(s=>String(s||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>';
     if(canEdit)h+=dl('svc_dl_nm',[...SHIST.names].concat([...SHIST.all])); if(canEdit&&C.catCol)h+=dl('svc_dl_cat',(C.cats||[]))   /* V119-8：只列標準類別（原本連全集團歷年寫過的字都倒出來：機械設備／機器設備並列、還有整台機器名稱） */;   /* V92：資本財項目候選 */   /* 輸入候選：本廠＋他廠用過的項目名稱 */
-    if(canEdit)h+=dl('svc_dl_code',['不計入（係數 0）'].concat(lib.map(x=>x.zh+(x.enc&&x.enc!==x.zh?'｜'+x.enc:''))));   /* V129-71：類別欄打中文或英文找 */
-    const W=C.catCol?(decl?[4,12,15,16,9,9,7,8,9,11]:[4,16,13,14,10,9,7,8,10,7,2]):(decl?[4,14,17,19,10,10,7,8,11]:[4,18,14,16,11,10,7,8,10,2]);   /* V129-84-3：類別拆中文／英文兩欄 */   /* V129-68：已申報年度拿掉 ② 欄 */   /* V119-9：類別搬到第一欄 */   /* V92：C02 多一欄資本財項目；序號欄 4%（已申報年度常超過 100 列） */   /* 欄寬百分比；表頭可換行（窄畫面「支付金額（台幣，未稅）」不壓到隔壁欄） */
-    h+='<style>#s101wrap table.svct thead th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.svct .svc1,#s101wrap table.svct td.svcen,#s101wrap table.svct td.svc1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s101wrap table.svct td.svcen.svcen2{white-space:normal;overflow:visible;text-overflow:clip}#s101wrap table.svct .nclamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}#s101wrap select[data-f="code"] option{color:#000}#s101wrap select[data-f="code"] option[value=""]{color:#a33}</style><table class="svct snr" style="width:100%;table-layout:fixed"><colgroup>'+W.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr class="cols" style="background:#fafcfb"><th class="tl">#</th><th class="tl" title="這一列屬於係數庫 '+esc(C.codeP)+' 的哪一種（中英對照）；選了，係數就帶出來">'+esc(C.thing)+'類別<br><span class="fmini" style="font-weight:400">'+(decl?'（對應係數庫 '+esc(C.codeP)+'）':'（係數庫 '+esc(C.codeP)+'，選了就帶出係數）')+'</span></th><th class="tl" title="係數庫的英文品名">英文<br><span class="fmini" style="font-weight:400">English</span></th><th class="tl">'+esc(C.noun)+'</th><th class="R">'+esc(C.amtLabel||'支付金額')+'<br><span class="fmini" style="font-weight:400">（'+esc(curZh)+'，未稅）</span></th><th class="R">美金＊</th><th class="R sep" title="係數庫該年版的係數（kgCO₂e／美金）">係數 EF＊<br><span class="fmini" style="font-weight:400">kgCO₂e／美金</span></th>'
+    if(canEdit)h+=dl('svc_dl_code',['不計入（係數 0）'].concat(lib.map(x=>(GZ&&gzaItem(x.f)?gzaItem(x.f)+'｜':'')+x.zh+(x.enc&&x.enc!==x.zh?'｜'+x.enc:''))));   /* V129-212：GZA 版面前面多「項目｜」，打項目（例 辦公設備）就只剩那幾個 */   /* V129-71：類別欄打中文或英文找 */
+    const W=GZ?svcGzW(C,decl):C.catCol?(decl?[4,12,15,16,9,9,7,8,9,11]:[4,16,13,14,10,9,7,8,10,7,2]):(decl?[4,14,17,19,10,10,7,8,11]:[4,18,14,16,11,10,7,8,10,2]);   /* V129-84-3：類別拆中文／英文兩欄 */   /* V129-68：已申報年度拿掉 ② 欄 */   /* V119-9：類別搬到第一欄 */   /* V92：C02 多一欄資本財項目；序號欄 4%（已申報年度常超過 100 列） */   /* 欄寬百分比；表頭可換行（窄畫面「支付金額（台幣，未稅）」不壓到隔壁欄） */
+    h+='<style>#s101wrap table.svct thead th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.svct .svc1,#s101wrap table.svct td.svcen,#s101wrap table.svct td.svc1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s101wrap table.svct td.svcen.svcen2{white-space:normal;overflow:visible;text-overflow:clip}#s101wrap table.svct td.gzc{white-space:normal;line-height:1.3}#s101wrap table.svct .gzen2{color:#7a8f84;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s101wrap table.svct td.gzsup{font-size:12px;color:#3f544a}#s101wrap table.svct.gz .svc1{white-space:normal;overflow:visible;text-overflow:clip}#s101wrap table.svct.gz thead th{white-space:nowrap}#s101wrap table.svct .nclamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}#s101wrap select[data-f="code"] option{color:#000}#s101wrap select[data-f="code"] option[value=""]{color:#a33}</style><table class="svct snr'+(GZ?' gz':'')+'" style="width:100%;table-layout:fixed"><colgroup>'+W.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr class="cols" style="background:#fafcfb">'+(GZ?svcGzHead(C,decl,curZh):'<th class="tl">#</th><th class="tl" title="這一列屬於係數庫 '+esc(C.codeP)+' 的哪一種（中英對照）；選了，係數就帶出來">'+esc(C.thing)+'類別<br><span class="fmini" style="font-weight:400">'+(decl?'（對應係數庫 '+esc(C.codeP)+'）':'（係數庫 '+esc(C.codeP)+'，選了就帶出係數）')+'</span></th><th class="tl" title="係數庫的英文品名">英文<br><span class="fmini" style="font-weight:400">English</span></th><th class="tl">'+esc(C.noun)+'</th><th class="R">'+esc(C.amtLabel||'支付金額')+'<br><span class="fmini" style="font-weight:400">（'+esc(curZh)+'，未稅）</span></th><th class="R">美金＊</th><th class="R sep" title="係數庫該年版的係數（kgCO₂e／美金）">係數 EF＊<br><span class="fmini" style="font-weight:400">kgCO₂e／美金</span></th>'
       +(decl?'<th class="R" title="原始輸入 × 系統匯率表 × 係數庫 '+Y+' 年版；算不出的列照存的數">碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span><br><span class="fmini" style="font-weight:400">① 系統算</span></th>':'<th class="R">碳排放量＊<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th>')
-      +(C.catCol?'<th class="tl" title="帳上的類別（ESG 收集表的「資本財項目」欄，例：機器設備、辦公設備）。選填，只是分類用，不影響係數">'+esc(C.catLabel)+(C.catSub&&!decl?'<br><span class="fmini" style="font-weight:400">（'+esc(C.catSub)+'）</span>':'')+'</th>':'')+'<th class="tl">備註</th>'+(decl?'':'<th></th>')+'</tr></thead><tbody>';
+      +(C.catCol?'<th class="tl" title="帳上的類別（ESG 收集表的「資本財項目」欄，例：機器設備、辦公設備）。選填，只是分類用，不影響係數">'+esc(C.catLabel)+(C.catSub&&!decl?'<br><span class="fmini" style="font-weight:400">（'+esc(C.catSub)+'）</span>':'')+'</th>':'')+'<th class="tl">備註</th>'+(decl?'':'<th></th>'))+'</tr></thead><tbody>';
     const chgOf=r=>{const o0=SORIG[r.record_id]?JSON.parse(SORIG[r.record_id]):null,n0=spick(r); return f=>r._new||(!!o0&&String(o0[f])!==String(n0[f]));};
     rows.forEach((r,i)=>{ const e=r.extra||{}; const c=svcCalc(r); const chg=chgOf(r); const ret=!!SRET[r.record_id]; const m=r._m||{};
       if(!ret){ if(c.a.v!=null)TA+=c.a.v; else aOk=false; if(c.usd!=null)TU+=c.usd; if(c.t!=null)T1+=c.t; else if(decl)T1+=(+r.co2e_draft||0); T2+=(+r.co2e_draft||0); }   /* V129-68：已申報年度算不出照存的數 */ if(r._new)nNew++; if(!c.code)nNoC++;
@@ -11567,6 +11632,7 @@ function svcRender(){
         :'<td class="tl" style="white-space:normal;font-size:11.5px;color:#3f544a;overflow-wrap:anywhere" title="'+esc(noteBits.join('｜'))+'"><div class="nclamp">'+esc(noteBits.join('｜'))+'</div></td>';   /* V94-8：最多兩行，全文看游標提示 */
       const t2=+r.co2e_draft||0; const diff=decl&&c.t!=null&&Math.abs(c.t-t2)>=0.00005; if(diff)nD++;
       const why=decl?svcRowWhy(r,c):[]; const WN={miss:'清冊沒有這一列',fx:'匯率不同',r4:'清冊係數只取到幾位小數',none:'品項認不出、係數庫也找不到清冊係數',name:'清冊係數係數庫沒有（依品名重算）',oth:'清冊用了別品項的係數（依品名重算）',unit:'單位不是金額',noamt:'沒有金額',other:'其他'}; const whyTip=why.map(p=>(p.k.indexOf('ver:')===0?('清冊用 '+p.k.slice(4)+' 年版係數'):(WN[p.k]||p.k))+' '+(p.d>0?'+':'')+nf(p.d,4)+' t').join('；');
+      if(GZ){ h+=svcGzRow({r,i,ret,c,code,L,fz,fen,gf,gtip,canEdit,decl,chg,amtCell,usdTip,diff,t2,whyTip,e,lib,C,Y,m,fcell}); return; }   /* V129-212 */
       h+='<tr'+(ret?' style="opacity:.45;text-decoration:line-through"':'')+'><td class="tl">'+(i+1)+(r._new?' <span style="color:#b8860b;font-size:10px">新</span>':'')+'</td>'
         +fcell+'<td class="tl svcen'+(F.cat==='C10'?' svcen2':'')+'" style="color:#5f7268;font-size:'+(F.cat==='C10'?'11px;line-height:1.3':'12px')+'" title="'+esc(code&&code!=='0'?fen:'')+'">'+(F.cat==='C10'?svcEn2(code&&code!=='0'?fen:''):esc(code&&code!=='0'?fen:''))+'</td>'   /* V129-210：C10 英文品名是次要訊息，小字、長的分行（使用者 261215「C10 欄寬 GO」） */   /* V119-9：類別在第一欄；V129-84-3：英文另一欄 */
         +((canEdit&&!ret)?'<td class="edit'+(chg('nm')?' chgd':'')+'"><input class="tl" data-rid="'+r.record_id+'" data-f="nm" value="'+esc(r.source_name||'')+'" placeholder="'+esc(C.ph)+'" list="svc_dl_nm" autocomplete="off" style="text-align:left;width:100%;min-width:0;box-sizing:border-box"></td>':'<td class="tl svc1l" title="'+esc(r.source_name||'')+'">'+esc(r.source_name||'')+((r.extra||{})['清冊沒有這一列']?'<div class="fmini" style="color:#b8860b" title="'+esc(r.extra['清冊沒有這一列'])+'">清冊沒有這一列</div>':'')+'</td>')
@@ -11577,7 +11643,7 @@ function svcRender(){
         +(C.catCol?((canEdit&&!ret)?'<td class="edit'+(chg('cat')?' chgd':'')+'"><input class="tl" data-rid="'+r.record_id+'" data-f="cat" value="'+esc(r.attr1||'')+'" placeholder="例 機器設備" list="svc_dl_cat" autocomplete="off" style="text-align:left;width:100%;min-width:0;box-sizing:border-box"></td>':'<td class="tl svc1l" style="font-size:12px" title="'+esc(r.attr1||'')+'">'+esc(r.attr1||'')+'</td>'):'')   /* V92 */
         +noteCell
         +(decl?'':'<td>'+(canEdit?'<a href="javascript:void(0)" onclick="svcDrop('+r.record_id+')" title="'+(r._new?'移除這列（尚未儲存）':(ret?'取消移除':'移除此列（已儲存的列不刪，改歸零留痕）'))+'" style="color:#a33;text-decoration:none;font-size:12px">'+(ret?'↶':'✕')+'</a>':'')+'</td>')+'</tr>'; });
-    h+='<tr class="tot"><td class="tl" colspan="4">合計　<span class="fmini" style="font-weight:400">'+rows.length+' 項'+(nNew?'（新 '+nNew+'）':'')+(nNoC&&!decl?'　<span style="color:#a33">未選係數 '+nNoC+' 項</span>':'')+'</span></td><td>'+(aOk?nf(TA,2):'<span class="fmini" title="有幾列沒有記當地幣金額（舊資料只有美金）">—</span>')+'</td><td class="ro">'+nf(TU,2)+'</td><td class="ro sep"></td><td class="ro" data-sv="tt"><b>'+nf(T1,4)+'</b></td>'
+    h+='<tr class="tot"><td class="tl" colspan="'+(GZ?(window.SVCGZ_REG_OPEN?7:5):4)+'">合計　<span class="fmini" style="font-weight:400">'+rows.length+' 項'+(nNew?'（新 '+nNew+'）':'')+(nNoC&&!decl?'　<span style="color:#a33">未選係數 '+nNoC+' 項</span>':'')+'</span></td><td>'+((aOk&&!(GZ&&new Set(rows.map(r=>svcAmt(r).cur)).size>1))?nf(TA,2):'<span class="fmini" title="有幾列沒有記當地幣金額（舊資料只有美金）">—</span>')+'</td>'+(GZ?'<td></td>':'')+'<td class="ro">'+nf(TU,2)+'</td><td class="ro sep"></td><td class="ro" data-sv="tt"><b>'+nf(T1,4)+'</b></td>'
       +(C.catCol?'<td></td>':'')+(decl?'<td></td>':'<td></td><td></td>')+'</tr></tbody></table>';
   }
   h+='<div class="s101legend">一列一個'+esc(C.noun)+'；當地幣 ÷ 匯率 ＝ 美金，美金 × 係數 ÷ 1000 ＝ 碳排放量 tCO₂e　｜　欄名＊、灰底＝系統算，白底＝要輸入'+(decl?'':'　｜　黃底＝尚未儲存的變更'+(C.legendX||''))+'</div>';
@@ -11600,8 +11666,11 @@ function svcRender(){
     };
     if(isCat){ el.onkeypress=()=>svcKb(el); el.onblur=()=>{ if(el.dataset.kb==='1'){ delete el.dataset.kb; if(el.isConnected)svcRender(); } }; }   /* 鍵盤挑到一半就離開這格 → 這時才重畫 */
     el.onchange=e=>{ const id=+e.target.dataset.rid,f=e.target.dataset.f; const r=SREC.find(x=>x.record_id===id); if(!r)return; const v=e.target.value; r.extra=Object.assign({},r.extra||{});
-      if(f==='nm'){ r.source_name=v.trim(); if(!r._code){ const s=svcSuggest(r.source_name); if(s){ r._code=s.code; r._why=s.why; } } }
-      else if(f==='amt'){ /* V129-182：使用者 261207「不收負數」：負金額標紅擋存 */ const z=numChk(v); if(!z.ok){ r._bad=Object.assign({},r._bad||{},{amt:{s:String(v),why:z.why}}); } else { if(r._bad)delete r._bad.amt; if(z.empty){ delete r.extra['原幣金額']; } else { r.extra['原幣金額']=z.v; r.extra['幣別']=svcSiteCur(); } } }   /* V129-182：程式檢查 06-7：改用共用的 numChk（全形數字、全形逗號、空白照轉成正確數字）；不是數字＝原本的金額不動、打的字記在 r._bad（不寫進資料庫），格子標紅、儲存時擋下。負數不收（使用者 261207 定） */
+      if(f==='nm'){ r.source_name=v.trim(); if(!r._code){ const s=svcSuggest(r.source_name,r.extra['資產編號']); if(s){ r._code=s.code; r._why=s.why; } } }
+      else if(f==='ano'){ const v2=v.trim(); if(v2)r.extra['資產編號']=v2; else delete r.extra['資產編號']; if(!r._code&&v2){ const s=svcSuggest(r.source_name,v2); if(s){ r._code=s.code; r._why=s.why; } } }   /* V129-212 */
+      else if(f==='sup'||f==='indc'){ const kk=f==='sup'?'供應商':'產業類別', v2=v.trim(); if(v2)r.extra[kk]=v2; else delete r.extra[kk]; }
+      else if(f==='cur'){ r.extra['幣別']=v; }
+      else if(f==='amt'){ /* V129-182：使用者 261207「不收負數」：負金額標紅擋存 */ const z=numChk(v); if(!z.ok){ r._bad=Object.assign({},r._bad||{},{amt:{s:String(v),why:z.why}}); } else { if(r._bad)delete r._bad.amt; if(z.empty){ delete r.extra['原幣金額']; } else { r.extra['原幣金額']=z.v; if(!scfg().gza||!r.extra['幣別'])r.extra['幣別']=svcSiteCur(); } }   /* V129-212：GZA 版面幣別自己一欄，不蓋掉 */ }   /* V129-182：程式檢查 06-7：改用共用的 numChk（全形數字、全形逗號、空白照轉成正確數字）；不是數字＝原本的金額不動、打的字記在 r._bad（不寫進資料庫），格子標紅、儲存時擋下。負數不收（使用者 261207 定） */
       else if(f==='code'){ r._code=v; r._why='';
         if(SKB===e.target){ e.target.dataset.kb='1'; svcLive(r,e.target); return; }   /* V119-10：鍵盤上下鍵／打編號選到的＝還在挑 → 先不重畫（重畫會把游標和打到一半的編號弄丟），等按 Enter／Tab 或離開這格 */
         if(!sfocLive())SFOC={rid:String(id),f:'code',stay:!!String(r.source_name||'').trim(),t:Date.now()}; }   /* V119-9 */
@@ -11636,7 +11705,7 @@ function svcBody(r){
     if((efF(c.f)||0)<facY(Y))e['⚠']='係數庫還沒有 '+facY(Y)+' 年版，暫用 '+efF(c.f)+' 年版'; else delete e['⚠']; }
   else { delete e['gases']; delete e['係數條目']; e['換算']='★未選係數，未算碳排'; }
   if(curGhgUser)e['最後更新']=curGhgUser.emp_id+' '+(curGhgUser.name||'');
-  return {site_id:F.site,data_year:Y,data_month:null,category_id:F.cat,equipment_name:null,source_name:String(r.source_name||'').trim()||null,quantity:usd,quantity_unit:C.unit,measurement_type:C.mtype,attr1:C.catCol?(String(r.attr1||'').trim()||null):C.a1,attr2:a2||null,data_source_note:r.data_source_note||C.defSrc,
+  return {site_id:F.site,data_year:Y,data_month:null,category_id:F.cat,equipment_name:null,source_name:String(r.source_name||'').trim()||null,quantity:usd,quantity_unit:C.unit,measurement_type:C.mtype,attr1:C.catCol?(String(r.attr1||'').trim()||null):((C.gza&&!r._new)?(r.attr1==null?null:r.attr1):(C.a1||null)),   /* V129-212：C02 不再輸入帳上類別，已存的值不動 */attr2:a2||null,data_source_note:r.data_source_note||C.defSrc,
     co2e_draft:t,co2e_location:null,factor_id:fid,extra:e,gas_type:ef!=null?'CO2e':null,ef_value:ef,ef_unit:ef!=null?'kgCO2e/USD':null,gwp:ef!=null?1:null,ef_source:src,input_method:C.im||'V90服務登錄'};
 }
 window.svcAsk=function(){
@@ -11682,7 +11751,7 @@ window.svcGo=async function(){
 window.svcImpPick=function(){ if(!svcCanEdit())return; let fi=document.getElementById('svc_impfile'); if(!fi){fi=document.createElement('input');fi.type='file';fi.id='svc_impfile';fi.accept='.xlsx,.xlsm,.xls';fi.style.display='none';document.body.appendChild(fi);fi.onchange=function(){if(fi.files[0])svcImpParse(fi.files[0]);fi.value='';};} fi.click(); };
 function svcImpParse(file){ const rd=new FileReader(); rd.onload=function(e){ svcImpOpen(e.target.result,file.name); }; rd.readAsArrayBuffer(file); }
 function svcImpOpen(buf,name){ let res; try{ const wb=XLSX.read(buf,{type:'array'}); const g=tplCheck(wb,F.cat,F.site,F.year); if(g){ dlg('❌ 無法匯入',g,'<button class="sec" onclick="fuelClose()">關閉</button>'); return; }   /* V126 */ res=svcImpDetect(wb); }catch(err){ dlg('❌ 檔案解析失敗','<div class="item" style="color:#a33">'+esc(err.message||err)+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>'); return; }
-  if(!res.blocks.length){ dlg('❌ 找不到'+scfg().thing+'明細表','<div class="item">檔案裡沒有'+(scfg().catCol?'同時有「資本財細項」和「資產金額」':(F.cat==='C10'?'同時有「加工品項」和「加工費」':'同時有「服務項目」和「支付金額」'))+'表頭的分頁。分頁：'+esc(res.sheets.join('、'))+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>'); return; }
+  if(!res.blocks.length){ dlg('❌ 找不到'+scfg().thing+'明細表','<div class="item">檔案裡沒有'+(F.cat==='C02'?'同時有「資產名稱」（或資本財細項）和「資產金額」':(F.cat==='C10'?'同時有「加工品項」和「加工費」':'同時有「服務項目」和「支付金額」'))+'表頭的分頁。分頁：'+esc(res.sheets.join('、'))+'</div>','<button class="sec" onclick="fuelClose()">關閉</button>'); return; }
   svcImpPreview(res,name); }
 window.svcImpOpenBuf=function(buf,name){ if(!svcCanEdit())return; svcImpOpen(buf,name||'（未命名）.xlsx'); };   /* 跟「⬆ 匯入」選檔一樣（給測試或拖放用），只開預覽不寫入 */
 window.svcImpDryRun=function(buf){ const res=svcImpDetect(XLSX.read(buf,{type:'array'})); return res.blocks.map(b=>({sheet:b.sheet,row:b.row,cur:b.cur,rateF:b.rateF,skipped:b.skipped,fileT:b.fileT,items:b.items.map(x=>{ const m=svcImpMatch(x); return {nm:x.nm,dep:x.dep,loc:x.loc,usd:x.usd,ef:x.ef,com:x.com,code:m.code,why:m.why,warn:m.warn}; })})); };   /* 測試用：解析＋對代號，回結果（不動畫面、不寫入；要先進 C01-02 頁） */
@@ -11691,10 +11760,10 @@ function svcImpDetect(wb){
   wb.SheetNames.forEach(n=>{ if(/GZA|係數|系数|匯率|汇率|佐證|佐证|樞紐|枢纽|未攤|未摊/.test(n)&&!/服務類別|服务类别|採購商品表|非直接/.test(n))return;
     const {aa}=sheet2(wb,n); let r0=0; try{ r0=XLSX.utils.decode_range(wb.Sheets[n]['!ref']).s.r; }catch(e){}   /* 分頁有效範圍不一定從第 1 列開始：顯示 Excel 的真實列號 */
     for(let r=0;r<Math.min(12,aa.length);r++){ const row=(aa[r]||[]).map(v=>v==null?'':String(v).replace(/\s+/g,''));
-      const ci=row.findIndex(s=>/^(服務項目|服务项目|費用項目|费用项目|資本財細項|资本财细项|資本財名稱|资本财名称|加工品項|加工品项|加工項目|加工项目)/.test(s)); if(ci<0||!row.some(s=>/支付金額|支付金额|資產金額|资产金额|加工費|加工费/.test(s)))continue;   /* V92：C2 資本商品「資本財細項／資產金額」 */
+      const ci=row.findIndex(s=>/^(服務項目|服务项目|費用項目|费用项目|資本財細項|资本财细项|資本財名稱|资本财名称|資產名稱|资产名称|加工品項|加工品项|加工項目|加工项目)/.test(s)); if(ci<0||!row.some(s=>/支付金額|支付金额|資產金額|资产金额|加工費|加工费/.test(s)))continue;   /* V92：C2 資本商品「資本財細項／資產金額」 */
       const H={it:ci};
       row.forEach((s,c)=>{ if(!s||c===ci)return;
-        if(/^(資本財項目|资本财项目)/.test(s))H.cat=c; else if(/^(供應商|供应商)/.test(s))H.sup=c; else if(/採購數量|采购数量/.test(s))H.qty=c; else if(/資本財編號|资本财编号|資產編號|资产编号/.test(s))H.ano=c;   /* V92 */
+        if(/^(產業類別|产业类别)/.test(s))H.indc=c; else if(/^(資本財項目|资本财项目)/.test(s))H.cat=c; else if(/^(供應商|供应商)/.test(s))H.sup=c; else if(/採購數量|采购数量/.test(s))H.qty=c; else if(/資本財編號|资本财编号|資產編號|资产编号/.test(s))H.ano=c;   /* V92 */
         else if(/^(細項|细项)/.test(s))H.dt=c; else if(/^(部門|部门)/.test(s))H.dep=c;
         else if(/支付金額|支付金额|資產金額|资产金额|加工費|加工费/.test(s)){ if(/USD|美金|美元/i.test(s)){ if(H.usd==null)H.usd=c; } else if(H.loc==null){ H.loc=c; H.curH=s; } }
         else if(/Commdity|Commodity/i.test(s))H.com=c; else if(/Subcategory|子類別|子类别/i.test(s))H.sub=c; else if(/^Industry/i.test(s))H.ind=c;
@@ -11711,7 +11780,7 @@ function svcImpDetect(wb){
         if(!(usd>0)&&!(loc>0)){ skipped++; continue; }
         if(kg!=null){ fileKg+=kg; hasKg=true; }
         const tx=c=>c==null?'':String(g(c)==null?'':g(c)).trim();
-        items.push({nm:nm,dt:tx(H.dt),dep:tx(H.dep),usd:usd,loc:loc,com:tx(H.com),ind:tx(H.ind),zh:tx(H.zh),ef:ef,kg:kg,ev:tx(H.ev),nt:tx(H.nt),cat:tx(H.cat),sup:tx(H.sup),qty:tx(H.qty),ano:tx(H.ano)}); }
+        items.push({nm:nm,dt:tx(H.dt),dep:tx(H.dep),usd:usd,loc:loc,com:tx(H.com),ind:tx(H.ind),zh:tx(H.zh),ef:ef,kg:kg,ev:tx(H.ev),nt:tx(H.nt),cat:tx(H.cat),sup:tx(H.sup),qty:tx(H.qty),ano:tx(H.ano),indc:tx(H.indc)}); }
       if(items.length)blocks.push({sheet:n,row:r0+r+1,H:H,cur:cur,rateF:rateF,items:items,skipped:skipped,fileT:hasKg?fileKg/1000:null});
       break; } });
   return {blocks:blocks,sheets:wb.SheetNames.slice()};
@@ -11729,11 +11798,12 @@ function svcImpMatch(it){   /* 檔案一列 → 代號。ESG 收集表英文 Com
   if(!code&&byEn){ code=byEn.code; why='依檔案 Commodity'; }
   /* V129-71：不再用檔案係數值決定類別（只在下面提示） */
   if(byEf&&code&&byEf.code!==code)fy=null;
-  if(!code){ const s=svcSuggest(it.nm); if(s){ code=s.code; why=s.why; } }
-  const warns=[];
+  if(!code){ const s=svcSuggest(it.nm,it.ano); if(s){ code=s.code; why=s.why; } }
+  let hw=''; if(scfg().gza){ const hh=svcHistOf(it.nm,it.ano); if(hh&&code&&hh.code!==code&&code!=='0'){ hw='檔案選「'+(((lib.find(x=>x.code===code)||{}).zh)||code)+'」，本廠 '+hh.y+' 同'+hh.by+'是「'+(((lib.find(x=>x.code===hh.code)||{}).zh)||hh.code)+'」：預設用以前的，可以改'; code=hh.code; why='依本廠 '+hh.y+' 同'+hh.by; } else if(hh&&!code){ code=hh.code; why='依本廠 '+hh.y+' 同'+hh.by; } }   /* V129-212：本廠以前同一個資產＝預設 */
+  const warns=[]; if(hw)warns.push(hw);
   if(code&&code!=='0'){ const z=(lib.find(x=>x.code===code)||{}).zh||code;
-    if(byEn&&byEn.code!==code)warns.push('檔案 Commodity 寫「'+(byEn.zh||it.com)+'」，跟'+(why==='依檔案係數值'?'係數':'中文翻譯')+'對不上，照'+(why==='依檔案係數值'?'係數':'中文翻譯')+'算「'+z+'」');
-    if(byEf&&byEf.code!==code)warns.push('檔案係數是「'+((lib.find(x=>x.code===byEf.code)||{}).zh||byEf.code)+'」的值，照品名算「'+z+'」');   /* V129-58-4 */
+    if(byEn&&byEn.code!==code&&!hw)warns.push('檔案 Commodity 寫「'+(byEn.zh||it.com)+'」，跟'+(why==='依檔案係數值'?'係數':'中文翻譯')+'對不上，照'+(why==='依檔案係數值'?'係數':'中文翻譯')+'算「'+z+'」');
+    if(byEf&&byEf.code!==code&&!hw)warns.push('檔案係數是「'+((lib.find(x=>x.code===byEf.code)||{}).zh||byEf.code)+'」的值，照品名算「'+z+'」');   /* V129-58-4 */
     if(it.ef!=null){ const f=svcEntry(code,F.year,F.cat); const v=f?svcVal(f):null; if(v!=null&&Math.abs(v-it.ef)>Math.max(1e-9,Math.abs(v)*1e-6)&&Math.round(v*1e4)!==Math.round(it.ef*1e4))warns.push('檔案係數 '+g6(it.ef)+(fy!=null&&fy!==facY(F.year)?'＝'+fy+' 年版':'')+'，係數庫 '+facY(F.year)+' 年版 '+g6(v)+'（照係數庫算）'); } }
   return {code:code,why:why,warn:warns.join('；')}; }
 function svcImpPreview(res,fname){
@@ -11772,7 +11842,7 @@ window.svcImpApply=function(){
   b.items.forEach(x=>{ const k=snorm(x.nm)+'|'+snorm(x.dep); let r=srows().find(o=>!SRET[o.record_id]&&!used.has(o)&&keyOf(o)===k); if(!r){ r=svcNew(); SREC.push(r); nN++; } else nU++; used.add(r);
     r.source_name=x.nm; r.extra=Object.assign({},r.extra||{});
     if(x.loc!=null&&x.loc>0){ r.extra['原幣金額']=x.loc; r.extra['幣別']=cur; } else if(x.usd!=null){ r.extra['原幣金額']=x.usd; r.extra['幣別']='USD'; }
-    [['細項',x.dt],['部門',x.dep],['佐證編號',x.ev],['備註',x.nt],['供應商',x.sup],['採購數量',x.qty],['資產編號',x.ano]].forEach(([kk,v])=>{ if(v)r.extra[kk]=v; }); if(scfg().catCol&&x.cat)r.attr1=x.cat;   /* V92 */
+    [['細項',x.dt],['部門',x.dep],['佐證編號',x.ev],['備註',x.nt],['供應商',x.sup],['採購數量',x.qty],['資產編號',x.ano],['產業類別',x.indc]].forEach(([kk,v])=>{ if(v)r.extra[kk]=v; }); if(scfg().catCol&&x.cat)r.attr1=x.cat;   /* V92 */
     r.extra['匯入檔']=String(SIMP.fname||'').slice(0,120);
     const m=svcImpMatch(x); r._code=m.code||''; r._why=[m.why,m.warn].filter(Boolean).join('；'); });
   SIMP=null; svcRender();
@@ -20638,7 +20708,7 @@ body.ghgfocus #src_form .ehead>.fxfocus{background:#1B8A60;border-color:#1B8A60;
     G.forEach(r=>{ const sum=r.some(td=>td&&td!==1&&(td.colSpan||1)>1); r.forEach((td,c)=>{ if(!td||td===1||(td.colSpan||1)>1)return; const cs=getComputedStyle(td), th=td.tagName==='TH';
       L.push({td:td,c:c,th:th,sum:sum,font:cs.font,ls:cs.letterSpacing,ta:cs.textAlign,ws:cs.whiteSpace,pad:parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),cw:td.clientWidth,ow:td.offsetWidth,
         inp:!th&&!!td.querySelector(INP),txt:!!td.textContent.trim(),br:th&&!!td.querySelector('br'),flex:th&&td.hasAttribute('data-flex')}); }); });
-    const Q=L.filter(x=>x.txt&&!x.inp), fr=document.createDocumentFragment(); Q.forEach(x=>{ const d=document.createElement('div'); d.style.font=x.font; d.style.letterSpacing=x.ls; d.innerHTML=x.td.innerHTML; fr.appendChild(d); x.el=d; });
+    const Q=L.filter(x=>x.txt&&!x.inp), fr=document.createDocumentFragment(); Q.forEach(x=>{ const d=document.createElement('div'); d.style.font=x.font; d.style.letterSpacing=x.ls; d.innerHTML=x.td.innerHTML; d.querySelectorAll('[data-gzt]').forEach(e=>{ e.textContent=e.dataset.gzt; }); fr.appendChild(d); x.el=d;   /* V129-212-1 */ });
     host.replaceChildren(fr); Q.forEach(x=>{ x.n=x.el.offsetWidth+1; x.el=null; }); host.replaceChildren();
     L.forEach(x=>{ const k=K[x.c]; k.pad=Math.max(k.pad,x.pad); k.cur=Math.max(k.cur,x.ow);
       if(x.th){ if(x.flex)k.flex=true; if(x.txt)k.hdr=Math.max(k.hdr,(x.br||x.ws==='nowrap'||x.ws==='pre')?x.n:x.n*0.6); return; }   /* V129-183：表頭不折行就照全寬（使用者 261207「欄位名稱不完整」） */
