@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-9</b> · 2026/12/15</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-10</b> · 2026/12/15</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -9543,6 +9543,19 @@ function fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg){   /* V129-74：�
     o.oNote=(ch.find(x=>x.o.note)||{o:{note:''}}).o.note; const why=oWhy(o.oNote,o.allVoid);
     o.oTag=o.nchg?((o.allVoid?'已歸零':(o.nq?(o.b.mode==='m'?o.nq+' 個月已更正':'已更正'):(o.b.mode==='m'?o.nchg+' 個月碳排重算':'碳排重算')))+(why?'（'+why+'）':'')):'';
     o.oWhy=why; });
+  /* V129-212-10：下表用原值時，係數也照當初收割的（各批改前 extra 同一鍵取最早一批，疊在現在的 extra 上再算；使用者 261217「照建議改」） */
+  const fdOrigK=x=>{ if(!x.recU)return null; const e=(x.r&&x.r.extra)||{};
+    const ks=Object.keys(e).filter(k=>/^批\d+改前$/.test(k)&&e[k]&&typeof e[k]==='object'&&e[k].extra&&typeof e[k].extra==='object'&&!Array.isArray(e[k].extra)).sort((a,b)=>(+b.match(/\d+/)[0])-(+a.match(/\d+/)[0]));
+    if(!ks.length)return x.kR; const oe=Object.assign({},e); ks.forEach(k=>Object.assign(oe,e[k].extra));
+    const r0=Object.assign({},x.r,{extra:oe}), rgm=rowGases(r0); if(!rgm)return x.kR; const d=needDens?densOf(r0):null; let k=0;
+    for(const g of Object.values(rgm)){ const kf=unitFactor(x.ru,g.unit,d); if(kf==null)return x.kR; k+=g.ef*g.gwp*kf; } return k; };
+  if(useO)B.forEach(o=>{ o.X.forEach(x=>{ x.okR=fdOrigK(x); });
+    const kx=o.X.filter(x=>x.recU&&x.okR!=null);   /* 當初每列公噸存到小數 10 位，反推的密度有尾數雜訊（例 2.1008003080～2.1008003107）：同一台各列差不到千萬分之一＝同一個係數，用原用量加權平均 */
+    if(kx.length>1){ const mx=Math.max(...kx.map(x=>x.okR)), mn=Math.min(...kx.map(x=>x.okR)), wq=kx.reduce((a,x)=>a+Math.abs(x.oq||0),0);
+      const av=wq>0?kx.reduce((a,x)=>a+x.okR*Math.abs(x.oq||0),0)/wq:kx.reduce((a,x)=>a+x.okR,0)/kx.length;
+      if(av>0&&(mx-mn)/av<1e-7)kx.forEach(x=>{ x.okR=av; }); }
+    const ko=new Set(o.X.filter(x=>x.recU&&x.okR!=null).map(x=>k10(x.okR*1000))), ks=new Set(o.X.filter(x=>x.ok).map(x=>k10(x.kU*1000)));
+    o.orTxt=ko.size===1?[...ko][0]:(ko.size?'依列':'—'); o.oKDiff=!(ks.size===1&&ko.size===1&&[...ks][0]===[...ko][0]); });
   // 差異原因（金額＝系統算減掉存的數；加起來＝ ① 減 本頁存的數）
   let q1=0,SS=0,nfb=0; const dG={}, cG={}; let dQ=0,nQ=0,dSt=0,nSt=0,mSt=0,dNo=0,nNo=0,mNo=0,dMs=0,nMs=0;
   B.forEach(o=>o.X.forEach(x=>{ q1+=x.t; SS+=x.S; if(!x.ok){ nfb++; return; }
@@ -9600,18 +9613,18 @@ function fuelDeclView(BL,gs,gmap,GASES,GC,needDens,showLoc,rg){   /* V129-74：�
     if(op)o.D.forEach(x=>{ const r=x.r; h+='<tr'+hv('b'+i)+'><td class="tl" style="padding-left:40px">'+(r.data_month!=null?r.data_month+' 月':'全年')+(x.miss?' <span class="fmini" style="color:#b8860b" title="'+esc(x.e['清冊沒有這一列'])+'">清冊沒有</span>':'')+'</td>'+aRow(x)+'<td'+(useO&&Math.abs(x.qv-x.oq)>1e-9?' class="x"':'')+'>'+qc(x.qv,x.ru)+'</td><td>'+(x.ok?fvA(lfid,k10(x.kU*1000)):'—')+'</td>'+GC.map(g=>{ const a=useO?x.rGo[g]:null, c=x.tG[g]; return '<td class="R'+(a!=null&&c!=null&&Math.abs(a-c)>=0.00005?' x':'')+'">'+(c==null?'—':nf(c,4))+'</td>'; }).join('')+'<td class="R'+(useO&&Math.abs(x.t-x.oS)>=0.00005?' x':'')+'">'+nf(x.t,4)+(x.ok?'':' <span class="fmini" style="color:#b8860b">照存的數</span>')+'</td>'+(showLoc?'<td class="R">'+(x.loc==null?'—':nf(x.loc,4))+'</td>':'')+'<td></td></tr>'; }); });
   h+='<tr class="fdtot"><td class="tl">合計 ＝ ①</td>'+aTd(B.reduce((a,o)=>a.concat(o.X),[]))+'<td>'+nf(TQ,4)+'</td><td></td>'+GC.map(g=>'<td class="R">'+nf(TG[g],4)+'</td>').join('')+'<td class="R">'+nf(T1,4)+'</td>'+(showLoc?'<td class="R">'+nf(TL,4)+'</td>':'')+'<td></td></tr></table></div>';   // 標題跟表包在一起，頁首折疊程式才不會把標題收進「算法說明」
   // 下表
-  h+='<div class="fdwrap"><div class="fdh fddn">下表　② 收割數字怎麼來 <span>'+(useO?'當初收割進來的每一筆，照原資料（收集表填的用量、存的碳排）':'清冊收割進來的列，照清冊記錄的係數'+(gOK&&G.hv!=null?'；全集團頁換回當初收割的數字':''))+'</span></div><table class="fdt" id="fd_dn">'+CG
+  h+='<div class="fdwrap"><div class="fdh fddn">下表　② 收割數字怎麼來 <span>'+(useO?'當初收割進來的每一筆，照原資料（收集表填的用量、當初的係數、存的碳排）':'清冊收割進來的列，照清冊記錄的係數'+(gOK&&G.hv!=null?'；全集團頁換回當初收割的數字':''))+'</span></div><table class="fdt" id="fd_dn">'+CG
     +'<tr class="cols fhd" style="background:#fafcfb"><th class="tl">'+(C.elec?'電號':(C.water?'水號':'設備'))+'</th>'+(SA?(useO?'<th colspan="3" style="text-align:left">狀態</th>':'<th></th><th></th><th></th>'):'')+'<th>'+qH+'</th><th>'+kH('清冊係數')+'</th>'+GC.map(g=>'<th class="R">'+gn(g)+' 碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span></th>').join('')+'<th class="R">碳排放量'+sm('Emissions')+sm('tCO₂e')+sm('② 存的數')+'</th>'+(showLoc?'<th class="R">位置基礎 t'+sm('存的數')+'</th>':'')+'<th class="R">跟上表差</th></tr>';
   let T2=0,T2L=0; const RG={}; GC.forEach(g=>RG[g]=0);
   const oTagH=(t,vd,tip)=>t?'<span title="'+esc(tip||'')+'" style="display:inline-block;border-radius:4px;padding:0 5px;font-size:11px;line-height:17px;font-weight:400;white-space:nowrap;'+(vd?'background:#eceff1;color:#455a64':'background:#fff3cd;color:#7a5a00')+'">'+esc(t)+'</span>':'';   /* V129-212-9：狀態標籤 */
   B.forEach((o,i)=>{ const b=o.b, lS=useO?o.oS:o.S, lQ=useO?o.oq:o.qs, lG=useO?o.orG:o.rG; T2+=lS; T2L+=o.Sl||0; GC.forEach(g=>{ RG[g]+=lG[g]||0; }); const dd=o.t-lS, tg=useO?oTagH(o.oTag,o.allVoid,o.oNote):'';
     h+='<tr'+hv('b'+i)+'><td class="tl">'+no(i)+bLabel(b.name)+' <span class="fmini">'+o.n+' 列'+(o.nRec<o.n?'（'+(o.n-o.nRec)+' 列沒記係數）':'')+'</span>'+(useO&&!SA&&tg?' '+tg:'')+'</td>'+(useO&&SA?'<td colspan="3" style="text-align:left">'+tg+'</td>':aBlank)+'<td'+(useO&&Math.abs(lQ-o.qv)>1e-9?' class="x"':'')+'>'+qc(lQ,o.unit)+'</td>'
-      +'<td'+(o.kDiff&&o.rTxt!=='—'?' class="x"':'')+'>'+(o.rTxt==='—'||o.rTxt==='依列'?o.rTxt:fvA(o.rFid,o.rTxt))+'</td>'
+      +'<td'+((useO?o.oKDiff:o.kDiff)&&(useO?o.orTxt:o.rTxt)!=='—'?' class="x"':'')+'>'+((useO?o.orTxt:o.rTxt)==='—'||(useO?o.orTxt:o.rTxt)==='依列'?(useO?o.orTxt:o.rTxt):fvA(o.rFid,(useO?o.orTxt:o.rTxt)))+'</td>'
       +GC.map(g=>{ const a=lG[g], c=o.tG[g]; return '<td class="R'+(a!=null&&c!=null&&Math.abs(a-c)>=0.00005?' x':'')+'">'+(a==null?'—':nf(a,4))+'</td>'; }).join('')
       +'<td class="R'+(Math.abs(dd)>=0.00005?' x':'')+'"><b>'+nf(lS,4)+'</b></td>'+(showLoc?'<td class="R">'+(o.Sl==null?'—':nf(o.Sl,4))+'</td>':'')+'<td class="R'+(Math.abs(dd)>=0.00005?' x':'')+'">'+(Math.abs(dd)<0.00005?'0.0000':sg(dd))+'</td></tr>';
     if(useO&&F.dopen[b.name])o.D.forEach(x=>{ const r=x.r, md=x.t-x.oS, O=x.o, u=normU(x.ru);   /* V129-212-9：下表跟上表一起展開各月 */
       const mtg=oTagH(O.chg?(O.void?'已歸零':(O.qchg?'改成 '+(+(+x.qs).toFixed(6))+' '+u:'碳排重算')):'',O.void,O.note);
-      h+='<tr'+hv('b'+i)+'><td class="tl" style="padding-left:40px">'+(r.data_month!=null?r.data_month+' 月':'全年')+(!SA&&mtg?' '+mtg:'')+'</td>'+(SA?'<td colspan="3" style="text-align:left">'+mtg+'</td>':'')+'<td'+(Math.abs(x.oq-x.qv)>1e-9?' class="x"':'')+'>'+qc(x.oq,x.ru)+'</td><td>'+(x.recU?fvA(x.rfid,k10(x.kR*1000)):'—')+'</td>'
+      h+='<tr'+hv('b'+i)+'><td class="tl" style="padding-left:40px">'+(r.data_month!=null?r.data_month+' 月':'全年')+(!SA&&mtg?' '+mtg:'')+'</td>'+(SA?'<td colspan="3" style="text-align:left">'+mtg+'</td>':'')+'<td'+(Math.abs(x.oq-x.qv)>1e-9?' class="x"':'')+'>'+qc(x.oq,x.ru)+'</td><td'+(x.recU&&x.ok&&x.okR!=null&&k10(x.okR*1000)!==k10(x.kU*1000)?' class="x"':'')+'>'+(x.recU?fvA(x.rfid,k10((x.okR!=null?x.okR:x.kR)*1000)):'—')+'</td>'
         +GC.map(g=>{ const a=x.rGo[g], c=x.tG[g]; return '<td class="R'+(a!=null&&c!=null&&Math.abs(a-c)>=0.00005?' x':'')+'">'+(a==null?'—':nf(a,4))+'</td>'; }).join('')
         +'<td class="R'+(Math.abs(md)>=0.00005?' x':'')+'">'+nf(x.oS,4)+'</td>'+(showLoc?'<td class="R">'+(x.Sl==null?'—':nf(x.Sl,4))+'</td>':'')+'<td class="R'+(Math.abs(md)>=0.00005?' x':'')+'">'+(Math.abs(md)<0.00005?'0.0000':sg(md))+'</td></tr>'; }); });
   const adj=gOK?G.g-T2:0;
