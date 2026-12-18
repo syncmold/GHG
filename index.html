@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-15</b> · 2026/12/15</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-16</b> · 2026/12/15</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -18622,6 +18622,7 @@ function btExtract(mode,ws){
     else if(hasId&&!(/^(範例|范例)$/.test(String(d['序號']||''))||/^xxx$/i.test(String(d['人員']||'')))){
       const nums=['pkm','CO2e','碳足跡KG','CO2KG','WTW','下游排放','上游排放'].map(k=>d[k]);
       if(nums.some(x=>x!=null&&x!==0)||BT_LAND[mode]){ d._r=r; d._h=H[r]?1:0; trips.push(d); } }
+    else if(!hasId&&BT_LAND[mode]&&String(d['車輛']||'').trim()&&(+d.pkm||0)>0&&!/合計|合计|小計|小计|總計|总计|範例|范例|^xxx$/i.test(Object.values(HL).map(c=>rlT(v[c])).join(''))){ d._r=r; d._h=H[r]?1:0; d._noId=1; trips.push(d); }   /* V129-212-16：陸運分頁只填車種＋延人公里、沒填出差人員／日期／起訖／憑單的列也收（使用者 261218「照乙收進來」；ESG 收集表右邊彙總本來就有算這些列）；合計、小計、範例列照舊不收；原本判成合計格的列（沒身分但有碳排值）照舊 */
     if(split!=null){ const a={}; Object.entries(HR).forEach(([k,c])=>{ a[k]=BT_NUMK[k]?rlN(v[c]):rlT(v[c]); });
       const veh=String(a['車輛']||'').trim();
       if(veh&&!/合計|總計|总计|^車輛來源$/.test(veh)&&['人數','pkm','下游排放','上游排放','WTW','CO2e'].some(k=>a[k])){ a._r=r; a._h=H[r]?1:0; aggs.push(a); } } }
@@ -18652,6 +18653,7 @@ function btImportBuild(){
     if(A!=null&&A>0.0005&&Ssum>0&&tag==='原值'&&Math.abs(Ssum-A)>0.011)warn.push('「'+pk.sheet+'」逐趟加總 '+btf(Ssum,4)+' t 跟分頁合計格 '+btf(A,4)+' t 對不上（可能合計公式少圈列），系統照逐趟加總');
     if(pk.stopped)warn.push('「'+pk.sheet+'」讀到'+pk.stopped+'就停（後面是留存複本）');
     const nh=pk.trips.length-live.length; if(nh)warn.push('「'+pk.sheet+'」有 '+nh+' 列被篩選隱藏＝ESG 已移除，記 0');
+    { const ni=pk.trips.filter(d=>d._noId&&!d._h); if(ni.length)warn.push('「'+pk.sheet+'」有 '+ni.length+' 趟只填車種和延人公里，沒填出差人員、日期、起訖、憑單編號（第 '+ni.map(d=>d._r).join('、')+' 列）：照車種＋延人公里收進來；請廠區補上出差人員、日期再匯入'); }   /* V129-212-16 */
     pk.trips.forEach(d=>{ const md=btImpMode(pk.mode,d); const s=S(md); const xT=btTripT(d), xl=d._h||xT==null?null:+(xT*f).toFixed(10);
       const lab=BT_LAND[md]?btLab6(d['車輛']):BT_MODELAB[md]; const pkm=d.pkm;
       const x={'收集表':I.fname,'收集表分頁':pk.sheet,'收集表列':d._r,'匯入':note,'匯入批':I.stamp,'規則':tag};
