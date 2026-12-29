@@ -365,7 +365,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-20</b> · 2026/12/29</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-21</b> · 2026/12/29</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -19113,15 +19113,15 @@ window.xpOpen=async function(){
           +'<div class="fld" style="max-width:120px"><label>文件版次（選填）</label><input id="xp_dver" value="'+xpEsc(c.dver||'')+'" autocomplete="off"></div>'
           +'<div class="fld" style="max-width:200px"><label id="xp_dvlab">版本日期（選填）</label><input type="date" id="xp_dvdate" data-vd="*" onchange="xpVdSave(this)" style="height:37px;box-sizing:border-box"></div></div><div id="xp_vds"></div>'
           +'<div class="fmini" style="margin-top:4px;color:#7a8f84;line-height:1.6">這幾格會印在盤查總表的表頭。保管單位、保存年限、文件版次：各廠頁跟集團頁一樣。版本日期：每一年、每一廠各記一個，有對外查證的廠填查證老師給的日期，沒有對外查證的廠填 ESG 確認完成的日期；沒填就留空。只記在這台電腦的瀏覽器，下次自動帶出來。</div>'; })()   /* V129-114-1：文件管制欄 */
-    +'<div class="fmini" style="margin-top:8px;line-height:1.6">Excel 最前面是「盤查總表」（照 ESG 的 GHG Protocol 盤查清冊格式，有底色和框線；選全部廠區＝集團合計一頁＋每廠一頁，集團頁是各廠相加的公式）；每廠總表後面接一頁「清冊」明細（照 ESG 清冊範本 44 欄，一個排放源一年一列，總表的數字是加總這一頁的公式）。再後面五頁是佐證：★重點（範疇一／二／三合計）、排放源彙總（每廠每類）、逐筆明細（碳排能驗算的寫成公式；有「新編碼」欄）、係數表（也有「新編碼」欄）、匯率表。只讀資料，不會改任何東西。</div><div id="xp_msg" class="fmini" style="margin-top:6px;color:#a33"></div>';
+    +'<div class="fmini" style="margin-top:8px;line-height:1.6">Excel 最前面是「盤查總表」（照 ESG 的 GHG Protocol 盤查清冊格式，有底色和框線；選全部廠區＝集團合計一頁＋每廠一頁，集團頁是各廠相加的公式）；每廠總表後面接一頁「清冊」明細（照 ESG 清冊範本 44 欄，一個排放源一年一列，總表的數字是加總這一頁的公式）。再後面五頁是佐證：★重點（範疇一／二／三合計）、排放源彙總（每廠每類）、逐筆明細（碳排能驗算的寫成公式；有「新編碼」欄）、係數表（也有「新編碼」欄）、匯率表。只讀資料，不會改任何東西。</div>'+rptBox()+'<div id="xp_msg" class="fmini" style="margin-top:6px;color:#a33"></div>';   /* V129-212-21：報告書表格勾選區 */
   let d=document.getElementById('s101dlg'); if(!d){ d=document.createElement('div'); d.id='s101dlg'; d.innerHTML='<div class="card"><h3></h3><div id="s101list"></div><div class="foot"></div></div>'; document.body.appendChild(d); }
   d.querySelector('h3').textContent='📥 匯出盤查清冊'; d.querySelector('#s101list').innerHTML=h;
-  d.querySelector('.foot').innerHTML='<button class="sec" onclick="fuelClose()">取消</button> <button data-xp="1" onclick="xpGo()">下載 Excel</button>'; d.style.display='flex'; xpVdDraw(); };
+  xpFoot(); d.style.display='flex'; xpVdDraw(); };
 /* V129-212-19（網站題 C36 第 6 點，ESG 261228；使用者「可以，照這樣做」）：版本日期每年每廠各一個（原本全部廠共用集團頁那一格）。
    存在 ghg_xp_contact.vds[年度][廠代碼]，集團頁（合計頁）的代碼＝'*'；選單一廠時上面那一格就是該廠的日期 */
 function xpVdSites(){ const s=(document.getElementById('xp_s')||{}).value||''; return s==='@8'?XP_RPT8.filter(z=>xpSites().indexOf(z)>=0):(s?[s]:xpSites()); }
 function xpVdOf(y){ return ((xpContactGet().vds||{})[y])||{}; }
-window.xpVdDraw=function(){ const ye=document.getElementById('xp_y'), box=document.getElementById('xp_vds'), top=document.getElementById('xp_dvdate'), lab=document.getElementById('xp_dvlab'); if(!ye||!box||!top)return;
+window.xpVdDraw=function(){ const ye=document.getElementById('xp_y'), box=document.getElementById('xp_vds'), top=document.getElementById('xp_dvdate'), lab=document.getElementById('xp_dvlab'); if(!ye||!box||!top)return; rptDraw();   /* V129-212-21 */
   const L=xpVdSites(), one=!!((document.getElementById('xp_s')||{}).value)&&document.getElementById('xp_s').value!=='@8', V=xpVdOf(ye.value), pg=(lgScopeAll()||document.getElementById('xp_s').value==='@8')?'集團頁':'合計頁';
   top.dataset.vd=one?L[0]:'*'; top.value=V[top.dataset.vd]||''; lab.textContent=one?'版本日期（選填）':'版本日期（'+pg+'，選填）';
   if(one||L.length<2){ box.innerHTML=''; return; }
@@ -19136,8 +19136,8 @@ function xpCat(c){ const t=(typeof ncText==='function')?ncText(c):c; return (t==
 function xpScope(c){ const s=SRC.find(z=>z.c===c); if(s)return s.sc; return /^A/.test(c)?'範疇一':(/^B/.test(c)?'範疇二':'範疇三'); }
 function xpVoid(r){ return /留痕/.test(String(r.input_method||''))&&!(+r.quantity)&&!(+r.co2e_draft)&&!(+r.co2e_location); }
 window.xpGo=async function(){   /* V129-183：下載中不能再按；失敗才恢復按鈕（使用者 261208 重複下載） */
-  if(window._xpBusy)return; window._xpBusy=true; const xb=document.querySelector('#s101dlg .foot button[data-xp]'); if(xb){ xb.disabled=true; xb.textContent='產生中…'; }
-  try{ await xpGo0(); }finally{ window._xpBusy=false; const b=document.querySelector('#s101dlg .foot button[data-xp]'); if(b){ b.disabled=false; b.textContent='下載 Excel'; } } };
+  if(window._xpBusy)return; window._xpBusy=true; xpBtns(true);
+  try{ await xpGo0(); }finally{ window._xpBusy=false; xpBtns(false); } };   /* V129-212-21：兩顆下載按鈕一起鎖 */
 async function xpGo0(){
   const y=+document.getElementById('xp_y').value, s1=document.getElementById('xp_s').value, msg=t=>{ const m=document.getElementById('xp_msg'); if(m)m.textContent=t; };
   const g8=s1==='@8', sites=g8?XP_RPT8.filter(z=>xpSites().indexOf(z)>=0):(s1?[s1]:xpSites()); if(!sites.length){ msg('您的權限內沒有廠區'); return; }   /* V129-114-1：@8＝信錦 8 家（報告書主體） */
@@ -19241,7 +19241,7 @@ async function xpGo0(){
     const styled=xpSave(wb,fn,PS.plan);   /* V119-6：盤查總表補底色框線 */
     msg(''); const l=document.getElementById('s101list'); if(l)l.insertAdjacentHTML('beforeend','<div class="msg ok" style="margin-top:8px">已下載 '+xpEsc(fn)+'：盤查總表 '+PS.length+' 頁'+(styled?'':'（底色框線這次沒套上，數字和公式不受影響）')+(PS.lg?'、清冊明細 '+PS.lg.n+' 列（寫數字 '+PS.lg.nv+' 列；總表跟逐筆明細差異 '+PS.lg.diff.length+' 格'+((PS.lg.c3||[]).length?'；類別 3 用量對不上 '+PS.lg.c3.length+' 列，見★重點':'')+'）':'')+'、'+rows.length+' 筆明細（其中 '+nf+' 筆碳排是公式、'+nCode+' 筆有新編碼，其中補判 '+nFill+' 筆）、'+(M-1)+' 列彙總、'+(C.length-1)+' 個係數值、'+(X.length-1)+' 筆匯率。'+(function(){ const V=xpVdOf(y), e=sites.filter(s=>!V[s]&&rows.some(r=>r.site_id===s)); return e.length?'版本日期還沒填、表頭留空：'+(e.length>5?e.length+' 廠':e.map(s=>xpEsc(fpSiteName(s))).join('、'))+'。':''; })()+'</div>');
     window._xpLast={wb:wb,rows:rows.length,nf:nf,tot:tot,fn:fn,proto:PS,styled:styled};
-    { const ft=document.querySelector('#s101dlg .foot'); if(ft)ft.innerHTML='<button onclick="fuelClose()">關閉</button>'; }   /* V129-183：下載完只留「關閉」，不會再按到下載 */
+    xpFoot('xls');   /* V129-183：下載完這顆就收掉，不會再按到（V129-212-21：信錦 8 家留著另一份的按鈕） */
   }catch(e){ msg('匯出失敗：'+(e.message||e)+'（沒有產生檔案，請重試）'); }
 };
 /* ══ V129-184：📥 匯出查詢結果（使用者 261208「照示意做」；討論與示意：待討論確認/查詢匯出/）
@@ -19467,6 +19467,236 @@ window.qxGo=async function(){ if(window._qxBusy||!QX)return; const msg=t=>{ cons
   }catch(e){ msg('匯出失敗：'+((e&&e.message)||e)+'（沒有產生檔案，請重試）'); }
   finally{ window._qxBusy=false; const b2=document.querySelector('#qxdlg .qxfoot button[data-qx]'); if(b2){ b2.disabled=false; b2.textContent='下載 Excel'; } } };
 
+</script>
+<script>
+/* ══ V129-212-21：📄 報告書表格 Word（網站題 C36 第 5 點 ESG 261228：最終要一鍵產出整本，完成前先由系統產出表格和數字；使用者 261229 看示意「可以，照這樣做」）
+   查詢頁「匯出盤查清冊」同一個視窗，廠區選「信錦 8 家（報告書主體）」才出現；勾選要放的表，下載一份 .docx（用 SheetJS 自帶的 XLSX.CFB 打包，不加任何外掛）。
+   編排照《2025 年盤查報告書（第二版）》；刻意不同 4 點：範疇三比例除以範疇三合計（C36 第 1 點）、單位 tCO₂e（ESG 261210）、係數一律 10 位小數、投資算式用系統存的持股比率。
+   ・排放量：2025 以前＝官方申報數（ghg_official_inventory，source=excel）；2026 起＝明細加總，直接用盤查總表的 xpLedger（用量×係數），兩份檔案數字一致。
+   ・表 54 只列當年實際用到的係數；係數來源寫的是內部字樣、名稱歸不到、值跟係數庫不同的格子標黃，請人補好再貼。
+   ・只讀資料，不動資料庫。 ══ */
+(function(){
+  const PARTS=[['id','排放源鑑別表'],['ch3','第三章排放量（45 張表和句子）'],['t54','表 54 係數表'],['gwp','表 55 GWP'],['leak','冷媒逸散率'],['pow','外購電力係數'],['c15','類別 15 投資逐家說明'],['fx','表 56 的匯率與年份']];
+  const ZH={SY:'中和',SH:'桃園',JS:'中山',SF:'蘇州',FF:'福州',CF:'重慶',VN:'越南',TH:'泰國'}, CT={SY:'TW',SH:'TW',JS:'CN',SF:'CN',FF:'CN',CF:'CN',VN:'VN',TH:'TH'};
+  const NM={SY:'信錦企業股份有限公司(中和)',SH:'信鋐科技股份有限公司桃園廠',JS:'中山市富鴻齊電子有限公司',SF:'蘇州富鴻齊電子有限公司',FF:'福州富鴻齊電子有限公司',CF:'重慶富鴻齊電子有限公司',VN:'信錦越南責任有限公司',TH:'信錦企業(泰國)股份有限公司'};   /* 報告書 3.3～3.10 的名稱（繁體；XP_SITEINFO 是清冊用的簡體原文） */
+  const CN3=['購買商品或服務','上游購買的資本物品','與燃料和能源相關活動','上游運輸和配送','營運產生廢棄物的處置與處理','商務旅行','員工通勤','上游租賃資產','下游運輸和配送','銷售產品的加工','使用銷售產品','銷售產品廢棄處理','下游租賃資產','特許經營','投資'];
+  const INNER=/暑|查證檔|各廠|共用表|樣板|待 ?ESG|ESG|推定|自行|自訂|待確認/;   /* 對外報告不能直接印的來源寫法 */
+  const GL=['CO₂','CH₄','N₂O','HFCs','PFCs','SF₆','NF₃'], U='(tCO₂e/年)', YEL='FFF200';
+  const pad=n=>String(n).padStart(2,'0'), cz=s=>String(s==null?'':s).replace(/\s+/g,' ').trim(), subs=s=>String(s).replace(/CO2/g,'CO₂').replace(/CH4/g,'CH₄').replace(/N2O/g,'N₂O').replace(/SF6/g,'SF₆').replace(/NF3/g,'NF₃');
+  const rd=(x,n)=>{ const v=Number(Math.round(Number(Math.abs(+x||0).toFixed(10)+'e'+n))+'e-'+n); return (+x<0?-1:1)*v; };   /* 四捨五入（十進位，不受二進位尾差影響） */
+  const f4=x=>rd(x,4).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4}), pc=(a,b)=>b?rd(a/b*100,2).toFixed(2)+'%':'-';
+
+  /* ── Word 組件 ── */
+  const X=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const run=(t,sz,o)=>{ o=o||{}; return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="標楷體"/>'+(o.b?'<w:b/>':'')+'<w:sz w:val="'+sz*2+'"/><w:szCs w:val="'+sz*2+'"/>'+(o.y?'<w:shd w:val="clear" w:color="auto" w:fill="'+YEL+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+X(t)+'</w:t></w:r>'; };
+  const par=(t,o)=>{ o=o||{}; const sz=o.sz||14; return '<w:p><w:pPr>'+(o.keep?'<w:keepNext/>':'')+(o.pb?'<w:pageBreakBefore/>':'')+'<w:spacing w:before="'+(o.before||0)*20+'" w:after="'+(o.after==null?4:o.after)*20+'"/><w:jc w:val="'+(o.al||'left')+'"/></w:pPr>'
+    +(Array.isArray(t)?t:[t]).map(z=>typeof z==='string'?run(z,sz,{b:o.b}):run(z.t,sz,{b:o.b,y:z.y})).join('')+'</w:p>'; };
+  const cap=(t,b)=>par(t,{al:'center',before:b==null?10:b,after:2,keep:1});
+  /* tb(欄寬, 列, 選項)：格子＝文字，或 {t,span:橫向合併,vm:1 直向合併開頭／2 接續} */
+  function tb(W,R,o){ o=o||{}; const head=o.head==null?1:o.head, cell=(c,w,i,j,last)=>{ const c0=(c!=null&&typeof c==='object')?c:{t:c}, sp=c0.span||1;
+      const fill=(i<head||(o.side&&j<o.side))?(o.fill||'FFFF99'):((o.yel&&o.yel.has(i+','+j))?YEL:''), al=(i<head||!o.al)?'center':o.al[j];
+      return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(sp>1?'<w:gridSpan w:val="'+sp+'"/>':'')+(c0.vm===1?'<w:vMerge w:val="restart"/>':(c0.vm===2?'<w:vMerge/>':''))+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'
+        +String(c0.t==null?'':c0.t).split('\n').map(l=>'<w:p><w:pPr>'+(o.together&&!last?'<w:keepNext/>':'')+'<w:spacing w:before="0" w:after="0"/><w:jc w:val="'+al+'"/></w:pPr>'+(l===''?'':run(l,o.sz||10))+'</w:p>').join('')+'</w:tc>'; };
+    const bd=['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="auto"/>').join('');
+    return '<w:tbl><w:tblPr><w:tblW w:w="'+W.reduce((a,b)=>a+b,0)+'" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>'+bd+'</w:tblBorders><w:tblLayout w:type="fixed"/>'+(o.mar?'<w:tblCellMar><w:left w:w="'+o.mar+'" w:type="dxa"/><w:right w:w="'+o.mar+'" w:type="dxa"/></w:tblCellMar>':'')+'</w:tblPr><w:tblGrid>'+W.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'
+      +R.map((r,i)=>{ let j=0; return '<w:tr><w:trPr><w:cantSplit/>'+(o.minh?'<w:trHeight w:val="'+o.minh+'"/>':'')+(i<head?'<w:tblHeader/>':'')+'</w:trPr>'+r.map(c=>{ const sp=(c&&c.span)||1, w=W.slice(j,j+sp).reduce((a,b)=>a+b,0), h=cell(c,w,i,j,i===R.length-1); j+=sp; return h; }).join('')+'</w:tr>'; }).join('')+'</w:tbl>'; }
+
+  /* ── 排放量：每廠 {列:{欄:值}} ── */
+  function gridOf(o){ const G={}; o.sites.forEach(s=>G[s]=null);
+    if(!o.live){ (o.off||[]).forEach(r=>{ if(!(r.site_code in G))return; const V=G[r.site_code]=G[r.site_code]||{}; (V[r.row_code]=V[r.row_code]||{})[r.col]=+r.value||0; }); return G; }
+    const A=xpLedger({rows:o.rows,FF:o.FF,FG:o.FG}).A;   /* 直接用盤查總表那一套（清冊明細頁加總：用量×係數），兩份檔案的數字才會一樣；不可以改成把每筆 co2e_draft 相加，每筆存的是四捨五入過的，尾數會差 0.0001～0.0004 */
+    Object.keys(A).forEach(s=>{ if(!(s in G))return; const V=G[s]={}, add=(k,c,v)=>{ const a=(V[k]=V[k]||{}); a[c]=(a[c]||0)+(+v||0); };
+      Object.keys(A[s]).forEach(ln=>{ const x=A[s][ln]; if(/^1\./.test(ln)){ add('S1','CO2e',x.co); Object.keys(x.g).forEach(k=>add('S1',k,x.g[k])); } else if(/^2\./.test(ln)){ add('S2-M','CO2e',x.co); add('S2-L','CO2e',x.lo); } else { const m=String(ln).match(/^C(\d+)$/); if(m){ add('C'+pad(m[1]),'CO2e',x.co); add('S3','CO2e',x.co); } } }); });
+    Object.keys(G).forEach(s=>{ const V=G[s]; if(!V)return; const g=(k,c)=>((V[k]||{})[c])||0, T=g('S1','CO2e')+g('S2-M','CO2e')+g('S3','CO2e'); V.TOTAL={CO2e:T}; V.GAS={}; XP_GK.forEach(k=>{ V.GAS[k]=g('S1',k)+(k==='CO2'?g('S2-M','CO2e')+g('S3','CO2e'):0); }); });
+    return G; }
+  function sumG(G){ const V={}; Object.keys(G).forEach(s=>{ const A=G[s]; if(A)Object.keys(A).forEach(k=>Object.keys(A[k]).forEach(c=>{ (V[k]=V[k]||{})[c]=(V[k][c]||0)+A[k][c]; })); }); return V; }
+
+  /* ── 第三章：一節 5 張表、4 句 ── */
+  function sec(o,h,N,sp,V,n,first){ const g=(k,c)=>((V[k]||{})[c||'CO2e'])||0, y=o.y, T=g('TOTAL'), a=g('S1'), b=g('S2-M'), c=g('S3'), W8=[1838,1291,1276,1134,1134,992,992,993], Z=['0.0000','0.0000','0.0000','0.0000','0.0000','0.0000'];
+    const S=(i,t,v,op)=>par(i+'. '+N+sp+y+'年'+t+f4(v)+' tCO₂e。',Object.assign({al:'both'},op||{}));
+    const R=[[y+'年範疇三溫室氣體種類','排放量'+U,'佔範疇三總排放量比例(%)']]; CN3.forEach((t,i)=>{ const v=g('C'+pad(i+1)); R.push(['Category '+(i+1)+t,v?f4(v):'-',pc(v,c)]); }); R.push(['總計',f4(c),c?'100.00%':'-']);
+    return par(h+'溫室氣體總排放量',{sz:16,b:1,after:6,keep:1,pb:1})
+      +S(1,'溫室氣體排放量為',T)
+      +cap('表'+n+' '+N+'溫室氣體類別及排放量統計表')
+      +tb([1371,2126,1985,2410,1564],[['類別','直接排放源和移除\n(範疇一)','能源間接排放源\n(範疇二)','間接溫室氣體排放源\n(範疇三)','總計'],['排放量\n'+U,f4(a),f4(b),f4(c),f4(T)],['百分比(%)',pc(a,T),pc(b,T),pc(c,T),T?'100.00%':'-']],{side:1,mar:50})
+      +cap('表'+(n+1)+' '+N+'七大溫室氣體排放量統計表')
+      +tb([540,1300,1260,960,960,960,760,760,760,1260],[[{t:'溫室氣體種類',span:2}].concat(GL,['總排放量\n'+U]),[{t:String(y),vm:1},'氣體別排放量\n'+U].concat(XP_GK.map(k=>f4(g('GAS',k))),[f4(T)]),[{t:'',vm:2},'氣體別佔總量\n比例(%)'].concat(XP_GK.map(k=>pc(g('GAS',k),T)),[T?'100.00%':'-'])],{side:2,mar:30})
+      +S(2,'範疇一，溫室氣體排放量共計為',a,{before:12})
+      +cap('表'+(n+2)+' 範疇一，七大溫室氣體排放量統計表',4)
+      +tb(W8,[['溫室氣體種類'].concat(GL),['排放量\n'+U].concat(XP_GK.map(k=>f4(g('S1',k))))],{side:1,mar:50})
+      +S(3,'範疇二，溫室氣體排放量共計為',b,{before:12})
+      +cap('表'+(n+3)+' 範疇二，七大溫室氣體排放量統計表',4)
+      +tb(W8,[['溫室氣體種類'].concat(GL),['Location-based\n排放量'+U,f4(g('S2-L'))].concat(Z),['Market-based\n排放量'+U,f4(b)].concat(Z)],{side:1,mar:50})
+      +S(4,'範疇三各類別，溫室氣體排放量共計為',c,{before:12,keep:1})
+      +cap('表'+(n+4)+' 範疇三，七大溫室氣體排放量統計表',4)
+      +tb([4200,2100,2900],R,{al:['left','center','center'],minh:324,together:1}); }
+
+  /* ── 排放源鑑別表 ── */
+  function idRows(o){ const M=new Map(), add=(sc,sub,fac,gas,s,w)=>{ const k=[sc,sub,fac].join('\t')+(sub===FUG?'\t'+gas:''); let r=M.get(k); if(!r)M.set(k,r={sc:sc,sub:sub,fac:fac,gas:new Set(),sites:new Set(),warn:''}); String(gas).split('、').forEach(g=>r.gas.add(g)); if(s)r.sites.add(s); if(w)r.warn=w; };
+    const S1='範疇一', FIX='固定式燃燒源', MOV='移動式燃燒源', FUG='逸散排放源', G3='CO2、CH4、N2O', S2='範疇二', S3='範疇三', C=i=>'Category '+i+CN3[i-1];
+    const facG=r=>{ const g=(o.gm[r.factor_id]||[]).filter(x=>+x.factor_value).map(x=>{ const k=xpGasKey(x.gas_code,r.category_id); return k; }); return [...new Set(g)].sort((a,b)=>XP_GK.indexOf(a)-XP_GK.indexOf(b)).join('、'); };
+    const val=(s,c)=>+((((o.G[s]||{})[c])||{}).CO2e)||0;
+    const DEV=['冷凍冷藏設備','飲水機','冰水機','熱水器','熱水泵','烘乾機','空壓乾燥機','空壓機','冷凍式乾燥機','空調','汽車'];
+    const dev=(ty,d)=>{ if(ty==='車輛空調')return '汽車'; const T=[[/飲水機|饮水机/,1],[/冰箱|冰柜|冰櫃|饮料柜|飲料櫃|冷凍冷藏設備/,0],[/冰水機|冰水机/,2],[/熱水器|热水器/,3],[/熱水泵|热水泵/,4],[/烘干机|烘乾機/,5],[/空壓乾燥機|空压干燥机/,6],[/空壓機|空压机/,7],[/干燥机|乾燥機/,8],[/空调|空調|冷氣|冷气|柜机|櫃機|天花机|天花機|箱型機/,9]]; const h=T.find(x=>x[0].test(d)); return h?DEV[h[1]]:''; };
+    const v6=r=>{ const v=String((r.extra||{})['車輛(收集表)']||''), a=String(r.attr2||''), b=String(r.equipment_name||''), t=a+'|'+v+'|'+b;
+      if(a==='飛機'||b==='航空')return '飛機'; if(/輕軌/.test(v+a))return '輕軌捷運'; if(a==='高鐵'||/^高鐵/.test(b))return '高鐵'; if(/捷運|地鐵/.test(t))return '捷運/地鐵'; if(/電聯車|^鐵路/.test(v+'|'+b)||a==='鐵路')return '電聯車'; if(/客船|船舶/.test(t))return '客船';
+      const p=/插電|plug/i.test(a+v)?'插電油電':(/油電/.test(a+v)?'油電':(/純電|電動/.test(a+v)?'純電':(/柴油/.test(a+v)?'柴油':(/汽油|Taxi/i.test(a+v)?'汽油':''))));
+      if(/腳踏車/.test(a+v))return '電動腳踏車'; if(/計程車|出租車|Taxi/i.test(a+v))return '計程車'+(p?'('+p+')':''); if(/公車|公交/.test(a+v))return '公車'+(p?'('+p+')':''); if(/機車|摩托/.test(a+v))return '機車'+(p?'('+(p==='純電'?'電動':p)+')':''); if(/汽車|轎車/.test(a+v))return '自用汽車'+(p?'('+p+')':''); return ''; };
+    o.rows.forEach(r=>{ const c=String(r.category_id), s=r.site_id, q=+r.quantity||0, co=+r.co2e_draft||0, e=r.extra||{}, eq=cz(r.equipment_name), ue=cz(e['使用設備']);
+      if(c==='A01-01'||c==='A01-02'||c==='A02-01'||c==='A02-02'){ if(!q)return; const f=c==='A01-01'?'天然氣':(c==='A02-01'?'汽油':'柴油'), sub=c[2]==='1'?FIX:MOV;   /* C36 第 2 點：設施＝燃料＋設備 */
+        if(c==='A01-01'&&!ue&&!eq)add(S1,sub,f,G3,s); else if(ue&&ue!=='其他')add(S1,sub,f+ue,G3,s); else if(eq)add(S1,sub,f+eq.replace(/\s*[(（].*/,''),G3,s,/[\/／、]/.test(eq)?'兩種設備填在同一筆':'設備名稱請確認'); else add(S1,sub,f+'（設備沒填）',G3,s,'使用設備沒填'); }
+      else if(c==='A01-03'){ if(q)add(S1,FIX,'液化石油氣',facG(r)||'CO2',s); }
+      else if(c==='A03-01'||c==='A03-02'){ if(q)add(S1,'製程排放源',c==='A03-02'?'SF6（製程氣體）':'乙炔（焊接）',facG(r)||(c==='A03-02'?'SF6':'CO2'),s,'以前的報告書沒有這一列，名稱請確認'); }
+      else if(c==='A04-01'){ if(q){ const d=dev(cz(r.attr1),eq); add(S1,FUG,d||eq.split(/[\s(（-]/)[0]||'（設備沒填）',cz(r.source_name||e['冷媒'])||'（冷媒沒填）',s,(!d||!cz(r.source_name||e['冷媒']))?'冷媒設備歸不到':''); } }
+      else if(c==='A04-02'){ const n=cz(r.source_name)||cz(r.attr1); const g=/CO2|二氧化碳/i.test(n)?['二氧化碳滅火器','CO2']:(/滅火球/.test(n)?['滅火球','無']:(/懸掛/.test(n)?['懸掛式乾粉滅火裝置','無']:(/推車|手推/.test(n)?['推車式乾粉滅火器','無']:(/手提/.test(n)?['手提式乾粉滅火器','無']:(/10P/i.test(n)?['10P乾粉滅火器','無']:(/泡沫/.test(n)?['泡沫滅火器','無']:(/水基/.test(n)?['水基型滅火器','無']:(/乾粉|干粉/.test(n)?['乾粉滅火器','無']:null))))))));
+        if(g)add(S1,FUG,g[0],g[1],s); else add(S1,FUG,n||'滅火器',facG(r)||'無',s,'滅火器種類歸不到'); }
+      else if(c==='A04-03'){ if(q)add(S1,FUG,'化糞池','CH4',s); }
+      else if(c==='A04-04'){ if(q)add(S1,FUG,/WD-?40/i.test(cz(r.source_name)+eq)?'WD-40':(cz(r.source_name)||eq||'噴式潤滑劑'),facG(r)||'CO2',s); }
+      else if(c==='B01-01'){ if(!q&&!co&&!+r.co2e_location)return; const a=String(r.attr2||''); if(/太陽能|光伏/.test(a))add(S2,'能源間接排放源','外購光伏電力','CO2',s); else if(/綠電/.test(a))add(S2,'能源間接排放源','外購綠電','CO2',s); else add(S2,'能源間接排放源','外購電力('+({TW:'台電',CN:'中國電網',VN:'越南',TH:'泰國'}[CT[s]])+')','CO2',s); }
+      else if(/^[AB]/.test(c)){ if(q||co)add(/^A/.test(c)?S1:S2,'（子類別請確認）',cz(r.source_name)||eq||c,facG(r)||'CO2',s,'以前的報告書沒有這一列，名稱請確認'); }
+      else if(!co&&c!=='C07')return;
+      else if(/^C01/.test(c))add(S3,C(1),c==='C01-03'?'自來水':(c==='C01-01'?'直接物料':'服務'),'CO2',s);
+      else if(c==='C03-01')add(S3,C(3),/T&D/.test(String(r.attr2||'')+(r.source_name||''))?'電力T&D排放':'電力上游排放','CO2',s);
+      else if(c==='C03-02'){ const t=String(r.attr2||'')+'|'+(r.source_name||''); const n=/柴油/.test(t)?'柴油':(/汽油|汽車/.test(t)?'汽油':(/LPG|液化/i.test(t)?'液化石油氣':(/天然氣/.test(t)?'天然氣':''))); add(S3,C(3),(n||cz(r.source_name)||'燃料')+(n?'未燃燒排放':''),'CO2',s,n?'':'燃料名稱請確認'); }
+      else if(c==='C04'||c==='C09'){ const t=String(e['段']||'')+'|'+(r.attr1||''), n=(t.match(/陸運|海運|空運/)||[])[0]; if(n)add(S3,C(+c.slice(1)),n,'CO2',s); }
+      else if(c==='C05')add(S3,C(5),/運輸/.test(String(r.attr1||''))||/延噸公里|tkm/i.test(String(r.quantity_unit||''))?'陸運':'處理方式','CO2',s);
+      else if(c==='C06'){ const n=v6(r); add(S3,C(6),n||cz(r.attr2)||'（交通工具沒填）','CO2',s,n?'':'交通工具歸不到'); }
+      else if(c==='C07'){ const n=cz(r.equipment_name||r.attr2); if(n==='步行')add(S3,C(7),'步行','-',s); else if(/^腳踏車|^自行車/.test(n))add(S3,C(7),'自行車','-',s); else if(co)add(S3,C(7),/未填/.test(n)?'（交通工具沒填）':n.replace('公車／公交車','公車').replace(/（/g,'(').replace(/）/g,')').replace(/／/g,'/'),'CO2',s,/未填/.test(n)?'交通工具沒填':''); } });
+    [['C02',2,'當年採購與交付入帳並於列入會計盤點及折舊清單的公司資產'],['C08',8,'上游辦公室/廠區或資產租賃'],['C10',10,'售出產品的加工'],['C11',11,'使用銷售產品'],['C12',12,'處理壽命終止的售出產品'],['C13',13,'下游辦公室/廠區或資產租賃'],['C14',14,'特許經營'],['C15',15,'持有標的']].forEach(z=>o.sites.forEach(s=>{ if(val(s,z[0]))add(S3,C(z[1]),z[2],'CO2',s,(z[1]===11||z[1]===14)?'以前的報告書沒有這一列，名稱請確認':''); }));
+    const L=[...M.values()], F0=['柴油發電機','液化石油氣','柴油消防泵','汽油公務車','柴油貨車','柴油堆高機'], FI=['二氧化碳滅火器','乾粉滅火器','手提式乾粉滅火器','推車式乾粉滅火器','10P乾粉滅火器','懸掛式乾粉滅火裝置','滅火球'];
+    const S3O={1:['自來水','直接物料','服務'],3:['電力上游排放','電力T&D排放','汽油未燃燒排放','柴油未燃燒排放','液化石油氣未燃燒排放'],4:['陸運','海運','空運'],5:['陸運','處理方式'],6:['飛機','高鐵','輕軌捷運','捷運/地鐵','電聯車','自用汽車(汽油)','自用汽車(純電)','計程車(汽油)','計程車(純電)','公車'],7:['自有汽車(汽油)','自有汽車(柴油)','自有汽車(純電)','自有汽車(油電)','自有汽車(插電油電)','機車(汽油)','機車(電動)','電動腳踏車','公車(柴油)','捷運/地鐵','高鐵','自行車','步行'],9:['陸運','海運','空運']};
+    const at=(A,x)=>{ const i=A.indexOf(x); return i<0?97:i; }, sb=x=>[FIX,MOV,'製程排放源',FUG].indexOf(x);
+    const key=r=>{ if(r.sc===S1){ const g=[...r.gas].join(''), i=sb(r.sub)<0?8:sb(r.sub); if(r.sub===FUG){ const fe=/滅火/.test(r.fac); return [0,i,fe?0:(r.fac==='化糞池'?1:(r.fac==='WD-40'?2:3)),fe?at(FI,r.fac):at(DEV,r.fac),r.fac,g]; } return [0,i,r.warn?1:0,at(F0,r.fac),r.fac,g]; }
+      if(r.sc===S2)return [1,at(['外購電力(台電)','外購電力(中國電網)','外購電力(越南)','外購電力(泰國)','外購光伏電力'],r.fac),0,0,r.fac,'']; const n=+(r.sub.match(/\d+/)||[99])[0]; return [2,n,at(S3O[n]||[],r.fac),0,r.fac,'']; };
+    L.forEach(r=>r.k=key(r)); L.sort((a,b)=>{ for(let i=0;i<6;i++){ if(a.k[i]!==b.k[i])return a.k[i]<b.k[i]?-1:1; } return 0; });
+    const GO=['CO2','CH4','N2O','HFCs','PFCs','SF6','NF3'];
+    const out=L.map(r=>({sc:r.sc,sub:r.sub,fac:r.fac,gas:[...r.gas].sort((a,b)=>GO.indexOf(a)-GO.indexOf(b)).join('、'),sites:o.sites.filter(s=>r.sites.has(s)),warn:r.warn}));
+    out.push({sc:'其他',sub:'由其他來源產生之間接排放源',fac:'無',gas:'-',sites:[],warn:''}); return out; }
+
+  /* ── 表 54：當年實際用到的係數 ── */
+  const lab=c=>{ if(c[0]==='B')return '範疇二'; c=c.slice(0,3); return '範疇三 - '+({C04:'C4/C5/C9',C09:'C4/C5/C9',C08:'C8/C13',C13:'C8/C13'}[c]||'C'+(+c.slice(1))); };
+  const labN=l=>+((l.match(/C(\d+)/)||[0,0])[1]);
+  const nt=(n,k)=>{ const m=String(n||'').match(new RegExp('(?:^|\\|)'+k+':([^|]*)')); return m?m[1].trim():''; };
+  const uu=u=>String(u||'').replace(/·TTW|·WTT/g,'').replace(/[Kk]gCO2e?|kgCO₂(?!e)/g,'kgCO₂e').replace(/CO2e/g,'CO₂e').replace(/kwh/g,'kWh').replace(/\/度/g,'/kWh');
+  const tw=s=>String(s||'').replace(/货/g,'貨').replace(/车/g,'車').replace(/轻/g,'輕');
+  function t54Rows(o){ const R=new Map(), put=(cat,prod,name,src,val,unit,sites,fl)=>{ const l=lab(cat), k=[l,name,src,val.toFixed(10),unit].join('\t'); let x=R.get(k); if(!x)R.set(k,x={cat:l,prod:new Set(),name:name,src:src,val:val,unit:unit,sites:new Set(),fl:new Set()}); prod.forEach(p=>{ if(p)x.prod.add(p); }); sites.forEach(s=>x.sites.add(s)); fl.forEach(f=>x.fl.add(f)); };
+    const used={}, none=[]; o.rows.forEach(r=>{ const c=String(r.category_id); if(c[0]==='A'||!(+r.co2e_draft))return; if(r.factor_id&&o.fm[r.factor_id])(used[r.factor_id]=used[r.factor_id]||[]).push(r); else none.push(r); });
+    const FL=Object.keys(used).map(k=>({f:o.fm[k],R:used[k],c:String(used[k][0].category_id)})), so=x=>[x.c[0]==='B'?0:1,labN(lab(x.c)),String(x.f.esg_code||''),String(x.f.country||''),String(x.f.factor_id)];
+    FL.forEach(x=>x.k=so(x)); FL.sort((a,b)=>{ for(let i=0;i<5;i++)if(a.k[i]!==b.k[i])return a.k[i]<b.k[i]?-1:1; return 0; });
+    const sums=new Set();
+    FL.forEach(x=>{ const f=x.f, c=x.c, N=f.notes, g=(o.gm[f.factor_id]||[]).filter(z=>!/T1|T2/.test(z.gas_code)), names=[...new Set(x.R.map(r=>cz(r.source_name)).filter(Boolean))].sort(), all=[...new Set(x.R.map(r=>r.site_id))];
+      const nm0=[nt(N,'名稱'),nt(N,'中文'),nt(N,'排放源'),nt(N,'運具')].find(Boolean)||'', C=nt(N,'Commodity'), src=cz(f.factor_source); let n=tw(nm0[0]===';'?'':nm0), prod=[];
+      if(c==='C02'){ prod=[nt(N,'項目')||cz(x.R[0].attr1)]; n=C; } else if(c==='C01-02'){ prod=[nt(N,'中文')||n]; n=C; } else if(c==='C01-01')prod=names.length>8?names.slice(0,8).concat(['等 '+names.length+' 項']):names;
+      else if(c==='C10'){ prod=['外包加工']; n=C.split('/').pop(); } else if(c==='C15'){ prod=[n]; n=C; } else if(c==='C08'||c==='C13')prod=['租賃']; else if(c==='C04'||c==='C09')prod=['上、下游運輸及配送']; else if(c==='C05')prod=['廢棄物處理']; else if(c==='C06')prod=['商務旅行']; else if(c==='C07')prod=['員工通勤'];
+      else if(c==='C12'){ prod=['銷售產品廢棄處理']; n=n||'處理壽命終止的產品使用'; } else if(c[0]==='B'){ prod=['電力']; n='外購電力（市電）'; } else if(c==='C01-03'){ prod=['自來水']; n=n.replace(/^上游/,''); } else if(/^C03/.test(c)){ const a=String(x.R[0].attr2||''); prod=[c==='C03-01'?'上游電力':'上游'+(a==='LPG'?'液化石油氣':(a||'燃料'))]; n=n||names[0]||''; }
+      const fl=new Set(); if(!src||INNER.test(src))fl.add('來源'); if(!n)fl.add('名稱'); if(c==='C01-01'&&names.indexOf('聚苯乙烯')>=0&&/PET/.test(n))fl.add('名稱不符');
+      const tt=g.filter(z=>/TTW/.test(z.gas_code)), wt=g.filter(z=>/WTT/.test(z.gas_code)&&+z.factor_value), lib=tt.length?g.reduce((a,z)=>a+(+z.factor_value||0),0):(g.length?+g[0].factor_value:null);
+      if(tt.length&&wt.length)sums.add(lab(c)+'|'+(+tt[0].factor_value+ +wt[0].factor_value).toFixed(8));
+      const E=[...new Set(x.R.map(r=>r.ef_value).filter(v=>v!=null&&v!=='').map(Number))].sort((a,b)=>a-b), V=[]; E.forEach(v=>{ if(!V.some(w=>Math.abs(v-w)<1e-7))V.push(v); });
+      (V.length?V:(lib!=null?[lib]:[])).forEach(v0=>{ if(!v0)return; let v=v0; if(lib&&Math.abs(v/1000-lib)<1e-9)v=lib; const same=lib!=null&&Math.abs(v-lib)<2e-7;
+        if(tt.length&&wt.length&&same){ put(c,prod,'TTW-'+n,src,+tt[0].factor_value,uu(tt[0].factor_unit),all,fl); put(c,prod,'WTT-'+n,src,+wt[0].factor_value,uu(wt[0].factor_unit),all,fl); return; }
+        const b=E.filter(z=>Math.abs(z-v)<2e-7).sort((p,q)=>String(q).length-String(p).length)[0], ss=[...new Set(x.R.filter(r=>r.ef_value!=null&&(Math.abs(+r.ef_value-v)<1e-6||Math.abs(+r.ef_value/1000-v)<1e-9)).map(r=>r.site_id))];
+        put(c,prod,n,src,b==null?v:b,uu(g.length?g[0].factor_unit:x.R[0].ef_unit),ss.length?ss:all,same?fl:new Set([...fl,'值跟係數庫不同'])); }); });
+    /* 沒連係數庫、但有碳排的明細：同類別同值已列過的併掉；直接查排放量的另列一行 */
+    const UN={'C01-03':'kgCO₂e/m3','C03-01':'kgCO₂e/kWh','C03-02':'kgCO₂e/L',C05:'kgCO₂e/tkm',C12:'kgCO₂e/t',C02:'kgCO₂e/USD',C06:'kgCO₂e/pkm',C07:'kgCO₂e/pkm'}, LK=[...R.values()].map(x=>[x.cat,x.val]), have=(l,v)=>LK.some(x=>x[0]===l&&Math.abs(x[1]-v)<1e-8), DIR={};
+    none.forEach(r=>{ const c=String(r.category_id), e=r.extra||{}, v=r.ef_value==null||r.ef_value===''?null:+r.ef_value; if(c==='C15'&&(r.attr1==='持股比例法'||e['項目']==='持股比例法')||c==='B01-01')return;
+      if((c==='C06'||c==='C07')&&(v==null||/趟/.test(String(r.ef_unit||'')))){ const p=/飛機|航空/.test(String(r.attr2)+r.equipment_name)?'航空飛機':(/高鐵/.test(String(r.attr2)+r.equipment_name)?'台灣高鐵':cz(r.attr2||r.equipment_name)), k=lab(c)+'\t'+p, D=DIR[k]=DIR[k]||{cat:lab(c),prod:new Set([c==='C06'?'商務旅行':'員工通勤']),name:p+'（每趟直接查排放量，沒有係數）',src:p==='航空飛機'?'ICAO Carbon Emissions Calculator':(p==='台灣高鐵'?'台灣高鐵站間碳足跡表':''),val:null,unit:'',sites:new Set(),fl:new Set(p==='航空飛機'||p==='台灣高鐵'?[]:['來源'])}; D.sites.add(r.site_id); return; }
+      if(v==null||!v)return; const lb=c==='C05'?'C04':c; if(have(lab(c),v)||have(lab(lb),v)||sums.has(lab(lb)+'|'+v.toFixed(8)))return;
+      const s0=cz(e['係數來源'])||(INNER.test(cz(r.ef_source))?'':cz(r.ef_source)), veh=tw(cz(e['運輸工具']));
+      const prod=c==='C01-03'?'自來水':(c==='C02'?(cz(r.attr1)==='Land'?'土地':cz(r.attr1)):(c==='C03-01'?'上游電力':(c==='C05'?'廢棄物運輸':(c==='C12'?'銷售產品廢棄處理':(c==='C06'?'商務旅行':(c==='C07'?'員工通勤':(c==='C03-02'?(/柴油/.test(r.source_name||'')?'上游柴油':'上游汽油'):''))))))) ;
+      put(lb,[prod],veh||(c==='C02'?'':cz(c==='C06'||c==='C07'?(r.attr2||r.equipment_name):r.source_name)),s0,v,UN[c]||uu(r.ef_unit),[r.site_id],['沒連係數庫'].concat(!s0||INNER.test(s0)?['來源']:[])); });
+    const L=[...R.values()].concat(Object.values(DIR)).map((x,i)=>({x:x,i:i})).sort((a,b)=>labN(a.x.cat)-labN(b.x.cat)||a.i-b.i).map(z=>z.x);
+    return L.map(x=>({cat:x.cat,prod:[...x.prod].sort().join('、'),name:x.name,src:x.src,val:x.val==null?null:x.val.toFixed(10),unit:x.unit,sites:o.sites.filter(s=>x.sites.has(s)),fl:[...x.fl]})); }
+
+  /* ── 整份 ── */
+  window.rptBuild=function(o){ o.fm={}; o.gm={}; (o.FF||[]).forEach(f=>o.fm[f.factor_id]=f); (o.FG||[]).forEach(g=>(o.gm[g.factor_id]=o.gm[g.factor_id]||[]).push(g)); o.G=gridOf(o);
+    const y=o.y, P=o.parts, B=[], todo=[], info={}, miss=o.sites.filter(s=>!o.G[s]), L=o.sites.filter(s=>o.G[s]), LT=['left','left'], SA={al:'left',after:4,keep:1};
+    const rows1=o.rows.filter(r=>/^A/.test(r.category_id)&&(+r.quantity||+r.co2e_draft));
+    if(P.has('id')){ const R=idRows(o), yel=new Set(); R.forEach((r,i)=>{ if(r.warn)yel.add((i+2)+',2'); }); info.id=R; todo.push(['排放源鑑別表',yel.size,'設備或名稱沒填、歸不到']);
+      B.push(par(y+'年報告邊界如下表所示:',{after:6,keep:1,pb:1})+tb([1100,3500,3100,1650],[[{t:'報告邊界',span:3},'排放源鑑別'],['類別','子類別','設施','項目(排放源)']].concat(R.map(r=>[r.sc,subs(r.sub),subs(r.fac),subs(r.gas)])),{head:2,fill:'D0CECE',al:['left','left','left','left'],yel:yel})); }
+    if(P.has('ch3')){ info.grid=o.G; info.sum=sumG(o.G); B.push(sec(o,'3.2 集團','本集團','',info.sum,2)); o.sites.forEach((s,i)=>{ if(o.G[s])B.push(sec(o,'3.'+(i+3)+' '+NM[s],NM[s],' ',o.G[s],7+i*5)); }); }
+    if(P.has('leak')){ const F={}; rows1.forEach(r=>{ if(r.category_id==='A04-01'&&r.factor_id){ const g=(o.gm[r.factor_id]||[])[0]; if(g)F[cz(r.attr1)]=+g.factor_value*100; } }); const T=typeof RF_TYPES!=='undefined'?RF_TYPES:[];
+      const D=[['家用的冷凍、冷藏裝備','0.2 - 1','0.1 - 0.5','家用冷凍冷藏（冰箱、飲水機）'],['獨立商用的冷凍、冷藏裝備','0.5 - 3','1 - 15','獨立商用冷凍冷藏'],['中、大型的冷凍、冷藏裝備','0.5 - 3','10 - 35','中大型冷凍冷藏'],['運輸用的冷凍、冷藏裝備','0.2 - 1','15 - 50','運輸用冷凍冷藏'],['工業冷凍、冷藏裝備，包括食品加工及冷藏','0.5 - 3','7 - 25','工業冷凍冷藏'],['冰水機','0.2 - 1','2 - 15','冰水機'],['住宅及商業建築空調','0.2 - 1','1 - 10','住宅及商業建築空調'],['車輛空調冷媒','0.2 - 0.5','10 - 20','車輛空調']];
+      info.leak=D.map(d=>{ const t=T.find(z=>z[0]===d[3]), v=F[d[3]]!=null?F[d[3]]:(t?t[1]:null); return [d[0],d[1],d[2],v==null?'':String(+v.toFixed(6))]; }); const yel=new Set(); info.leak.forEach((r,i)=>{ if(!r[3])yel.add((i+3)+',3'); }); todo.push(['冷媒逸散率',yel.size,'系統沒有這一種設備的逸散率']);
+      B.push(par('冷媒',Object.assign({pb:1},SA))+tb([3600,1900,1900,1700],[[{t:'設備名稱',vm:1},{t:'排放係數（初始填充量之%/年）',span:2},{t:'計算值(%)',vm:1}],[{t:'',vm:2},'初始排放','運行排放',{t:'',vm:2}]].concat(info.leak),{head:2,fill:'D0CECE',al:['left','center','center','center']})
+        +par('註：係數參考環境部113年2月5日公告係數(IPCC 2006)逸散率採運行排放係數的中間值計算。',{sz:12,before:4})); }
+    if(P.has('pow')){ const S={}; o.rows.forEach(r=>{ if(r.category_id!=='B01-01'||!(+r.co2e_draft)||!r.factor_id||!o.fm[r.factor_id])return; const f=o.fm[r.factor_id], g=(o.gm[r.factor_id]||[])[0]; if(g)S[r.factor_id]={ct:CT[r.site_id],s:r.site_id,src:cz(f.factor_source),v:+g.factor_value}; });
+      const PV={SF:'江蘇',JS:'廣東',FF:'福建',CF:'重慶'}, A=Object.values(S).sort((a,b)=>o.sites.indexOf(a.s)-o.sites.indexOf(b.s)), H=[]; let bad=0; info.pow=A;
+      const src=(t)=>{ const w=!t||INNER.test(t); if(w)bad++; return {t:t||'（來源要補）',y:w}; };
+      [['TW','台灣'],['CN','中國'],['VN','越南'],['TH','泰國']].forEach(c=>{ const Q=A.filter(a=>a.ct===c[0]); if(!Q.length)return;
+        if(c[0]==='CN'){ H.push(par('● 中國電力之溫室氣體排放係數選用下列公告之數值：',{al:'both'})); Q.forEach(a=>H.push(par(['（'+PV[a.s]+'）「',src(a.src.replace(/（[^（）]*）$/,'')),'」，為'+a.v.toFixed(10)+' kgCO₂e/kWh。'],{al:'both'}))); }
+        else Q.forEach(a=>H.push(par(['● '+c[1]+'電力之溫室氣體排放係數選用「',src(a.src),'」之數值，為'+a.v.toFixed(10)+' kgCO₂e/kWh。'],{al:'both'}))); });
+      todo.push(['外購電力係數',bad,'來源名稱要換成對外的寫法']); B.push(par('外購電力',Object.assign({before:14},SA,P.has('leak')?{}:{pb:1}))+(H.join('')||par('這一年還沒有外購電力的資料。'))); }
+    if(P.has('t54')){ const R=t54Rows(o), yel=new Set(), row=new Set(); info.t54=R;
+      R.forEach((x,i)=>{ const z=j=>{ yel.add((i+1)+','+j); row.add(i); }, F=x.fl; if(!x.name||F.indexOf('名稱')>=0||F.indexOf('名稱不符')>=0)z(2); if(!x.src||F.indexOf('來源')>=0)z(3); if(F.indexOf('值跟係數庫不同')>=0||(F.indexOf('沒連係數庫')>=0&&!x.src))z(4); }); info.t54y=row.size;
+      todo.push(['表 54 係數表',yel.size,'引用來源是內部寫法、名稱沒有、值跟係數庫不同']);
+      B.push(par('對於顯著性間接溫室氣體排放量計算引用排放係數說明如下表：',Object.assign({pb:1},SA))+cap('表54 顯著性間接溫室氣體排放係數',4)+tb([1350,1650,2500,2250,1600],[['範疇/類別','本集團使用\n產品或服務名稱','碳係數名稱','係數引用來源','排放係數']].concat(R.map(x=>[x.cat,x.prod,x.name||'（要補）',x.src||'（要補）',x.val?x.val+'\n'+x.unit:'每趟直接查'])),{fill:'D0CECE',yel:yel})); }
+    if(P.has('c15')){ const R=o.rows.filter(r=>r.category_id==='C15'&&(r.attr1==='持股比例法'||(r.extra||{})['項目']==='持股比例法')&&+r.co2e_draft), H=[]; let bad=0; info.c15=[];
+      R.forEach(r=>{ const e=r.extra||{}, n=cz(r.source_name||e['名稱']), co=+r.co2e_draft, tot=(e['S1排放量(對方)']!=null||e['S2排放量(對方)']!=null)?(+e['S1排放量(對方)']||0)+(+e['S2排放量(對方)']||0):+(e['總計(對方)']!=null?e['總計(對方)']:r.quantity), rt=+(e['持股比率']!=null&&e['持股比率']!==''?e['持股比率']:r.ef_value);
+        let d=4; while(d<8&&rd(rd(tot,4)*rd(rt*100,d)/100,4)!==rd(co,4))d++; const ok=rd(rd(tot,4)*rd(rt*100,d)/100,4)===rd(co,4), ps=rd(rt*100,ok?d:4).toFixed(ok?d:4)+'%', yr=(String(e['備註']||'').match(/20\d\d/)||[''])[0]; if(!yr)bad++; if(!ok)bad++;
+        const N=n.length>1?n[0]+'＊'+n.slice(2):n; info.c15.push([r.site_id,N,ps,yr,f4(tot),f4(co),ok]);   /* C36 第 3 點：固定遮第二個字 */
+        H.push(par([(r.site_id==='SY'?'本公司':NM[r.site_id])+'投資「'+N+'」投資比率為'+ps+'，依據該公司',yr||{t:'（年度要補）',y:1},'年度ESG報告書範疇一及範疇二排放量'+f4(tot)+' tCO₂e＊'+ps+'＝本公司排放量',ok?f4(co):{t:f4(co),y:1},' tCO₂e。'],{al:'both',sz:12})); });
+      todo.push(['類別 15 投資說明',bad,'對方報告書的年度沒填，或算式跟碳排對不上']); B.push(par('範疇三 - C15',Object.assign({before:14},SA,P.has('t54')?{}:{pb:1}))+(H.join('')||par('這一年沒有用持股比例法計算的投資。'))); }
+    if(P.has('gwp')){ const M={}, set=(k,v)=>{ if(v!=null&&!(k in M))M[k]=+v; }; M.CO2=1;
+      rows1.forEach(r=>{ (o.gm[r.factor_id]||[]).forEach(g=>{ const k=String(g.gas_code), w=+g.gwp; if(!+g.factor_value&&r.category_id!=='A04-01')return; if(k==='CH4'){ if(w>1)set(r.category_id==='A04-03'?'CH4 (biogenic)':'CH4 (fossil)',w); } else if(k==='N2O'){ if(w>1)set('N2O',w); } else if(k!=='CO2'&&k!=='CO2e')set(/^R-/.test(k)?k.replace('-','').toUpperCase():k,w); }); });
+      const O=['CO2','CH4 (biogenic)','N2O','CH4 (fossil)','R134A','R410A','R32','R407C','R22','R290','R600A'], K=Object.keys(M).sort((a,b)=>{ const i=O.indexOf(a), j=O.indexOf(b); return (i<0?50:i)-(j<0?50:j)||(a<b?-1:1); }), NOTE={R22:'R22因屬於HCFCs非七大溫室氣體，亦不計算',R600A:'因IPCC AR6未公告R600A GWP值，故無法計算'};
+      const cells=K.map(k=>[subs(k),M[k]?M[k].toLocaleString('en-US',{maximumFractionDigits:3}):'-',!M[k]&&!NOTE[k]]), R=[['溫室氣體','GWP','溫室氣體','GWP']], yel=new Set(); for(let i=0;i<cells.length;i+=2){ const a=cells[i], b=cells[i+1]||['','',false]; if(a[2])yel.add(R.length+',1'); if(b[2])yel.add(R.length+',3'); R.push([a[0],a[1],b[0],b[1]]); } info.gwp=M;
+      todo.push(['表 55 GWP',yel.size,'系統當年用 0 計算，要確認寫法']); const nn=['R600A','R22'].filter(k=>k in M&&!M[k]).map(k=>NOTE[k]);
+      B.push(cap('表55 引用之GWP對照表',P.has('c15')||P.has('t54')?18:0)+cap('(IPCC 2021年第六次公告之各種溫室氣體之全球暖化潛勢)',0)+tb([2300,2000,2300,2000],R,{fill:'D0CECE',yel:yel,together:1})+(nn.length?par('註：'+nn.join('；')+'。',{sz:12,before:4}):'')); }
+    if(P.has('fx')){ const F=(t,c)=>(o.FX||[]).find(r=>r.rate_type===t&&r.currency===c), CU=[['TWD','台幣',['SY','SH']],['CNY','人民幣',['JS','SF','FF','CF']],['VND','越南幣',['VN']],['THB','泰國幣',['TH']]], R=[], yel=new Set(); info.fx=[];
+      const num=r=>{ const v=r.rate_src_disp!=null&&r.rate_src_disp!==''?+String(r.rate_src_disp).replace(/,/g,''):1/ +r.to_usd; return v.toLocaleString('en-US',{maximumFractionDigits:4}); };
+      const add=(a,t,w)=>{ R.push([a,t]); if(w)yel.add(R.length+',1'); };
+      add('範疇二 電力',y+'年電費單統計之用電度數'); add('範疇三 C1 自來水',y+'年自來水單據統計之使用量'); add('範疇三 C1、C2、C8、C13 匯率基準','匯率以臺灣銀行'+y+'/12/31公告為基準');
+      CU.forEach(c=>{ const r=F('主流年版',c[0]), w=!r||/待確認/.test(String(r.source||'')); info.fx.push([c[0],r?num(r):null,w]); add('當年付費金額'+c[1]+'／美金',r?'匯率'+num(r)+(w?'（系統標待確認）':''):'（要補）',w); });
+      add('範疇三 C15 匯率基準',(y-1)+'年末持有美金金額；匯率以臺灣銀行'+(y-1)+'/12/31公告為基準');
+      ['TWD','CNY'].forEach(c=>{ const r=F('C15前年版',c); info.fx.push(['C15 '+c,r?num(r):null,!r]); add('C15 '+(c==='TWD'?'台幣':'人民幣')+'／美金',r?'匯率'+num(r):'（要補）',!r); });
+      todo.push(['表 56 匯率與年份',yel.size,'當年匯率還沒確認']); B.push(par('表 56 要換的年份與匯率（其他文字是固定的）',Object.assign({before:18},SA))+tb([3900,5100],[['位置','內容']].concat(R),{fill:'D0CECE',al:LT,yel:yel,together:1})); }
+    const T=todo.filter(t=>t[1]), M=[['項目','內容'],['年度',y+' 年'+(o.trial?'（試打，不算正式數字）':'')],['廠區','信錦 8 家（'+o.sites.map(s=>ZH[s]).join('、')+'）'],['這份放了',PARTS.filter(p=>P.has(p[0])).map(p=>p[1]).join('；')],
+      ['排放量',o.live?'系統 '+y+' 年明細加總，下載當下的數字（跟盤查總表同一套算法）':'取自 '+y+' 年已申報的官方數字；已申報的年度，正式報告書以已簽核的版本為準'],['產出',o.when+(o.ver?'　'+o.ver:'')],['黃色格子','系統現在資料不夠或名稱不能直接用，要先補好才能貼進報告書']]
+      .concat(miss.length?[['沒有資料的廠',miss.map(s=>ZH[s]).join('、')+'（'+y+' 年'+(o.live?'還沒有明細':'沒有官方申報數')+'，第三章沒有這幾節，集團合計也沒有加）']]:[]).concat(T.map(t=>['要補：'+t[0],t[1]+' 格　'+t[2]]));
+    const yy=new Set(['6,0']); if(miss.length)yy.add('7,0');
+    const body=par(y+' 年盤查報告書表格',{sz:18,b:1,al:'center',after:8})+par('這一頁是系統說明，貼進報告書時不用複製。',{sz:12,after:6})+tb([2700,6300],M,{fill:'D9E8DF',al:LT,yel:yy})+B.join('');
+    info.todo=T; info.miss=miss; info.live=L;
+    const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    return {info:info, files:{
+      '[Content_Types].xml':HD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>',
+      '_rels/.rels':HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      'word/_rels/document.xml.rels':HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>',
+      'word/settings.xml':HD+'<w:settings '+NS+'><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>',   /* 不出現「相容模式」 */
+      'word/styles.xml':HD+'<w:styles '+NS+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="標楷體"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-TW" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="a1"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>',
+      'word/document.xml':HD+'<w:document '+NS+'><w:body>'+body+'<w:p/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1247" w:right="1276" w:bottom="1021" w:left="1276" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>'}}; };
+  function pack(F){ const z=XLSX.CFB.utils.cfb_new(), te=new TextEncoder(); Object.keys(F).forEach(k=>XLSX.CFB.utils.cfb_add(z,'/'+k,te.encode(F[k]))); const b=XLSX.CFB.write(z,{type:'array',fileType:'zip',compression:true}); return b instanceof Uint8Array?b:new Uint8Array(b); }
+
+  /* ── 視窗裡的勾選區、下載 ── */
+  window.rptBox=function(){ return '<style>.rptck{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}.rptck label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:32px;margin:0;cursor:pointer;color:var(--ink,#233A30);font-weight:400}.rptck input{width:18px!important;height:18px!important;min-height:0!important;margin:0;flex:none;accent-color:var(--p)}#s101dlg .foot .xpft{display:grid;grid-template-columns:repeat(3,minmax(0,200px));justify-content:end;gap:8px;width:100%}#s101dlg .foot .xpft[data-n="2"]{grid-template-columns:repeat(2,minmax(0,200px))}#s101dlg .foot .xpft[data-n="1"]{grid-template-columns:minmax(0,200px)}#s101dlg .foot .xpft button{width:100%;margin:0;padding-left:4px;padding-right:4px;white-space:nowrap}@media(max-width:700px){.rptck{grid-template-columns:1fr}.rptck label{min-height:44px}#s101dlg .foot .xpft,#s101dlg .foot .xpft[data-n]{grid-template-columns:1fr}#s101dlg .foot .xpft button{min-height:44px}}</style><div id="xp_rpth" class="fmini" style="margin-top:8px;line-height:1.6;color:var(--d)">廠區選「信錦 8 家（報告書主體）」，可以另外下載盤查報告書要用的表格（Word）。</div><div id="xp_rpt" style="display:none;border:2px solid #F2B705;border-radius:10px;padding:10px 14px 12px;margin-top:12px;background:#FFFDF3"><b style="display:block;color:var(--d);margin-bottom:4px">報告書表格（Word）要放哪些</b><div class="rptck">'
+    +PARTS.map(p=>'<label><input type="checkbox" data-rp="'+p[0]+'" checked>'+p[1]+'</label>').join('')+'</div><div class="fmini" style="margin-top:4px;line-height:1.6">編排照 2025 報告書，可以直接複製貼上。黃色格子是系統資料不夠，要先補好的地方。</div></div>'; };
+  /* 底部按鈕：取消／清冊 Excel／報告書表格 Word 一樣寬；下載完的那顆收掉（防重複下載），改年度或廠區就恢復 */
+  let done=new Set();
+  window.xpFoot=function(k){ const ft=document.querySelector('#s101dlg .foot'); if(!ft)return; if(k)done.add(k); else done=new Set(); const on=((document.getElementById('xp_s')||{}).value)==='@8', B=[done.size?'<button class="sec" onclick="fuelClose()">關閉</button>':'<button class="sec" onclick="fuelClose()">取消</button>'];
+    if(!done.has('xls'))B.push('<button'+(on?' class="sec"':'')+' data-xp="1" onclick="xpGo()">下載盤查清冊 Excel</button>'); if(on&&!done.has('doc'))B.push('<button data-xw="1" onclick="rptGo()">下載報告書表格 Word</button>');
+    ft.innerHTML='<div class="xpft" data-n="'+B.length+'">'+B.join('')+'</div>'; };
+  window.rptDraw=function(){ const on=((document.getElementById('xp_s')||{}).value)==='@8', can=!!document.querySelector('#xp_s option[value="@8"]'), b=document.getElementById('xp_rpt'), h=document.getElementById('xp_rpth'), k=document.getElementById('xp_rptok'); if(b)b.style.display=on?'':'none'; if(h)h.style.display=!on&&can?'':'none'; if(k)k.remove(); if(!window._xpBusy)xpFoot(); };
+  window.xpBtns=function(busy,word){ const a=document.querySelector('#s101dlg .foot button[data-xp]'), b=document.querySelector('#s101dlg .foot button[data-xw]'); if(a){ a.disabled=busy; a.textContent=busy&&!word?'產生中…':'下載盤查清冊 Excel'; } if(b){ b.disabled=busy; b.textContent=busy&&word?'產生中…':'下載報告書表格 Word'; } if(!busy&&b&&((document.getElementById('xp_s')||{}).value)!=='@8')xpFoot(); };   /* 產生途中改選別的廠區 → 按鈕照新的廠區重畫 */
+  window.rptGo=async function(){ if(window._xpBusy)return; window._xpBusy=true; xpBtns(true,true); try{ await go0(); }finally{ window._xpBusy=false; xpBtns(false); } };   /* 跟清冊 Excel 共用同一個鎖，不能同時產兩份 */
+  async function go0(){ const y=+document.getElementById('xp_y').value, msg=t=>{ const m=document.getElementById('xp_msg'), k=document.getElementById('xp_rptok'); if(m)m.textContent=t; if(k)k.remove(); }, sites=XP_RPT8.filter(z=>xpSites().indexOf(z)>=0);
+    const P=new Set([...document.querySelectorAll('#xp_rpt input[data-rp]')].filter(x=>x.checked).map(x=>x.dataset.rp)); if(!P.size){ msg('報告書表格一項都沒勾，請至少勾一項。'); return; } if(sites.length!==XP_RPT8.length){ msg('報告書表格要有信錦 8 家的權限才能產生。'); return; }
+    msg('讀取 '+y+' 年資料中…');
+    try{ const live=y>declMaxY();
+      const [A,O,FR]=await Promise.all([sbAll(()=>sb.from('ghg_activity_data').select('record_id,site_id,data_year,category_id,equipment_name,source_name,attr1,attr2,quantity,quantity_unit,measurement_type,input_method,ef_value,ef_unit,ef_source,gwp,gas_type,factor_id,co2e_draft,co2e_location,extra').eq('data_year',y).in('site_id',sites).order('record_id')),
+        live?{data:[]}:sbAll(()=>sb.from('ghg_official_inventory').select('site_code,row_code,col,value').eq('source','excel').eq('data_year',y).in('site_code',sites).order('site_code').order('row_code').order('col')),
+        sb.from('ghg_fx_rates').select('*').eq('rate_year',facY(y))]);
+      if(A.error)throw A.error; if(O.error)throw O.error; if(FR.error)throw new Error('匯率讀取失敗：'+(FR.error.message||FR.error));
+      const seen=new Set(), rows=(A.data||[]).filter(r=>{ if(seen.has(r.record_id))return false; seen.add(r.record_id); return !xpVoid(r); }); if(!rows.length){ msg(y+' 年這 8 家還沒有資料'); return; } if(!live&&!(O.data||[]).length){ msg(y+' 年沒有官方申報數，不能產生報告書表格。'); return; }
+      msg('整理 '+rows.length+' 筆、讀係數中…'); const ids=[...new Set(rows.map(r=>r.factor_id).filter(Boolean))], FF=[], FG=[], part=[]; for(let i=0;i<ids.length;i+=100)part.push(ids.slice(i,i+100));
+      await Promise.all(part.map(async p=>{ const [a,b]=await Promise.all([sb.from('ghg_emission_factors').select('factor_id,factor_year,country,factor_source,notes,esg_code').in('factor_id',p),sb.from('ghg_emission_factor_gases').select('factor_id,gas_code,factor_value,factor_unit,gwp,is_biogenic').in('factor_id',p).order('factor_id').order('gas_code')]); if(a.error)throw a.error; if(b.error)throw b.error; FF.push(...(a.data||[])); FG.push(...(b.data||[])); }));
+      const got=new Set(FF.map(f=>f.factor_id)), lost=ids.filter(i=>!got.has(i)); if(lost.length)throw new Error('有 '+lost.length+' 個用到的係數在係數庫讀不到');
+      const D=rptBuild({y:y,live:live,trial:trialY(y),sites:sites,rows:rows,off:O.data||[],FF:FF,FG:FG,FX:FR.data||[],parts:P,when:new Date().toLocaleString('zh-TW'),ver:((document.querySelector('.wrap>header')||document.body).textContent.match(/GHG系統V[\d-]+/)||[''])[0]});
+      const u8=pack(D.files), fn='GHG報告書表格_'+y+'_信錦8家_'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'.docx', n=D.info.todo.reduce((a,t)=>a+t[1],0);
+      if(typeof window._xpTest==='function')window._xpTest(u8,fn,D.info);   /* 本機測試用：不下載、把檔案內容交出去檢查 */
+      else { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); a.download=fn; a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} },2000); }
+      xpFoot('doc'); msg(''); const l=document.getElementById('s101list'); if(l)l.insertAdjacentHTML('beforeend','<div class="msg ok" id="xp_rptok" style="margin-top:8px">已下載 '+xpEsc(fn)+(n?'：有 '+n+' 個黃色格子要補，第一頁有列在哪幾張表':'')+(D.info.miss.length?'；沒有資料的廠：'+D.info.miss.map(s=>ZH[s]).join('、'):'')+'</div>');
+    }catch(e){ console.error(e); msg('報告書表格產生失敗：'+(e&&e.message||e)+'（沒有產生檔案，請重試）'); } }
+})();
 </script>
 <script>
 /* ══ V119-2：填的時候就提醒「跟去年比差很多」（參考「碳溯」常見錯誤提醒；使用者 261004「現在可以做」）
