@@ -397,7 +397,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-26</b> · 2026/12/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-28</b> · 2026/12/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -9403,8 +9403,8 @@ function fuelDelBar(){ const by={}; F.recs.forEach(r=>{ if(F.retire[r.record_id]
 window.fuelAddEq=function(){
   if(!editable())return;
   if((cfg()||{}).elec){ const C=cfg(); const opts=(C.srcOpts||['市電']).map(o=>'<option>'+esc(o)+'</option>').join('');   /* V87-6：電力類先選電力來源 */
-    dlg('新增電號／光伏','<div class="item" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:700">電力來源</span><select id="fae_es" style="width:auto;padding:4px 8px" onchange="fuelAddEqSrc()">'+opts+'</select><span id="fae_lb" style="font-weight:700">電號</span><input id="fae_nm" style="width:260px;padding:4px 8px" placeholder="帳單上的電號，例 3206900065473" onkeydown="if(event.key===&#39;Enter&#39;)fuelAddEqGo()"><span id="fae_pvl" style="font-weight:700;display:none">光伏種類</span><select id="fae_pv" style="width:auto;padding:4px 8px;display:none">'+[''].concat(Object.keys(C03PVK)).map(o=>'<option value="'+esc(o)+'">'+esc(o||'（未填）')+'</option>').join('')+'</select></div><div class="item" style="font-size:12px;color:var(--g)">市電：一個電號＝一張帳單＝一塊；房東統一繳、沒有電號就填「無（房東統一繳）」。太陽能／綠電：填名稱（例：光伏、屋頂光伏 A 區、綠電供應商），有電號也可以直接填電號；光伏種類有板子資料（例 單晶硅）就選，不確定選通用（算範疇三光伏上游用）。</div>','<button class="sec" onclick="fuelClose()">取消</button><button onclick="fuelAddEqGo()">新增</button>');
-    setTimeout(()=>{ const i=document.getElementById('fae_nm'); if(i)i.focus(); },60); return; }
+    dlg('新增電號／光伏','<div class="item" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:700">電力來源</span><select id="fae_es" style="width:auto;padding:4px 8px" onchange="fuelAddEqSrc()">'+opts+'</select><span id="fae_lb" style="font-weight:700">電號</span><input id="fae_nm" style="width:260px;padding:4px 8px" placeholder="帳單上的電號，例 3206900065473" oninput="fuelAddEqChk()" onkeydown="if(event.key===&#39;Enter&#39;)fuelAddEqGo()"><span id="fae_pvl" style="font-weight:700;display:none">光伏種類</span><select id="fae_pv" style="width:auto;padding:4px 8px;display:none">'+[''].concat(Object.keys(C03PVK)).map(o=>'<option value="'+esc(o)+'">'+esc(o||'（未填）')+'</option>').join('')+'</select></div><div id="fae_chk" style="display:none"></div><div class="item" style="font-size:12px;color:var(--g)">市電：一個電號＝一張帳單＝一塊；房東統一繳、沒有電號就填「無（房東統一繳）」。太陽能／綠電：填名稱（例：光伏、屋頂光伏 A 區、綠電供應商），有電號也可以直接填電號；光伏種類有板子資料（例 單晶硅）就選，不確定選通用（算範疇三光伏上游用）。</div>','<button class="sec" onclick="fuelClose()">取消</button><button onclick="fuelAddEqGo()">新增</button>');
+    setTimeout(()=>{ const i=document.getElementById('fae_nm'); if(i)i.focus(); },60); fuelAddEqChk(); return; }
   const name=prompt((((cfg()||{}).elec)?'電號':(((cfg()||{}).water)?'水號（沒有水號就填地點）':'設備名稱'))+'（'+((cfg()||{}).eqHint||'例：柴油發電機、消防泵；管理部統一採購就填「全廠採購（管理部）」')+'）：'); if(!name)return;
   const C=cfg(); const unit=C.defUnit[region()]||C.def;
   if(blocks().some(b=>b.name.split(' ·')[0]===name.trim())){alert(((cfg()||{}).elec)?'這個電號已經有了':'已有同名設備塊');return;}   /* V83-4：塊名可能帶電力來源後綴 */
@@ -9412,7 +9412,25 @@ window.fuelAddEq=function(){
   const r=newRow(name.trim(),null,unit,null); r.extra={'填報方式':'年量'}; F.recs.push(r); F.open[bkeyOf(r)]=true; F.open[name.trim()]=true;   // 預設年量一列；要逐月按「逐月」
   fuelRender();
 };
-window.fuelAddEqSrc=function(){ const es=document.getElementById('fae_es').value, lb=document.getElementById('fae_lb'), nm=document.getElementById('fae_nm'); const grid=es==='市電'; lb.textContent=grid?'電號':'名稱'; nm.placeholder=grid?'帳單上的電號，例 3206900065473':'例：光伏、屋頂光伏 A 區、綠電供應商'; if(!grid&&!nm.value)nm.value='光伏'; if(grid&&nm.value==='光伏')nm.value=''; const pl=document.getElementById('fae_pvl'), pv=document.getElementById('fae_pv'); if(pl)pl.style.display=grid?'none':''; if(pv){ pv.style.display=grid?'none':''; if(grid)pv.value=''; } };   /* V88-6 */
+window.fuelAddEqSrc=function(){ const es=document.getElementById('fae_es').value, lb=document.getElementById('fae_lb'), nm=document.getElementById('fae_nm'); const grid=es==='市電'; lb.textContent=grid?'電號':'名稱'; nm.placeholder=grid?'帳單上的電號，例 3206900065473':'例：光伏、屋頂光伏 A 區、綠電供應商'; if(!grid&&!nm.value)nm.value='光伏'; if(grid&&nm.value==='光伏')nm.value=''; const pl=document.getElementById('fae_pvl'), pv=document.getElementById('fae_pv'); if(pl)pl.style.display=grid?'none':''; if(pv){ pv.style.display=grid?'none':''; if(grid)pv.value=''; } fuelAddEqChk(); };   /* V88-6 */
+/* V129-212-27：手動新增電號時也跟去年的市電電號對照（規則同匯入 V129-191 甲案，見 eqPrevPlan：只比數字；只提醒、不擋新增）。還在打、跟去年某個號碼開頭一樣時不判斷 */
+function eqPrevHit(prev,n){ if(prev.indexOf(n)>=0)return {same:n}; const d=eqDig(n); if(!d)return {}; const pd=prev.map(p=>({p:p,d:eqDig(p)})); const eq=pd.filter(x=>x.d===d); if(eq.length===1)return {to:eq[0].p,why:'寫法跟去年不同'};
+  if(d.length>=6){ const suf=pd.filter(x=>x.d.length>d.length&&x.d.slice(-d.length)===d); if(suf.length===1){ const pre=suf[0].d.slice(0,suf[0].d.length-d.length); return {to:suf[0].p,why:/^0+$/.test(pre)?'少開頭的 0':'只寫了後段，少「'+pre+'」'}; } }
+  return {}; }
+function eqPrevTyping(prev,v){ const d=eqDig(v); return prev.some(p=>p!==v&&p.indexOf(v)===0)||(/^[\d\s-]+$/.test(v)&&(d.length<6||prev.some(p=>{ const x=eqDig(p); return x.length>d.length&&x.slice(0,d.length)===d; }))); }
+window.fuelAddEqChk=function(){ const bx=document.getElementById('fae_chk'), es=document.getElementById('fae_es'), nm=document.getElementById('fae_nm'); if(!bx||!es||!nm)return;
+  const show=(t,ok)=>{ bx.style.cssText=t?('font-size:12.5px;line-height:1.7;padding:6px 10px;border-radius:6px;margin:6px 0;'+(ok?'background:#eaf5ef;color:#14603F':'background:#fff3cd;color:#856404')):'display:none'; bx.innerHTML=t||''; };
+  if(es.value!=='市電'||wDecl(F.year))return show(''); const P=F.pvPrev, y=entryPrevY(F.year), num=v=>'<b>'+esc(v)+'</b>';
+  if(!P||P.site!==F.site||P.y!==y||P.err)return show('★沒有讀到 '+y+' 年的電號，這次沒有跟去年對照。'); const prev=P.grid||[]; if(!prev.length)return show('');
+  const v=nm.value.trim(), list=y+' 年的電號：'+prev.map(num).join('、'); if(!v)return show(list,1);
+  /* V129-212-28：一格寫好幾個電號時拆開，一個一個對（同匯入）；最後一個還在打就先不判斷 */
+  const L=eqSplit(v).map(n=>Object.assign({n:n},eqPrevHit(prev,n))), many=L.length>1, last=L[L.length-1]; if(!L.length)return show(list,1);
+  if(L.every(x=>x.same))return show('✓ 跟 '+y+' 年的電號一樣',1); if(!last.same&&!last.to&&eqPrevTyping(prev,last.n)&&L.slice(0,-1).every(x=>x.same))return show(list,1);
+  const to=L.filter(x=>x.to), no=L.filter((x,k)=>!x.same&&!x.to&&!(x===last&&eqPrevTyping(prev,x.n))), pre=x=>many?num(x.n)+'：':'', out=[];
+  if(to.length)out.push(to.map(x=>pre(x)+y+' 年是 '+num(x.to)+'（'+esc(x.why)+'）').join('<br>')+' <button type="button" class="sec" data-v="'+esc(L.map(x=>x.to||x.n).join('、'))+'" onclick="fuelAddEqFix(this.dataset.v)" style="padding:2px 10px;font-size:12px">改成去年的寫法</button>');
+  no.forEach(x=>out.push(pre(x)+(/^[\d\s-]+$/.test(x.n)?(y+' 年沒有這個號碼，是換戶號或新電表嗎？請對電費單。'):(y+' 年沒有這樣寫，是新電表或改了繳費方式嗎？請對電費單。')))); if(no.length)out.push(list);
+  show(out.join('<br>')); };
+window.fuelAddEqFix=function(v){ const nm=document.getElementById('fae_nm'); if(!nm)return; nm.value=v; fuelAddEqChk(); nm.focus(); };
 window.fuelAddEqGo=function(){ const C=cfg(); const es=document.getElementById('fae_es').value; const name=String(document.getElementById('fae_nm').value||'').trim();
   if(!name){ alert(es==='市電'?'請填電號':'請填名稱'); return; }
   if(blocks().some(b=>b.name===name+' ·'+es)){ alert('這個'+(es==='市電'?'電號':'名稱')+'已經有了'); return; }
@@ -9461,7 +9479,7 @@ function nfx(v,d){ return (v==null||v===''||!isFinite(+v))?'—':nz0(Number(v).t
    表格上寫 data-card＝每一欄的種類，用空白分開：k 名稱（整行）｜d 前置（選取框、列號、「新」）｜s4 短欄（一排 12 格占幾格）｜f 整行（欄名在左、內容在右）｜x 尾註（沒有欄名）｜
    一筆好幾段的（運輸）：l3 每段的短欄｜v 每段的整行欄。這裡只加類別、欄名和格數；樣式在 .dlgt，只有 768 以下有作用，電腦版不變。 */
 function dlgCard(t){ t.setAttribute('data-cd','1'); const K=t.dataset.card.trim().split(/\s+/), hr=t.querySelector('tr'); if(!hr)return; const leg=K.some(k=>/^[lv]/.test(k));
-  const H=[...hr.children].map(th=>{ const c=th.cloneNode(true); c.querySelectorAll('br').forEach(b=>b.replaceWith(' ')); return c.textContent.replace(/\bEmissions\b/,'').replace(/\s+/g,' ').trim(); });
+  const H=[...hr.children].map(th=>{ const c=th.cloneNode(true); c.querySelectorAll('br').forEach(b=>b.replaceWith(' ')); return c.textContent.replace(/\bEmissions\b/,'').replace(/\s+/g,' ').trim().replace(/^(系統算|收集表)碳排放量 ?(?=tCO₂e)/,'$1 '); });   /* V129-212-27：卡片欄名縮短，一行放得下 */
   t.classList.add('dlgt'); if(leg)t.classList.add('dleg'); if(K.indexOf('d')>=0)t.classList.add('dlgt0'); hr.classList.add('dh'); if(hr.parentElement.children.length===1)hr.parentElement.classList.add('dh');
   const px=x=>[...x].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.5),0); t.style.setProperty('--dl',Math.ceil(Math.min(126,Math.max(33,...H.map((h,i)=>/^[fv]/.test(K[i]||'')?px(h):0))))+10+'px');
   [...t.children].forEach(b=>{ let carry=[], n=0; [...(b.tagName==='TR'?[b]:b.children)].forEach(tr=>{ if(tr===hr)return; const next=carry.map(x=>x?x-1:0); let c=0; n++;
@@ -15655,7 +15673,7 @@ function cmImportPreview(){
   let h='<div class="fmini" style="margin-bottom:6px">檔案：<b>'+cmesc(I.fname)+'</b>　分頁：'+(I.cands.length>1?'<select onchange="window._cmImp.sel=+this.value;cmImportPreview()">'+I.cands.map((c,i)=>'<option value="'+i+'"'+(i===I.sel?' selected':'')+'>'+cmesc(c[0])+'（'+c[1].ppl.length+' 人）</option>').join('')+'</select>':'<b>'+cmesc(B.sheet)+'</b>')+'</div>';
   h+='<div class="msg" style="background:#f6fbf8;border:1px solid #cfe0d6">匯入到 <b>'+cmesc(W7.site+' '+W7.year)+'</b>：逐人 <b>'+B.persons.length+'</b> 人（個資 '+nPii+' 人寫進上鎖表）→ 系統按交通工具彙總 <b>'+B.aggs.length+'</b> 列 → 對應係數 → 碳排合計 <b>'+cmf(B.tot,4)+' t</b>'
     +(I.tpl?'<span class="fmini">　（系統樣板：碳排全部由系統算）</span>':'<span class="fmini">　（收集表自己算的是 '+cmf(B.xltot,4)+' t）</span>')+'</div>';   /* V129-212-17 */
-  h+='<table class="wtbl" data-card="k s6 s6 f s4'+(I.tpl?'':' s4 s4')+'" style="width:100%;font-size:12px;margin:6px 0"><thead><tr><th class="tl">交通工具</th><th>人數</th><th>延人公里</th><th>係數 EF（代號）</th><th>系統算碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th>'+(I.tpl?'':'<th>收集表碳排放量<br><span class="fmini" style="font-weight:400">tCO₂e</span></th><th>差</th>')+'</tr></thead><tbody>';
+  h+='<table class="wtbl" data-card="k s6 s6 f '+(I.tpl?'s12':'s4 s4 s4')+'" style="width:100%;font-size:12px;margin:6px 0"><thead><tr><th class="tl">交通工具</th><th>人數</th><th>延人公里</th><th>係數 EF（代號）</th><th>系統算碳排放量<br><span class="fmini" style="font-weight:400">Emissions</span><br><span class="fmini" style="font-weight:400">tCO₂e</span></th>'+(I.tpl?'':'<th>收集表碳排放量<br><span class="fmini" style="font-weight:400">tCO₂e</span></th><th>差</th>')+'</tr></thead><tbody>';
   B.aggs.forEach(x=>{ const d=x.xl?+(x.co-x.xl.co).toFixed(4):null;
     h+='<tr><td class="tl">'+cmesc(x.veh)+(x.est?' <span class="fmini">推估</span>':'')+(x.bus?' <span class="fmini" style="color:#1f4e79">沿用公車係數・'+(x.bus==='lease'?'油資含在租約：照算':(x.bus==='self'?'廠內自己加：不計':'還沒選油是誰加的：先記 0'))+'</span>':'')+'</td><td class="R">'+cmf(x.n,2)+'</td><td class="R">'+(x.st&&!x.pkm?'—':cmf(x.pkm,4))+(x.st?'<div class="fmini" style="color:#1f4e79">站間 '+cmf(x.st.tr,0)+' 趟（每趟 '+cmf(x.st.kg,2)+' kg）</div>':'')+'</td>'
       +'<td class="R">'+(x.st&&!x.pkm?'<span class="fmini">站間碳足跡</span>':x.lib?cmf(x.lib.v,10)+' <span class="fmini">'+cmesc(facCodeYr(x.lib.fid))+'</span>':(CM_ZERO[x.code]?'<span class="fmini">零排放</span>':'<span style="color:#b8860b">沒有係數</span>'))+'</td>'
