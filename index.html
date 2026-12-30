@@ -397,7 +397,7 @@ function facChg(on){ return '<span class="fchg'+(on?'':' off')+'">🟡</span>'; 
 <div class="wrap">
   <header>
     <div class="t">GHG 溫室氣體盤查系統</div>
-    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-28</b> · 2026/12/30</div>
+    <div class="s" style="text-align:left"><span class="hdorg">信錦集團 ｜ 數位轉型辦公室（DTO）｜ </span><b>GHG系統V129-212-29</b> · 2026/12/30</div>
     <div id="lg_chip" style="display:none;margin-left:auto;background:#fff;border:1px solid #dcebe2;border-radius:16px;padding:3px 12px;font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);white-space:nowrap"></div>
   </header>
 
@@ -7366,7 +7366,7 @@ function qAmtSum(g){ const fs=g.map(x=>(typeof qxFeeI==='function')?qxFeeI(x):nu
   if(new Set(fs.map(f=>f.curTxt||'')).size>1)return {amt:null,mix:1,notes:['各月幣別不同，展開看各月']};
   const s=fs.reduce((a,f)=>qxSAdd(a,f),qxS0());
   return Object.assign({amt:fs.reduce((a,f)=>a+f.amt,0),curTxt:fs[0].curTxt||'',notes:(fs.length<g.length?[(g.length-fs.length)+' 筆沒有金額']:[]).concat(qxSNote(s))},qxSOut(s)); }
-function qAmtCells(r){ const S=r._fa!==undefined, f=S?r._fa:((typeof qxFee==='function')?qxFee(r):null), E='<td></td>';   /* V129-204：未稅、稅額、含稅、沒標稅別、幣別 */
+function qAmtCells(r){ const S=r._fa!==undefined, f=S?r._fa:((typeof qxFee==='function')?qxZ(qxFee(r)):null), E='<td></td>';   /* V129-204：未稅、稅額、含稅、沒標稅別、幣別 */
   if(!f||f.amt==null){ const t=(f&&f.notes&&f.notes.length)?' title="'+facEsc(f.notes.join('；'))+'"':''; return '<td style="text-align:left"'+t+'>'+(f&&f.mix?'依月':'')+'</td>'+E+E+E+'<td style="text-align:left"></td>'; }
   const mb=S?'':String((r.extra||{})['金額備註']||'').trim(), tip=(f.notes||[]).concat(mb?[mb]:[]).join('；'), ta=tip?' title="'+facEsc(tip)+'"':'';
   return QX_M4.map(k=>'<td style="text-align:right;white-space:nowrap"'+ta+'>'+(f[k]==null?'':Number(f[k]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td>').join('')+'<td style="text-align:left;white-space:nowrap">'+facEsc(f.curTxt||'')+'</td>'; }
@@ -13978,6 +13978,24 @@ function w5declPanel(){
 }
 window.w5Hl=function(k,on){ document.querySelectorAll('#src_form tr[data-fdk="'+k+'"]').forEach(tr=>tr.classList.toggle('fdhl',!!on)); };
 /* V129-98：已申報年度上表 ① 系統算／下表 ② 收割數字怎麼來（每一筆照當初收割進來的原資料：收集表填的係數、存的碳排）；兩表同一組欄寬、同一筆游標一起亮 */
+/* V129-212-29：已申報年度的費用表（使用者 261230 看示意選乙）：上表 13 欄不動，勾「顯示金額欄」才在上表、下表中間多一張。
+   勾選跟燃料、電共用同一個記憶（ghg_fd_amt；fdAmtOn 在燃料電那段裡面、這裡叫不到，所以自己讀）；處置費在處理列、運輸費在運輸列；金額、幣別、稅別都照查詢匯出那支 qxFee，備註照資料庫的「金額備註」 */
+function w5AmtOn(){ try{ return localStorage.getItem('ghg_fd_amt')==='1'; }catch(e){ return false; } }
+window.w5AmtTog=function(cb){ try{ localStorage.setItem('ghg_fd_amt',cb.checked?'1':'0'); }catch(e){} wstRender(); };
+function w5feeOf(l){ const one=r=>{ if(!r)return null; const f=qxFee(r), e=w5e(r), a=f&&f.amt!=null, no=e['沒有金額原因']?'沒有金額：'+e['沒有金額原因']+(e['沒有金額說明']?'（'+e['沒有金額說明']+'）':''):'';
+    return {amt:a?f.amt:null,cur:a?(f.curTxt||''):'',st:a?(f.st||''):'',vat:a?f.vat:null,pre:!!(a&&f.pre),note:String(e['金額備註']||'').trim()||no}; };
+  const w=one(l.w), t=one(l.t), P=[w,t].filter(p=>p&&p.amt!=null), cur=[...new Set(P.map(p=>p.cur))];
+  return {w:w?w.amt:null,t:t?t.amt:null,P:P,cur:cur,sum:P.length&&cur.length===1?P.reduce((a,p)=>a+p.amt,0):null,st:[...new Set(P.map(p=>p.st))],vat:P.map(p=>p.vat).filter(v=>v!=null),
+    note:(w&&w.note&&t&&t.note)?['處置費：'+w.note,'運輸費：'+t.note]:[(w&&w.note)||(t&&t.note)||''].filter(Boolean)}; }
+function w5feeTbl(ALL,hv,name){ const F=ALL.map(x=>w5feeOf(x.l)), P=[].concat(...F.map(f=>f.P)), m2=v=>v==null?'':w5f(v,2), head='<div class="fdwrap"><div class="fdh fdfe">費用 <span>編號跟上表同一筆；沒收到金額的空白'+(P.some(p=>p.pre)?'；收集表沒寫幣別的，照廠區國家預設':'')+'</span></div>';
+  if(!P.length&&!F.some(f=>f.note.length))return head+'<div class="fmini" style="margin:4px 10px 8px">'+w5esc(String(W5.year))+' 年沒有收到費用資料。</div></div>';
+  const cur=[...new Set(P.map(p=>p.cur))], one=cur.length===1, sum=k=>{ const L=F.map(f=>f[k]).filter(v=>v!=null); return one&&L.length?L.reduce((a,v)=>a+v,0):null; };
+  const by=new Map(); P.forEach(p=>{ if(p.st!=='不適用')by.set(p.st,(by.get(p.st)||0)+p.amt); }); const tx=[...by.keys()], noA=F.filter(f=>!f.P.length).length;
+  const memo=[one&&tx.length>1?tx.map(k=>k+' '+m2(by.get(k))).join('＋'):'',!one&&cur.length?'幣別不同，沒有合計':'',noA?noA+' 筆沒有金額':''].filter(Boolean).join('；');
+  const css='<style>@media screen and (max-width:900px){#s101wrap table#w5_fee,#s101wrap #w5_fee tbody{display:block;width:100%}#s101wrap #w5_fee colgroup,#s101wrap #w5_fee tr.cols{display:none}#s101wrap #w5_fee tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;padding:8px 10px;border-bottom:1px solid #dfe8e3}#s101wrap #w5_fee tr.fdtot{background:#eef4f0}#s101wrap #w5_fee td{display:block;width:auto;border:0;padding:0;background:none}#s101wrap #w5_fee td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:400;color:#5f7268}#s101wrap #w5_fee td:first-child,#s101wrap #w5_fee td:last-child{grid-column:1/-1}#s101wrap #w5_fee td:last-child:empty{display:none}}</style>';   /* 手機：一筆一張卡片 */
+  let h=css+head+'<table class="fdt" id="w5_fee" data-gfit="off"><colgroup>'+[14,9,9,9,5,6,48].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><tr class="cols fhd" style="background:#fafcfb"><th class="tl">廢棄物名稱</th><th class="R">處置費</th><th class="R">運輸費</th><th class="R">合計</th><th class="tl">幣別</th><th class="tl">稅別</th><th class="tl">備註</th></tr>';
+  ALL.forEach((x,k)=>{ const f=F[k]; h+='<tr'+hv('w'+x.i)+'>'+name(x)+'</td><td class="R" data-l="處置費">'+m2(f.w)+'</td><td class="R" data-l="運輸費">'+m2(f.t)+'</td><td class="R" data-l="合計"><b>'+m2(f.sum)+'</b></td><td class="tl" data-l="幣別">'+w5esc(f.cur.join('、'))+'</td><td class="tl" data-l="稅別"'+(f.vat.length?' title="稅額 '+m2(f.vat.reduce((a,v)=>a+v,0))+'"':'')+'>'+w5esc(f.st.join('、'))+'</td><td class="tl fmini" style="white-space:normal;line-height:1.45">'+f.note.map(w5esc).join('<br>')+'</td></tr>'; });
+  return h+'<tr class="fdtot"><td class="tl">合計　<span class="fmini" style="font-weight:400">'+ALL.length+' 筆</span></td><td class="R" data-l="處置費">'+m2(sum('w'))+'</td><td class="R" data-l="運輸費">'+m2(sum('t'))+'</td><td class="R" data-l="合計">'+m2(one?P.reduce((a,p)=>a+p.amt,0):null)+'</td><td class="tl" data-l="幣別">'+w5esc(one?cur[0]:(cur.length?'依列':''))+'</td><td class="tl" data-l="稅別">'+w5esc(tx.length>1?'依列':(tx[0]||(P.length?'不適用':'')))+'</td><td class="tl fmini" style="font-weight:400;white-space:normal">'+w5esc(memo)+'</td></tr></table></div>'; }
 function w5declView(blocks){
   const G=W5.grp||{}, gOK=!G.err&&G.g!=null;
   const bks=Object.keys(blocks).sort(), many=bks.length>1;
@@ -14006,10 +14024,10 @@ function w5declView(blocks){
   const ALL=[].concat(...BX.map(o=>o.L));
   let q1=0,S=0; ALL.forEach(x=>{ x.sys=w5sysTot(x.l,x.c); x.st=x.c.tot; q1+=x.sys; S+=x.st; x.d=rd4(x.sys-x.st); });
   { const res=r4(r4(rd4(q1)-rd4(S))-r4(ALL.reduce((a,x)=>a+x.d,0))); if(res){ const k=ALL.slice().sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).find(x=>r4(x.d+res)!==0); if(k)k.d=r4(k.d+res); } }
-  let h='<style>'+'<style>#s101wrap table.fdt{width:100%;table-layout:fixed;border-collapse:collapse}#s101wrap table.fdt th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.fdt td,#s101wrap table.fdt th{overflow:hidden;text-overflow:ellipsis}#s101wrap table.fdt td.tl{white-space:normal}#s101wrap table.fdt td.x{background:#fde7b8;color:#7a4b00;font-weight:700}#s101wrap table.fdt tr.fdhl td{background:#fff3bf!important}#s101wrap table.fdt tr.fdtot td{font-weight:700;background:#eef4f0;border-top:1px solid #cfdcd5}#s101wrap table.fdt tr.fdadj td{background:#fff7e3}#s101wrap .fdh{margin:10px 0 3px;font-size:13.5px;font-weight:700;color:var(--d)}#s101wrap .fdh span{font-weight:400;font-size:12px;color:#5f7268}#s101wrap .fdh.fdup{background:#E7F4EC;border-left:5px solid #2F9A63;border-radius:4px;padding:5px 10px;color:#1E6B43}#s101wrap .fdh.fddn{background:#E6EFFA;border-left:5px solid #2B6CB0;border-radius:4px;padding:5px 10px;color:#2B5B9A;margin-top:24px;position:relative}#s101wrap .fdh.fddn::before{content:"";position:absolute;left:0;right:0;top:-13px;border-top:2px dashed #b9c8c0}</style>'.replace(/^<style>|<\/style>$/g,'')+'#s101wrap table.fdt td{vertical-align:top}#s101wrap table.fdt tr.w5h1 th{vertical-align:top;padding-bottom:0;border-bottom:0}#s101wrap table.fdt tr.w5h2 th{vertical-align:top;padding-top:1px}#s101wrap table.fdt .cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}</style>';
+  let h='<style>'+'<style>#s101wrap table.fdt{width:100%;table-layout:fixed;border-collapse:collapse}#s101wrap table.fdt th{white-space:normal;line-height:1.25;vertical-align:bottom}#s101wrap table.fdt td,#s101wrap table.fdt th{overflow:hidden;text-overflow:ellipsis}#s101wrap table.fdt td.tl{white-space:normal}#s101wrap table.fdt td.x{background:#fde7b8;color:#7a4b00;font-weight:700}#s101wrap table.fdt tr.fdhl td{background:#fff3bf!important}#s101wrap table.fdt tr.fdtot td{font-weight:700;background:#eef4f0;border-top:1px solid #cfdcd5}#s101wrap table.fdt tr.fdadj td{background:#fff7e3}#s101wrap .fdh{margin:10px 0 3px;font-size:13.5px;font-weight:700;color:var(--d)}#s101wrap .fdh span{font-weight:400;font-size:12px;color:#5f7268}#s101wrap .fdh.fdup{background:#E7F4EC;border-left:5px solid #2F9A63;border-radius:4px;padding:5px 10px;color:#1E6B43}#s101wrap .fdh.fdfe{background:#FFF6E0;border-left:5px solid #C98A1B;border-radius:4px;padding:5px 10px;color:#7A5200;margin-top:14px}#s101wrap .fdh.fddn{background:#E6EFFA;border-left:5px solid #2B6CB0;border-radius:4px;padding:5px 10px;color:#2B5B9A;margin-top:24px;position:relative}#s101wrap .fdh.fddn::before{content:"";position:absolute;left:0;right:0;top:-13px;border-top:2px dashed #b9c8c0}</style>'.replace(/^<style>|<\/style>$/g,'')+'#s101wrap table.fdt td{vertical-align:top}#s101wrap table.fdt tr.w5h1 th{vertical-align:top;padding-bottom:0;border-bottom:0}#s101wrap table.fdt tr.w5h2 th{vertical-align:top;padding-top:1px}#s101wrap table.fdt .cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}</style>';
   // 上表
   h+='<style>#w5_up td.R>div.fmini,#w5_dn td.R>div.fmini{white-space:normal}</style>';   /* V129-208：係數格下的說明小字（照收集表係數認 營業大貨車(柴油)）折行，不撐欄寬 */
-  h+='<div class="fdwrap"><div class="fdh fdup">上表　① 系統算 <span>處理＝重量 × 係數庫 '+w5esc(w5rg(W5.site))+' '+facY(W5.year)+' 年主值；運輸＝延噸公里 × 共用運輸係數表（照運輸工具）</span></div><table class="fdt" id="w5_up" data-gfit="off">'+CG
+  h+='<div class="fdwrap"><div class="fdh fdup">上表　① 系統算 <span>處理＝重量 × 係數庫 '+w5esc(w5rg(W5.site))+' '+facY(W5.year)+' 年主值；運輸＝延噸公里 × 共用運輸係數表（照運輸工具）</span><label style="float:right;font-weight:700;font-size:13px;color:var(--d);cursor:pointer;margin:0" title="勾了在上表下面多一張費用表：處置費、運輸費、幣別、稅別、備註"><input type="checkbox" '+(w5AmtOn()?'checked ':'')+'onchange="w5AmtTog(this)" style="width:auto;margin:0 4px 0 0;vertical-align:middle">顯示金額欄</label></div><table class="fdt" id="w5_up" data-gfit="off">'+CG
     +head('','① 系統算','對到下表');
   const up2=(l,c,et)=>{ const f=c.tM&&c.tM.f&&c.tM.f.factor_id, tt=c.tM?' title="'+w5esc(c.tM.veh)+'：合計 '+w5g6(c.tef)+'"':'';
     const cn=(c.tHow==='coef'||c.tHow==='esg')?'<div class="fmini" style="color:#7a8f84;font-weight:400" title="運輸工具「'+w5esc(String(et['運輸工具']||'空白'))+'」看不出車種；'+w5esc(c.tTxt)+' 對到共用運輸係數表「'+w5esc(c.tM.veh)+'」（2022–2025 照收集表係數認車種）">'+(c.tHow==='esg'?'照 ESG 回覆認 ':'照收集表係數認 ')+w5esc(c.tM.veh)+'</div>':'';   /* V129-103-3 */
@@ -14032,6 +14050,7 @@ function w5declView(blocks){
         +'<td class="R">'+w5one(x.sys,false,1)+'</td><td class="fmini" style="text-align:left">↓ '+(x.i+1)+'</td></tr>'; });
     if(many&&o.L.length>1)h+='<tr'+hv('b'+o.bi)+'><td class="tl fmini" style="text-align:right;color:#4a5f55" title="小計　'+w5esc(o.bk)+'">小計</td><td class="R"><b>'+w5f(bw,4)+'</b></td><td colspan="6"></td><td class="R">'+w5f(bt,4)+'</td><td></td><td class="R">'+w5f(bp,4)+'</td><td class="R"><b>'+w5f(bt+bp,4)+'</b></td><td></td></tr>'; });
   h+='<tr class="fdtot"><td class="tl">合計 ＝ ①　<span class="fmini" style="font-weight:400">'+bks.length+' 類 '+N+' 筆</span></td><td class="R">'+w5f(UW,4)+'</td><td colspan="6"></td><td class="R">'+w5f(UT,4)+'</td><td></td><td class="R">'+w5f(UP,4)+'</td><td class="R">'+w5f(q1,4)+'</td><td></td></tr></table></div>';
+  if(w5AmtOn())h+=w5feeTbl(ALL,hv,x=>fix(x,w5e(x.l.w||{}),w5e(x.l.t||{})));
   // 下表
   h+='<div class="fdwrap"><div class="fdh fddn">下表　② 收割數字怎麼來 <span>當初收割進來的每一筆，照原資料（收集表填的係數、存的碳排）'+(gOK&&G.hv!=null?'；全集團頁換回當初收割的數字':'')+'</span></div><table class="fdt" id="w5_dn" data-gfit="off">'+CG
     +head('收集表','② 存的數','跟上表差');
@@ -19410,13 +19429,15 @@ function qxCat(c){ return (typeof ncText==='function')?ncText(c||''):(c||''); }
 /* V129-204：一筆金額放進「未稅、稅額、含稅、沒標稅別」哪一格。稅別照資料庫的標記；沒標的看欄名（費用(未稅)(美金)、收集表費用(含稅)）；都沒有＝沒標稅別，不猜 */
 function qxSplit(f,k,e){ const t=String(e['稅別']||''), a=f.amt, x=qxNumOf(e['稅額']); let kind=t==='未稅'?'n':(t==='含稅'?'g':(t==='不適用'?'0':'')); if(!kind)kind=k==='費用(未稅)(美金)'?'n':(k==='收集表費用(含稅)'?'g':'u');
   f.net=f.vat=f.gro=f.unk=null; if(kind==='n'){ f.net=a; if(t==='未稅'&&(k==='原幣金額'||k==='支出費用')&&x!=null){ f.vat=x; f.gro=Math.round((a+x)*100)/100; } } else if(kind==='g')f.gro=a; else if(kind==='u')f.unk=a;
-  f.st={n:'未稅',g:'含稅',u:'沒標稅別','0':'不適用'}[kind]; if(kind==='u'&&t==='表頭沒寫')f.notes=f.notes.concat(['收集表或佐證的表頭沒寫含不含稅']); if(kind==='g'&&e['金額不齊原因'])f.notes=f.notes.concat([String(e['金額不齊原因'])]); return f; }
+  f.st={n:'未稅',g:'含稅',u:'沒標稅別','0':'不適用'}[kind]; f.z=(kind==='0'&&a===0)?1:0; if(kind==='u'&&t==='表頭沒寫')f.notes=f.notes.concat(['收集表或佐證的表頭沒寫含不含稅']); if(kind==='g'&&e['金額不齊原因'])f.notes=f.notes.concat([String(e['金額不齊原因'])]); return f; }
 const QX_M4=['net','vat','gro','unk'];
-function qxS0(){ return {net:0,vat:0,gro:0,cn:0,cv:0,cg:0,unk:0,cu:0,go:0}; }   /* go＝只有含稅的金額 */
-function qxSAdd(s,f){ if(!f)return s; if(f.net!=null){ s.net+=f.net; s.cn++; if(f.vat!=null){ s.vat+=f.vat; s.cv++; } } if(f.gro!=null){ s.gro+=f.gro; s.cg++; if(f.net==null)s.go+=f.gro; } if(f.unk!=null){ s.unk+=f.unk; s.cu++; } return s; }
+/* V129-212-29：費用 0、稅別不適用的（例：有價回收、管委會處理），四個金額欄都沒數字時，未稅、稅額、含稅寫 0（使用者 261230 看示意） */
+function qxZ(f){ if(f&&f.z&&QX_M4.every(k=>f[k]==null))f.net=f.vat=f.gro=0; return f; }
+function qxS0(){ return {net:0,vat:0,gro:0,cn:0,cv:0,cg:0,unk:0,cu:0,go:0,z:0}; }   /* go＝只有含稅的金額 */
+function qxSAdd(s,f){ if(!f)return s; if(f.z)s.z++; if(f.net!=null){ s.net+=f.net; s.cn++; if(f.vat!=null){ s.vat+=f.vat; s.cv++; } } if(f.gro!=null){ s.gro+=f.gro; s.cg++; if(f.net==null)s.go+=f.gro; } if(f.unk!=null){ s.unk+=f.unk; s.cu++; } return s; }
 function qxSMerge(a,b){ Object.keys(a).forEach(k=>a[k]+=b[k]||0); return a; }
 function qxSOut(s){   /* 合計：每一筆都有才加。有的筆沒有稅額時，稅額、含稅不加（加了會少算）；沒標稅別的自己一欄，不影響別欄 */
-  const full=s.cv===s.cn; return {net:s.cn?s.net:null,vat:(s.cn&&s.cv===s.cn)?s.vat:null,gro:(s.cg&&full)?s.gro:null,unk:s.cu?s.unk:null}; }
+  const full=s.cv===s.cn; return qxZ({net:s.cn?s.net:null,vat:(s.cn&&s.cv===s.cn)?s.vat:null,gro:(s.cg&&full)?s.gro:null,unk:s.cu?s.unk:null,z:s.z}); }
 function qxSNote(s){ const only=s.cg-s.cv, L=[]; if(s.cn&&only>0)L.push(only+' 筆只有含稅（'+s.go.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'），沒加進未稅金額'); if(s.cv&&s.cv<s.cn)L.push((s.cn-s.cv)+' 筆沒有稅額，稅額與含稅金額不加'); return L; }
 function qxFee(r){   /* 一筆的費用：依序取第一個有數字的欄；不是「原幣金額」的在備註寫出處 */
   const e=r.extra||{}, ct=(typeof siteCtry==='function')?siteCtry(r.site_id):'', dflt=QX_CTRY[ct]||'';
@@ -19475,9 +19496,9 @@ function qxRows(st){
     return {site:qxSite(r.site_id),year:r.data_year,m:r.data_month?r.data_month:'年度',cat:qxCat(r.category_id),src:((typeof ncItem==='function')?ncItem(r.category_id,r.source_name):(r.source_name||''))+(r._trnTxt?' · '+r._trnTxt:''),   /* V129-191：欄名改「項目」，跟類別重複的留空（261211 使用者「改叫項目」） */eq:r.equipment_name||'',es:r.category_id==='B01-01'?(r.attr2||''):'',use:(r.extra||{})['使用設備']||'',   /* V129-191：電力來源（市電／太陽能／綠電）、使用設備（使用者 261210「加」） */
       dens:qxNumOf(e9['密度']),ton:qxNumOf(e9['公噸']),...xe,   /* V129-191：換算欄（使用者 261210「按你的建議做」＝係數帶係數庫的合成當量） */
       
-      q:r.quantity==null?null:Number(r.quantity),u:r.quantity_unit||'',amt:f?f.amt:null,cur:f?f.curTxt:'',cv:c.v,tax:f?f.st:'',net:f?f.net:null,vat:f?f.vat:null,gro:f?f.gro:null,unk:f?f.unk:null,_s:qxSAdd(qxS0(),f),   /* V129-204 */co:r.co2e_draft==null?null:Number(r.co2e_draft),   /* V129-185 稅別：批486 照收集表費用欄表頭標；有金額沒標＝未查 */
+      q:r.quantity==null?null:Number(r.quantity),u:r.quantity_unit||'',amt:f?f.amt:null,cur:f?f.curTxt:'',cv:c.v,tax:f?f.st:'',net:f?f.net:null,vat:f?f.vat:null,gro:f?f.gro:null,unk:f?f.unk:null,_s:qxSAdd(qxS0(),f),z:f&&f.z?1:0,   /* V129-204 */co:r.co2e_draft==null?null:Number(r.co2e_draft),   /* V129-185 稅別：批486 照收集表費用欄表頭標；有金額沒標＝未查 */
       noAmt:(!f&&q!==0&&feeCat.has(r.category_id))?1:0,ast:ast,pend:(!f&&e9['沒有金額原因']==='單據還沒拿到，之後補')?1:0,nb:notes.concat(ast?[ast]:[]).join('；'),mb:mb?1:0,note:dn.concat(notes).concat(mb?[mb]:[]).concat(vx?[vx]:[]).join('；'),tco:r._pair?(Number(r._pair[1].co2e_draft)||0):null,tkm:r._pair?(Number(r._pair[1].quantity)||0):null}; });
-  if(st.md==='det')return det;
+  if(st.md==='det'){ det.forEach(r=>qxZ(r)); return det; }
   const G=new Map();
   det.forEach(x=>{ const k=[st.by.site?x.site:'',st.by.year?x.year:'',st.by.cat?x.cat:'',x.u].join('\u0001'); let g=G.get(k);
     if(!g){ g={site:st.by.site?x.site:'（全部廠區）',year:st.by.year?x.year:'（全部年度）',cat:st.by.cat?x.cat:'（全部類別）',u:x.u,n:0,q:0,amtBy:new Map(),taxBy:new Map(),cv:null,s4:qxS0(),co:0,noAmt:0,pend:0,notes:new Map(),tn:0,tco:0,tkm:0}; G.set(k,g); }
